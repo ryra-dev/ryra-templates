@@ -9,7 +9,6 @@
     ./deployment.nix
     ./etc-nixos.nix
     ./hardware.nix
-    ./herdr.nix
     ./memory.nix
     ./resources.nix
     ./ryra-cli.nix

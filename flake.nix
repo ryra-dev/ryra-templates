@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    herdr-pkgs.url = "github:NixOS/nixpkgs/ca1659429c950a11a565b5764e37a1b704e17ec8";
     cua = {
       url = "github:trycua/cua/e88e9d899ac5effaeae38619527ebaa46b26ce72";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -91,7 +90,6 @@
               platform
               (machineDir + "/configuration.nix")
               ({ config, ... }: {
-                _module.args.herdrPkgs = sources.herdr-pkgs.legacyPackages.${config.nixpkgs.hostPlatform.system};
                 _module.args.cuaDriver = sources.cua.packages.${config.nixpkgs.hostPlatform.system}.cua-driver;
                 _module.args.cuaGnomeExtension = sources.cua + "/libs/cua-driver/wayland-helper/winrects@cua";
                 # In the closure, so garbage collection keeps the locked revision and a rebuild

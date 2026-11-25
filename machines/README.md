@@ -173,7 +173,7 @@ GitHub API, or laptop scheduler is needed. In a copied machine configuration:
 The key needs write access only to this repository. Register its public half for
 SSH commit-signature verification on your forge. Only changed pins create a
 commit. By default, `nixpkgs` and `ryra-template` update daily at 03:10 with up to ten minutes of
-jitter; `herdr-pkgs` stays pinned. Set `inputs = [ "nixpkgs" ];` to retain the
+jitter. Set `inputs = [ "nixpkgs" ];` to retain the
 current template and Ryra version. Machines share the organization's root lockfile;
 each updater builds its own named configuration.
 Like ryra-org, missed update windows do not trigger catch-up builds when a stopped

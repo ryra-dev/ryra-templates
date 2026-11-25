@@ -23,7 +23,7 @@ let
   mounts = map quote (lib.optional (underSrv != [ ]) "/srv/shared" ++ paths ++ homes);
   system = [ "bin" "boot" "dev" "etc" "home" "lib" "lib64" "nix" "proc" "root" "run" "sbin" "sys" "tmp" "usr" "var" ];
   inside = outer: inner: outer == inner || lib.hasPrefix "${outer}/" inner;
-  # A process keeps the groups it started with, and a lingering login, its herdr session and every
+  # A process keeps the groups it started with, and a lingering login, its terminal session and every
   # pane in it run for weeks, so a member is named in the ACL of the space and of everything in it
   # as well as grouped: joining never needs anybody's session restarted. Done when membership
   # changes rather than on every activation, from what was granted before, kept by uid so an

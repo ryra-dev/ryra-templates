@@ -26,7 +26,6 @@
       test -f /etc/NIXOS || { echo "This image is not NixOS" >&2; exit 1; }
       test -f /var/lib/cloud/instance/boot-finished || { echo "Initial computer setup is still running" >&2; exit 1; }
       cloud-init status --format json >/dev/null
-      herdr --version >/dev/null
     '' + lib.optionalString config.ryra.desktop.enable ''
       command -v ryra-desktop >/dev/null
       systemctl cat ryra-desktop@.service >/dev/null

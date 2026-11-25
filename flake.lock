@@ -60,22 +60,6 @@
         "type": "github"
       }
     },
-    "herdr-pkgs": {
-      "locked": {
-        "lastModified": 1791637130,
-        "narHash": "sha256-TuvwvSjJrpqyIYdjhQ7Wu+ADVfeOpO2Um21/V7TOubw=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ca1659429c950a11a565b5764e37a1b704e17ec8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ca1659429c950a11a565b5764e37a1b704e17ec8",
-        "type": "github"
-      }
-    },
     "lima": {
       "flake": false,
       "locked": {
@@ -113,7 +97,6 @@
       "inputs": {
         "cua": "cua",
         "disko": "disko",
-        "herdr-pkgs": "herdr-pkgs",
         "lima": "lima",
         "nixpkgs": "nixpkgs",
         "sops-nix": "sops-nix"
