@@ -1,5 +1,5 @@
 ---
 status: Review
 channel: Newsletter
-due: {{today+6}}
+scheduled: {{today+6}}
 ---

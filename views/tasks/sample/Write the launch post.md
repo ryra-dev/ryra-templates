@@ -1,6 +1,6 @@
 ---
 status: Todo
 assignee: ["@ada:acme"]
-due: {{today+9}}
+scheduled: {{today+9}}
 tags: [marketing]
 ---

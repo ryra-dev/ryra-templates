@@ -1,6 +1,6 @@
 ---
 status: Done
 assignee: ["@ada:acme"]
-due: {{today-3}}
+scheduled: {{today-3}}
 tags: [event]
 ---

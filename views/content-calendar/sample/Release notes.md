@@ -1,5 +1,5 @@
 ---
 status: Published
 channel: Blog
-due: {{today-5}}
+scheduled: {{today-5}}
 ---

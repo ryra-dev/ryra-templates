@@ -1,4 +1,4 @@
 ---
-due: {{today-4}}
+scheduled: {{today-4}}
 done: true
 ---

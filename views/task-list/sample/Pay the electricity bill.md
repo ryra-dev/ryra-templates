@@ -1,5 +1,5 @@
 ---
-due: {{today-2}}
+scheduled: {{today-2}}
 priority: 1
 tags: [home]
 done: false

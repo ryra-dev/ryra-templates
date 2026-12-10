@@ -1,6 +1,6 @@
 ---
 status: In progress
 assignee: ["@max:acme"]
-due: {{today+1}}
+scheduled: {{today+1}}
 tags: [finance]
 ---

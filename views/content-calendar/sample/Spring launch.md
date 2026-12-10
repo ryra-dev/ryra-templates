@@ -1,5 +1,5 @@
 ---
 status: Drafting
 channel: Blog
-due: {{today+2}}
+scheduled: {{today+2}}
 ---

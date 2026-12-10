@@ -22,9 +22,10 @@ in another app is on it without anything written in it. Inside an Obsidian
 vault a view would otherwise read the whole vault.
 
 Templates use Ryra's own properties for what Ryra reads, as `ryra files
---property-help` lists them: `due` for a date somebody has to act on, whatever
-its column is called, `done`, `priority`, `assignee` and `tags`. An open note
-can send reminders when it appears on the first supported view at its due time.
+--property-help` lists them: `scheduled` for the date a note is worked on,
+whatever its column is called, `deadline` for when it must be done by, `done`,
+`priority`, `assignee` and `tags`. An open note can send reminders when it
+appears on the first supported view at its date.
 Marking the note done stops its reminders.
 
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview

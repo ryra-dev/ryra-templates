@@ -1,33 +1,33 @@
 filters: file.inFolder(this.file.folder)
 formulas:
-  day: 'if(due.date() < today(), "Overdue", due.date())'
+  day: 'if(scheduled.date() < today(), "Overdue", scheduled.date())'
 properties:
   done:
     displayName: Done
-  due:
-    displayName: Due
+  scheduled:
+    displayName: Date
   tags:
     displayName: Tags
 views:
   - type: list
     name: Open
-    filters: 'done == false || (done != true && due)'
-    order: [done, file.name, due, tags]
+    filters: 'done == false || (done != true && scheduled)'
+    order: [done, file.name, scheduled, tags]
     sort:
-      - property: due
+      - property: scheduled
         direction: ASC
   - type: list
     name: Done
     filters: 'done == true'
-    order: [done, file.name, due, tags]
+    order: [done, file.name, scheduled, tags]
   - type: list
     name: Upcoming
-    filters: 'done != true && due'
-    order: [done, file.name, due, tags]
+    filters: 'done != true && scheduled'
+    order: [done, file.name, scheduled, tags]
     groupBy:
       property: formula.day
       direction: ASC
     groupOrder: [Overdue]
     sort:
-      - property: due
+      - property: scheduled
         direction: ASC

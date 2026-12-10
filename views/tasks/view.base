@@ -4,26 +4,26 @@ properties:
     displayName: Status
   assignee:
     displayName: Assignee
-  due:
-    displayName: Due
+  scheduled:
+    displayName: Date
   tags:
     displayName: Tags
 views:
   - type: kanban
     name: Board
     filters: 'status != "Done"'
-    order: [file.name, assignee, due, tags]
+    order: [file.name, assignee, scheduled, tags]
     groupBy:
       property: note.status
       direction: ASC
     groupOrder: [Todo, In progress, Done]
   - type: calendar
-    name: Due dates
+    name: Calendar
     filters: 'status != "Done"'
   - type: table
     name: Done
     filters: 'status == "Done"'
-    order: [file.name, assignee, due, tags]
+    order: [file.name, assignee, scheduled, tags]
     sort:
-      - property: due
+      - property: scheduled
         direction: DESC

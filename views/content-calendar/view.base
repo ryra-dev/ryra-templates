@@ -4,7 +4,7 @@ properties:
     displayName: Status
   channel:
     displayName: Channel
-  due:
+  scheduled:
     displayName: Publish
 views:
   - type: calendar
@@ -12,7 +12,7 @@ views:
     filters: 'status != "Published"'
   - type: kanban
     name: Status
-    order: [file.name, channel, due]
+    order: [file.name, channel, scheduled]
     groupBy:
       property: note.status
       direction: ASC

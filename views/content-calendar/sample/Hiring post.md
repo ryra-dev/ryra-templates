@@ -1,5 +1,5 @@
 ---
 status: Drafting
 channel: LinkedIn
-due: {{today+19}}
+scheduled: {{today+19}}
 ---
