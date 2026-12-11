@@ -37,14 +37,19 @@
         required = [ "repository" ];
         # A new issue, with labels where they are given.
         adds = [ "labels" ];
-        # What GitHub's search narrows by itself, so a view's filter covers every issue.
-        filters = {
-          state = "is";
-          author = "is";
-          milestone = "is";
-          labels = "has";
-          assignees = "has";
+        # What GitHub's search narrows by itself, so a view's filter covers every issue, and its
+        # filter field searches GitHub.
+        filters = let range = [ "greater" "at_least" "less" "at_most" ]; in {
+          state = [ "is" ];
+          author = [ "is" ];
+          milestone = [ "is" ];
+          labels = [ "has" ];
+          assignees = [ "has" ];
+          comments = range;
+          created = range;
+          updated = range;
         };
+        finds = true;
       };
       # View templates of these views, each a folder as in views/, offered beside those. Here
       # rather than in views/, which a Ryra older than views reads and refuses whole.

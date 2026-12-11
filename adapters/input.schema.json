@@ -175,21 +175,34 @@
                     "type": "string",
                     "enum": [
                       "is",
-                      "has"
+                      "has",
+                      "greater",
+                      "at_least",
+                      "less",
+                      "at_most"
                     ]
                   },
                   "value": {
                     "type": "string",
                     "maxLength": 1024
+                  },
+                  "not": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "key",
                   "test",
-                  "value"
+                  "value",
+                  "not"
                 ],
                 "additionalProperties": false
               }
+            },
+            "words": {
+              "type": "string",
+              "maxLength": 1024
             },
             "next": {
               "anyOf": [
