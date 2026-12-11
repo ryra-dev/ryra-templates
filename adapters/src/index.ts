@@ -9,6 +9,10 @@ export const Location = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("folder"), id: FileId }),
 ]);
 const name = z.string().regex(/^[a-z][a-z0-9_-]*$/).max(64);
+// What a row holds under a column: text, a number, a checkbox, nothing, or a list of text.
+export const Value = z.union([
+  z.string().max(65536), z.number(), z.boolean(), z.null(), z.array(z.string().max(1024)).max(256),
+]);
 export const Request = z.discriminatedUnion("operation", [
   z.strictObject({ operation: z.literal("files.list"), location: Location, next: z.string().max(8192).nullable() }),
   z.strictObject({ operation: z.literal("files.download"), id: FileId }),
@@ -20,7 +24,7 @@ export const Request = z.discriminatedUnion("operation", [
   // A new row in that view: its title, and values under the columns the view declares it adds.
   z.strictObject({
     operation: z.literal("rows.add"), view: name, parameters: z.record(name, z.string().max(1024)),
-    title: z.string().min(1).max(4096), values: z.record(name, z.string().max(4096)),
+    title: z.string().min(1).max(4096), values: z.record(name, Value),
   }),
 ]);
 export const Input = z.strictObject({ version: z.literal(1), request: Request });
@@ -42,9 +46,6 @@ export const ColumnKind = z.union([
   z.strictObject({ choice: z.array(z.string().min(1).max(256)).max(64) }),
 ]);
 export const Column = z.strictObject({ key: name, label: z.string().min(1).max(256), kind: ColumnKind });
-export const Value = z.union([
-  z.string().max(65536), z.number(), z.boolean(), z.null(), z.array(z.string().max(1024)).max(256),
-]);
 export const Row = z.strictObject({
   id: z.string().min(1).max(2048),
   title: z.string().max(4096),

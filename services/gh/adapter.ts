@@ -76,11 +76,13 @@ await serve({
     const more = page < LAST && page * PAGE < found.total_count && found.items.length === PAGE;
     return { operation: "rows.list", columns, rows: found.items.map(row), next: more ? String(page + 1) : null };
   },
-  // An issue, with the labels given as a comma separated list. GitHub leaves out a label the
-  // sign-in may not set rather than refusing the issue.
+  // An issue, with its labels. GitHub leaves out a label the sign-in may not set rather than
+  // refusing the issue, which Ryra reads from the row it answers with.
   "rows.add": async ({ view, parameters, title, values }) => {
     const repository = repositoryOf(view, parameters);
-    const labels = (values.labels ?? "").split(",").map((label) => label.trim()).filter(Boolean);
+    const given = values.labels ?? [];
+    if (!Array.isArray(given)) throw new AdapterError("invalid_request");
+    const labels = given;
     const url = new URL(`https://api.github.com/repos/${repository}/issues`);
     const issue = await send(url, credential("GH_TOKEN"), { title, labels }, Issue);
     return { operation: "rows.add", row: row(issue) };
