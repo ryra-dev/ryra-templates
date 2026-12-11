@@ -49,6 +49,27 @@ export async function json<T extends z.ZodType>(url: URL, token: string, schema:
   return value.data;
 }
 
+// One write, never retried: a request that reached the provider and lost its answer may have
+// made what it asked for, and asking again would make it twice.
+export async function send<T extends z.ZodType>(url: URL, token: string, body: object, schema: T): Promise<z.output<T>> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(30000),
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch { throw new AdapterError("unavailable"); }
+  if (!response.ok) {
+    await response.body?.cancel();
+    const code = ({ 401: "unauthorized", 403: "denied", 404: "not_found", 410: "denied", 422: "invalid_request", 429: "rate_limited" } as const)[response.status as 401 | 403 | 404 | 410 | 422 | 429];
+    throw new AdapterError(code ?? "unavailable");
+  }
+  const value = schema.safeParse(JSON.parse((await bytes(response, 2 * 1024 * 1024)).toString("utf8")));
+  if (!value.success) throw new AdapterError("invalid_response");
+  return value.data;
+}
+
 export function continuation(expected: URL, value: string): URL {
   const next = new URL(value);
   if (next.origin !== expected.origin || next.pathname !== expected.pathname || next.username || next.password || next.hash) {
