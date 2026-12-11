@@ -1,0 +1,9 @@
+from:
+  github.issues:
+    repository: ''
+views:
+  - type: kanban
+    name: By state
+    groupBy:
+      property: state
+    order: [number, labels, assignees, updated]

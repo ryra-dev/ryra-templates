@@ -1,0 +1,11 @@
+from:
+  github.issues:
+    repository: ''
+    search: is:open assignee:@me
+views:
+  - type: list
+    name: Mine
+    order: [number, labels, updated]
+    sort:
+      - property: updated
+        direction: DESC

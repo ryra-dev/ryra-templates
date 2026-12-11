@@ -19,8 +19,30 @@
 # declared on the machine; installing the tool alone does not request anyone's sign-in.
 #
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "gh"; };
   meta = {
     title = "GitHub";
+    # Views only, with no `files`: a Ryra older than views passes over an adapter without files
+    # and refuses the whole catalogue over a key it does not know on one with them.
+    adapters.github = {
+      label = "GitHub";
+      command = [ "ryra-adapter-gh" ];
+      connection = "github";
+      views.issues = {
+        label = "Issues of a repository";
+        parameters = {
+          repository = "the repository, as owner/name";
+          search = "what GitHub searches for among them, such as is:open label:bug";
+        };
+        required = [ "repository" ];
+      };
+      # View templates of these views, each a folder as in views/, offered beside those. Here
+      # rather than in views/, which a Ryra older than views reads and refuses whole.
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.github = {
       label = "GitHub";
       why = "Read and push repositories as yourself, and create deploy keys for your machines.";
