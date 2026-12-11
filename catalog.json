@@ -320,6 +320,9 @@
           "label": "GitHub",
           "views": {
             "issues": {
+              "adds": [
+                "labels"
+              ],
               "label": "Issues of a repository",
               "parameters": {
                 "repository": "the repository, as owner/name",

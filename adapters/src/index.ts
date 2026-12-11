@@ -17,6 +17,11 @@ export const Request = z.discriminatedUnion("operation", [
     operation: z.literal("rows.list"), view: name,
     parameters: z.record(name, z.string().max(1024)), next: z.string().max(8192).nullable(),
   }),
+  // A new row in that view: its title, and values under the columns the view declares it adds.
+  z.strictObject({
+    operation: z.literal("rows.add"), view: name, parameters: z.record(name, z.string().max(1024)),
+    title: z.string().min(1).max(4096), values: z.record(name, z.string().max(4096)),
+  }),
 ]);
 export const Input = z.strictObject({ version: z.literal(1), request: Request });
 const sourceUrl = z.union([z.literal(""), z.url().refine((value) => {
@@ -61,6 +66,7 @@ export const Output = z.discriminatedUnion("operation", [
     operation: z.literal("rows.list"), columns: z.array(Column).max(64),
     rows: z.array(Row).max(1000), next: z.string().max(8192).nullable(),
   }),
+  z.strictObject({ operation: z.literal("rows.add"), row: Row }),
   z.strictObject({ operation: z.literal("error"), code: FailureCode }),
 ]);
 export const Response = z.strictObject({ version: z.literal(1), result: Output });
@@ -120,6 +126,12 @@ export async function serve(handlers: Handlers): Promise<void> {
         break;
       }
       case "rows.list": {
+        const handler = handlers[request.operation];
+        if (!handler) throw new AdapterError("invalid_request");
+        result = await handler(request);
+        break;
+      }
+      case "rows.add": {
         const handler = handlers[request.operation];
         if (!handler) throw new AdapterError("invalid_request");
         result = await handler(request);

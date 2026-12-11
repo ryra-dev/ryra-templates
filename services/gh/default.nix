@@ -35,6 +35,8 @@
           search = "what GitHub searches for among them, such as is:open label:bug";
         };
         required = [ "repository" ];
+        # A new issue, with labels where they are given.
+        adds = [ "labels" ];
       };
       # View templates of these views, each a folder as in views/, offered beside those. Here
       # rather than in views/, which a Ryra older than views reads and refuses whole.

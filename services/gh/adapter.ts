@@ -1,5 +1,5 @@
-import { AdapterError, credential, serve, z, type Column } from "../../adapters/src/index.ts";
-import { json } from "../../adapters/src/http.ts";
+import { AdapterError, credential, serve, z, type Column, type Row } from "../../adapters/src/index.ts";
+import { json, send } from "../../adapters/src/http.ts";
 
 // GitHub's own search narrows what is read, so "open issues labelled X" is right on a
 // repository whose newest few hundred issues would not hold them.
@@ -34,12 +34,36 @@ const PAGE = 100;
 // GitHub's search answers at most the first thousand results.
 const LAST = 1000 / PAGE;
 
+type Issue = z.infer<typeof Issue>;
+
+const row = (issue: Issue): Row => ({
+  id: issue.node_id,
+  title: issue.title,
+  link: issue.html_url,
+  values: {
+    number: issue.number,
+    state: issue.state,
+    labels: issue.labels.map((label) => label.name),
+    assignees: (issue.assignees ?? []).map((who) => who.login),
+    milestone: issue.milestone?.title ?? null,
+    author: issue.user?.login ?? null,
+    comments: issue.comments,
+    created: issue.created_at,
+    updated: issue.updated_at,
+  },
+});
+
+function repositoryOf(view: string, parameters: Record<string, string>): string {
+  const repository = parameters.repository ?? "";
+  if (view !== "issues" || !/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repository)) {
+    throw new AdapterError("invalid_request");
+  }
+  return repository;
+}
+
 await serve({
   "rows.list": async ({ view, parameters, next }) => {
-    const repository = parameters.repository ?? "";
-    if (view !== "issues" || !/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repository)) {
-      throw new AdapterError("invalid_request");
-    }
+    const repository = repositoryOf(view, parameters);
     const page = next === null ? 1 : Number(next);
     if (!Number.isInteger(page) || page < 1 || page > LAST) throw new AdapterError("invalid_request");
     const url = new URL("https://api.github.com/search/issues");
@@ -50,26 +74,15 @@ await serve({
     url.searchParams.set("page", String(page));
     const found = await json(url, credential("GH_TOKEN"), Found);
     const more = page < LAST && page * PAGE < found.total_count && found.items.length === PAGE;
-    return {
-      operation: "rows.list",
-      columns,
-      rows: found.items.map((issue) => ({
-        id: issue.node_id,
-        title: issue.title,
-        link: issue.html_url,
-        values: {
-          number: issue.number,
-          state: issue.state,
-          labels: issue.labels.map((label) => label.name),
-          assignees: (issue.assignees ?? []).map((who) => who.login),
-          milestone: issue.milestone?.title ?? null,
-          author: issue.user?.login ?? null,
-          comments: issue.comments,
-          created: issue.created_at,
-          updated: issue.updated_at,
-        },
-      })),
-      next: more ? String(page + 1) : null,
-    };
+    return { operation: "rows.list", columns, rows: found.items.map(row), next: more ? String(page + 1) : null };
+  },
+  // An issue, with the labels given as a comma separated list. GitHub leaves out a label the
+  // sign-in may not set rather than refusing the issue.
+  "rows.add": async ({ view, parameters, title, values }) => {
+    const repository = repositoryOf(view, parameters);
+    const labels = (values.labels ?? "").split(",").map((label) => label.trim()).filter(Boolean);
+    const url = new URL(`https://api.github.com/repos/${repository}/issues`);
+    const issue = await send(url, credential("GH_TOKEN"), { title, labels }, Issue);
+    return { operation: "rows.add", row: row(issue) };
   },
 });
