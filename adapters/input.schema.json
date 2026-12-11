@@ -216,8 +216,29 @@
                 "pattern": "^[a-z][a-z0-9_-]*$"
               },
               "additionalProperties": {
-                "type": "string",
-                "maxLength": 4096
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "maxItems": 256,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 1024
+                    }
+                  }
+                ]
               }
             }
           },
