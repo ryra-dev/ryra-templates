@@ -9,6 +9,9 @@ export const Location = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("folder"), id: FileId }),
 ]);
 const name = z.string().regex(/^[a-z][a-z0-9_-]*$/).max(64);
+// A condition every row answered must meet: the column holds exactly the value (is), or holds it
+// among others (has).
+export const Condition = z.strictObject({ key: name, test: z.enum(["is", "has"]), value: z.string().max(1024) });
 // What a row holds under a column: text, a number, a checkbox, nothing, or a list of text.
 export const Value = z.union([
   z.string().max(65536), z.number(), z.boolean(), z.null(), z.array(z.string().max(1024)).max(256),
@@ -19,7 +22,10 @@ export const Request = z.discriminatedUnion("operation", [
   // One of the views the adapter declares, with the parameters a view file gave it.
   z.strictObject({
     operation: z.literal("rows.list"), view: name,
-    parameters: z.record(name, z.string().max(1024)), next: z.string().max(8192).nullable(),
+    parameters: z.record(name, z.string().max(1024)),
+    // Conditions on columns the view declares it filters, each the test it declares there.
+    where: z.array(Condition).max(32).default([]),
+    next: z.string().max(8192).nullable(),
   }),
   // A new row in that view: its title, and values under the columns the view declares it adds.
   z.strictObject({
@@ -81,6 +87,7 @@ export type Output = z.infer<typeof Output>;
 export type FailureCode = z.infer<typeof FailureCode>;
 export type Column = z.infer<typeof Column>;
 export type Row = z.infer<typeof Row>;
+export type Condition = z.infer<typeof Condition>;
 
 type Operation = Request["operation"];
 export type Handlers = {
