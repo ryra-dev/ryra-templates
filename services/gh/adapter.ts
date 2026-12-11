@@ -1,4 +1,4 @@
-import { AdapterError, credential, serve, z, type Column, type Row } from "../../adapters/src/index.ts";
+import { AdapterError, credential, serve, z, type Column, type Condition, type Row } from "../../adapters/src/index.ts";
 import { json, send } from "../../adapters/src/http.ts";
 
 // GitHub's own search narrows what is read, so "open issues labelled X" is right on a
@@ -61,13 +61,24 @@ function repositoryOf(view: string, parameters: Record<string, string>): string 
   return repository;
 }
 
+// Each condition as GitHub's search writes it. A value is quoted and has no quotes of its own.
+const qualifiers: Record<string, string> = {
+  state: "state", author: "author", milestone: "milestone", labels: "label", assignees: "assignee",
+};
+function searched({ key, value }: Condition): string {
+  const qualifier = qualifiers[key];
+  if (!qualifier || /["\\]/.test(value)) throw new AdapterError("invalid_request");
+  return `${qualifier}:"${value}"`;
+}
+
 await serve({
-  "rows.list": async ({ view, parameters, next }) => {
+  "rows.list": async ({ view, parameters, where, next }) => {
     const repository = repositoryOf(view, parameters);
     const page = next === null ? 1 : Number(next);
     if (!Number.isInteger(page) || page < 1 || page > LAST) throw new AdapterError("invalid_request");
     const url = new URL("https://api.github.com/search/issues");
-    url.searchParams.set("q", `repo:${repository} is:issue ${parameters.search ?? ""}`.trim());
+    const narrowed = where.map(searched).join(" ");
+    url.searchParams.set("q", `repo:${repository} is:issue ${parameters.search ?? ""} ${narrowed}`.trim());
     url.searchParams.set("sort", "updated");
     url.searchParams.set("order", "desc");
     url.searchParams.set("per_page", String(PAGE));

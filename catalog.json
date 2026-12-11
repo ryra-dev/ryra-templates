@@ -323,6 +323,13 @@
               "adds": [
                 "labels"
               ],
+              "filters": {
+                "assignees": "has",
+                "author": "is",
+                "labels": "has",
+                "milestone": "is",
+                "state": "is"
+              },
               "label": "Issues of a repository",
               "parameters": {
                 "repository": "the repository, as owner/name",

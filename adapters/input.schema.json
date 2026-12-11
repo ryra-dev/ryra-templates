@@ -159,6 +159,38 @@
                 "maxLength": 1024
               }
             },
+            "where": {
+              "default": [],
+              "maxItems": 32,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_-]*$"
+                  },
+                  "test": {
+                    "type": "string",
+                    "enum": [
+                      "is",
+                      "has"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "key",
+                  "test",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
             "next": {
               "anyOf": [
                 {
@@ -175,6 +207,7 @@
             "operation",
             "view",
             "parameters",
+            "where",
             "next"
           ],
           "additionalProperties": false
