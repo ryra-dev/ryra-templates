@@ -74,7 +74,10 @@ await serve({
     url.searchParams.set("page", String(page));
     const found = await json(url, credential("GH_TOKEN"), Found);
     const more = page < LAST && page * PAGE < found.total_count && found.items.length === PAGE;
-    return { operation: "rows.list", columns, rows: found.items.map(row), next: more ? String(page + 1) : null };
+    return {
+      operation: "rows.list", columns, rows: found.items.map(row),
+      next: more ? String(page + 1) : null, total: found.total_count,
+    };
   },
   // An issue, with its labels. GitHub leaves out a label the sign-in may not set rather than
   // refusing the issue, which Ryra reads from the row it answers with.

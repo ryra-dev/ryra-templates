@@ -66,6 +66,8 @@ export const Output = z.discriminatedUnion("operation", [
   z.strictObject({
     operation: z.literal("rows.list"), columns: z.array(Column).max(64),
     rows: z.array(Row).max(1000), next: z.string().max(8192).nullable(),
+    // How many rows the view has in all, where the provider says.
+    total: z.number().int().nonnegative().optional(),
   }),
   z.strictObject({ operation: z.literal("rows.add"), row: Row }),
   z.strictObject({ operation: z.literal("error"), code: FailureCode }),
