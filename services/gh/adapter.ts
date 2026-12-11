@@ -61,24 +61,41 @@ function repositoryOf(view: string, parameters: Record<string, string>): string 
   return repository;
 }
 
-// Each condition as GitHub's search writes it. A value is quoted and has no quotes of its own.
-const qualifiers: Record<string, string> = {
-  state: "state", author: "author", milestone: "milestone", labels: "label", assignees: "assignee",
+// Each condition as GitHub's search writes it: text quoted, with no quotes of its own; a count or
+// a day as it is, compared; and negated with a leading minus.
+const qualifiers: Record<string, { qualifier: string; kind: "text" | "count" | "day" }> = {
+  state: { qualifier: "state", kind: "text" },
+  author: { qualifier: "author", kind: "text" },
+  milestone: { qualifier: "milestone", kind: "text" },
+  labels: { qualifier: "label", kind: "text" },
+  assignees: { qualifier: "assignee", kind: "text" },
+  comments: { qualifier: "comments", kind: "count" },
+  created: { qualifier: "created", kind: "day" },
+  updated: { qualifier: "updated", kind: "day" },
 };
-function searched({ key, value }: Condition): string {
-  const qualifier = qualifiers[key];
-  if (!qualifier || /["\\]/.test(value)) throw new AdapterError("invalid_request");
-  return `${qualifier}:"${value}"`;
+const compared = { greater: ">", at_least: ">=", less: "<", at_most: "<=" } as const;
+function searched({ key, test, value, not }: Condition): string {
+  const known = qualifiers[key];
+  if (!known) throw new AdapterError("invalid_request");
+  const sign = not ? "-" : "";
+  if (known.kind === "text" && (test === "is" || test === "has")) {
+    if (/["\\]/.test(value)) throw new AdapterError("invalid_request");
+    return `${sign}${known.qualifier}:"${value}"`;
+  }
+  const shaped = known.kind === "count" ? /^\d+$/ : /^\d{4}-\d{2}-\d{2}$/;
+  if (test === "is" || test === "has" || !shaped.test(value)) throw new AdapterError("invalid_request");
+  return `${sign}${known.qualifier}:${compared[test]}${value}`;
 }
 
 await serve({
-  "rows.list": async ({ view, parameters, where, next }) => {
+  "rows.list": async ({ view, parameters, where, words, next }) => {
     const repository = repositoryOf(view, parameters);
     const page = next === null ? 1 : Number(next);
     if (!Number.isInteger(page) || page < 1 || page > LAST) throw new AdapterError("invalid_request");
     const url = new URL("https://api.github.com/search/issues");
     const narrowed = where.map(searched).join(" ");
-    url.searchParams.set("q", `repo:${repository} is:issue ${parameters.search ?? ""} ${narrowed}`.trim());
+    url.searchParams.set("q", [`repo:${repository} is:issue`, parameters.search, narrowed, words]
+      .filter(Boolean).join(" "));
     url.searchParams.set("sort", "updated");
     url.searchParams.set("order", "desc");
     url.searchParams.set("per_page", String(PAGE));

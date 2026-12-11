@@ -9,9 +9,13 @@ export const Location = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("folder"), id: FileId }),
 ]);
 const name = z.string().regex(/^[a-z][a-z0-9_-]*$/).max(64);
-// A condition every row answered must meet: the column holds exactly the value (is), or holds it
-// among others (has).
-export const Condition = z.strictObject({ key: name, test: z.enum(["is", "has"]), value: z.string().max(1024) });
+// A condition every row answered must meet, or with `not` must not: the column holds exactly the
+// value (is), holds it among others (has), or a number or date past it (greater), at it or past
+// (at_least), short of it (less) or at it or short (at_most). A date is YYYY-MM-DD.
+export const Test = z.enum(["is", "has", "greater", "at_least", "less", "at_most"]);
+export const Condition = z.strictObject({
+  key: name, test: Test, value: z.string().max(1024), not: z.boolean().default(false),
+});
 // What a row holds under a column: text, a number, a checkbox, nothing, or a list of text.
 export const Value = z.union([
   z.string().max(65536), z.number(), z.boolean(), z.null(), z.array(z.string().max(1024)).max(256),
@@ -23,8 +27,10 @@ export const Request = z.discriminatedUnion("operation", [
   z.strictObject({
     operation: z.literal("rows.list"), view: name,
     parameters: z.record(name, z.string().max(1024)),
-    // Conditions on columns the view declares it filters, each the test it declares there.
+    // Conditions on columns the view declares it filters, each a test it declares there.
     where: z.array(Condition).max(32).default([]),
+    // What a person typed to find rows by, for a view that declares it finds.
+    words: z.string().max(1024).optional(),
     next: z.string().max(8192).nullable(),
   }),
   // A new row in that view: its title, and values under the columns the view declares it adds.

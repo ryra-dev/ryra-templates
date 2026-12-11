@@ -324,12 +324,41 @@
                 "labels"
               ],
               "filters": {
-                "assignees": "has",
-                "author": "is",
-                "labels": "has",
-                "milestone": "is",
-                "state": "is"
+                "assignees": [
+                  "has"
+                ],
+                "author": [
+                  "is"
+                ],
+                "comments": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "created": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "labels": [
+                  "has"
+                ],
+                "milestone": [
+                  "is"
+                ],
+                "state": [
+                  "is"
+                ],
+                "updated": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ]
               },
+              "finds": true,
               "label": "Issues of a repository",
               "parameters": {
                 "repository": "the repository, as owner/name",
