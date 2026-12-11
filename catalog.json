@@ -294,6 +294,44 @@
       "url": "https://github.com/google-gemini/gemini-cli"
     },
     "gh": {
+      "adapters": {
+        "github": {
+          "command": [
+            "ryra-adapter-gh"
+          ],
+          "connection": "github",
+          "examples": {
+            "github-issues-by-state": {
+              "base": "from:\n  github.issues:\n    repository: ''\nviews:\n  - type: kanban\n    name: By state\n    groupBy:\n      property: state\n    order: [number, labels, assignees, updated]\n",
+              "summary": "A repository's most recently updated issues on a board, open and closed",
+              "title": "GitHub issues by state"
+            },
+            "github-my-issues": {
+              "base": "from:\n  github.issues:\n    repository: ''\n    search: is:open assignee:@me\nviews:\n  - type: list\n    name: Mine\n    order: [number, labels, updated]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "The open issues of a repository that are assigned to you",
+              "title": "My GitHub issues"
+            },
+            "github-open-issues": {
+              "base": "from:\n  github.issues:\n    repository: ''\n    search: is:open\nviews:\n  - type: table\n    name: Open issues\n    order: [number, labels, assignees, comments, updated]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "A repository's open issues, the last updated first",
+              "title": "Open GitHub issues"
+            }
+          },
+          "label": "GitHub",
+          "views": {
+            "issues": {
+              "label": "Issues of a repository",
+              "parameters": {
+                "repository": "the repository, as owner/name",
+                "search": "what GitHub searches for among them, such as is:open label:bug"
+              },
+              "required": [
+                "repository"
+              ]
+            }
+          }
+        }
+      },
       "auth": {
         "github": {
           "carries": {
@@ -332,6 +370,7 @@
       "deployable": true,
       "needs": [],
       "optionRoot": [],
+      "package": "gh",
       "provides": [],
       "secretAliases": {},
       "secrets": {},

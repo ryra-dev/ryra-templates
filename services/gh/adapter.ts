@@ -1,0 +1,75 @@
+import { AdapterError, credential, serve, z, type Column } from "../../adapters/src/index.ts";
+import { json } from "../../adapters/src/http.ts";
+
+// GitHub's own search narrows what is read, so "open issues labelled X" is right on a
+// repository whose newest few hundred issues would not hold them.
+const Issue = z.object({
+  node_id: z.string(),
+  number: z.number().int(),
+  title: z.string(),
+  html_url: z.string(),
+  state: z.enum(["open", "closed"]),
+  user: z.object({ login: z.string() }).nullable(),
+  labels: z.array(z.object({ name: z.string() })),
+  assignees: z.array(z.object({ login: z.string() })).nullable(),
+  milestone: z.object({ title: z.string() }).nullable(),
+  comments: z.number().int(),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+const Found = z.object({ total_count: z.number().int(), items: z.array(Issue) });
+
+const columns: Column[] = [
+  { key: "number", label: "Number", kind: "number" },
+  { key: "state", label: "State", kind: { choice: ["open", "closed"] } },
+  { key: "labels", label: "Labels", kind: "list" },
+  { key: "assignees", label: "Assignees", kind: "list" },
+  { key: "milestone", label: "Milestone", kind: "text" },
+  { key: "author", label: "Author", kind: "text" },
+  { key: "comments", label: "Comments", kind: "number" },
+  { key: "created", label: "Created", kind: "date" },
+  { key: "updated", label: "Updated", kind: "date" },
+];
+const PAGE = 100;
+// GitHub's search answers at most the first thousand results.
+const LAST = 1000 / PAGE;
+
+await serve({
+  "rows.list": async ({ view, parameters, next }) => {
+    const repository = parameters.repository ?? "";
+    if (view !== "issues" || !/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(repository)) {
+      throw new AdapterError("invalid_request");
+    }
+    const page = next === null ? 1 : Number(next);
+    if (!Number.isInteger(page) || page < 1 || page > LAST) throw new AdapterError("invalid_request");
+    const url = new URL("https://api.github.com/search/issues");
+    url.searchParams.set("q", `repo:${repository} is:issue ${parameters.search ?? ""}`.trim());
+    url.searchParams.set("sort", "updated");
+    url.searchParams.set("order", "desc");
+    url.searchParams.set("per_page", String(PAGE));
+    url.searchParams.set("page", String(page));
+    const found = await json(url, credential("GH_TOKEN"), Found);
+    const more = page < LAST && page * PAGE < found.total_count && found.items.length === PAGE;
+    return {
+      operation: "rows.list",
+      columns,
+      rows: found.items.map((issue) => ({
+        id: issue.node_id,
+        title: issue.title,
+        link: issue.html_url,
+        values: {
+          number: issue.number,
+          state: issue.state,
+          labels: issue.labels.map((label) => label.name),
+          assignees: (issue.assignees ?? []).map((who) => who.login),
+          milestone: issue.milestone?.title ?? null,
+          author: issue.user?.login ?? null,
+          comments: issue.comments,
+          created: issue.created_at,
+          updated: issue.updated_at,
+        },
+      })),
+      next: more ? String(page + 1) : null,
+    };
+  },
+});

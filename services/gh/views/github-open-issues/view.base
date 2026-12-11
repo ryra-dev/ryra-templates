@@ -1,0 +1,11 @@
+from:
+  github.issues:
+    repository: ''
+    search: is:open
+views:
+  - type: table
+    name: Open issues
+    order: [number, labels, assignees, comments, updated]
+    sort:
+      - property: updated
+        direction: DESC

@@ -8,9 +8,15 @@ export const Location = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("site"), url: z.string().max(8192) }),
   z.strictObject({ kind: z.literal("folder"), id: FileId }),
 ]);
+const name = z.string().regex(/^[a-z][a-z0-9_-]*$/).max(64);
 export const Request = z.discriminatedUnion("operation", [
   z.strictObject({ operation: z.literal("files.list"), location: Location, next: z.string().max(8192).nullable() }),
   z.strictObject({ operation: z.literal("files.download"), id: FileId }),
+  // One of the views the adapter declares, with the parameters a view file gave it.
+  z.strictObject({
+    operation: z.literal("rows.list"), view: name,
+    parameters: z.record(name, z.string().max(1024)), next: z.string().max(8192).nullable(),
+  }),
 ]);
 export const Input = z.strictObject({ version: z.literal(1), request: Request });
 const sourceUrl = z.union([z.literal(""), z.url().refine((value) => {
@@ -25,6 +31,21 @@ export const File = z.strictObject({
   mime: z.string().nullable(),
   source_url: sourceUrl,
 });
+// A choice lists its values in order, which is the order of a board grouped by it.
+export const ColumnKind = z.union([
+  z.enum(["text", "number", "date", "checkbox", "list"]),
+  z.strictObject({ choice: z.array(z.string().min(1).max(256)).max(64) }),
+]);
+export const Column = z.strictObject({ key: name, label: z.string().min(1).max(256), kind: ColumnKind });
+export const Value = z.union([
+  z.string().max(65536), z.number(), z.boolean(), z.null(), z.array(z.string().max(1024)).max(256),
+]);
+export const Row = z.strictObject({
+  id: z.string().min(1).max(2048),
+  title: z.string().max(4096),
+  link: sourceUrl.nullable(),
+  values: z.record(name, Value),
+});
 export const FailureCode = z.enum([
   "unauthorized", "denied", "not_found", "rate_limited", "invalid_request",
   "invalid_response", "too_large", "unavailable",
@@ -36,6 +57,10 @@ export const Output = z.discriminatedUnion("operation", [
     mime: z.string().nullable(), source_url: sourceUrl,
     data: z.base64().max(Math.ceil(MAX_DOWNLOAD / 3) * 4),
   }),
+  z.strictObject({
+    operation: z.literal("rows.list"), columns: z.array(Column).max(64),
+    rows: z.array(Row).max(1000), next: z.string().max(8192).nullable(),
+  }),
   z.strictObject({ operation: z.literal("error"), code: FailureCode }),
 ]);
 export const Response = z.strictObject({ version: z.literal(1), result: Output });
@@ -45,6 +70,8 @@ export type Location = z.infer<typeof Location>;
 export type Request = z.infer<typeof Request>;
 export type Output = z.infer<typeof Output>;
 export type FailureCode = z.infer<typeof FailureCode>;
+export type Column = z.infer<typeof Column>;
+export type Row = z.infer<typeof Row>;
 
 type Operation = Request["operation"];
 export type Handlers = {
@@ -92,9 +119,21 @@ export async function serve(handlers: Handlers): Promise<void> {
         result = await handler(request);
         break;
       }
+      case "rows.list": {
+        const handler = handlers[request.operation];
+        if (!handler) throw new AdapterError("invalid_request");
+        result = await handler(request);
+        break;
+      }
     }
     const parsed = Output.safeParse(result);
     if (!parsed.success || result.operation !== request.operation) throw new AdapterError("invalid_response");
+    if (result.operation === "rows.list") {
+      const keys = new Set(result.columns.map((column) => column.key));
+      if (result.rows.some((row) => Object.keys(row.values).some((key) => !keys.has(key)))) {
+        throw new AdapterError("invalid_response");
+      }
+    }
     result = parsed.data;
   } catch (error) {
     result = { operation: "error", code: error instanceof AdapterError ? error.code : "invalid_response" };

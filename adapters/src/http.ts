@@ -30,7 +30,7 @@ export async function get(url: URL, token?: string): Promise<Response> {
       });
     } catch { /* A failed GET can be retried within the same deadline. */ }
     if (response && (response.ok || (response.status >= 300 && response.status < 400))) return response;
-    const code = ({ 401: "unauthorized", 403: "denied", 404: "not_found", 429: "rate_limited" } as const)[response?.status as 401 | 403 | 404 | 429] ?? "unavailable";
+    const code = ({ 401: "unauthorized", 403: "denied", 404: "not_found", 422: "invalid_request", 429: "rate_limited" } as const)[response?.status as 401 | 403 | 404 | 422 | 429] ?? "unavailable";
     const retry = !response || [408, 429, 500, 502, 503, 504].includes(response.status);
     const after = response?.headers.get("retry-after");
     const stated = after ? (/^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()) : NaN;
