@@ -187,3 +187,19 @@ For automatic DNS validation without opening port 80, set `web.certificate` to
 `{ mode = "dns"; dnsProvider = "cloudflare"; credentialsFile = "/run/secrets/acme-dns"; }`.
 The provider credentials stay outside Nix and git. These advanced settings apply
 to direct HTTPS; gateways and Tailscale manage their own certificates.
+
+## Icons
+
+A service's `icon.svg` is its own mark, unchanged from its owner, and `scripts/catalog.sh`
+puts it in the published catalog for Ryra and the website to draw. A service has one only where
+its owner publishes the mark for others to use this way; the rest are shown by their first letter.
+
+| Service | Source | Terms |
+| --- | --- | --- |
+| `authelia` | [Authelia branding](https://www.authelia.com/reference/guides/branding/), `logo.svg` | Apache 2.0, as the rest of Authelia's repository. Do not alter the design or imply Authelia's endorsement. |
+| `forgejo` | [Forgejo branding](https://codeberg.org/forgejo/governance/src/branch/main/branding/README.md), `logo/forgejo.svg` | By Caesar Schinas, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The credit is in `icon-credit.txt` and travels with the icon as `iconCredit`, to be shown with it. |
+| `gh` | [GitHub logos](https://brand.github.com/foundations/logo), `GitHub_Invertocat_White_Clearspace.svg` | GitHub permits its logo "to inform others that your project integrates with GitHub". White, unchanged, and no more prominent than Ryra's own name. |
+
+Not included, because their owners require permission or do not say: Claude, Cloudflare, Codex
+and OpenAI, Gemini and Google, Grafana, Linkding, Microsoft, Nextcloud, Resend, Tailscale, Vexa
+and X.
