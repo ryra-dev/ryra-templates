@@ -19,6 +19,16 @@ let
     </wallpapers>
     EOF
   '';
+  # A mirrored screen keeps its size: gnome-remote-desktop ignores SetDesktopSize in
+  # mirror-primary mode, and noVNC then draws it 1:1 behind scrollbars. mandatory.json
+  # wins over the resize the viewer's address asks for.
+  novnc = if config.ryra.desktop.computerControl.enable
+    then pkgs.runCommand "ryra-novnc" {} ''
+      mkdir -p "$out"
+      printf '%s\n' '{"resize":"scale"}' > "$out/mandatory.json"
+      cp -r ${pkgs.novnc}/share/webapps/novnc/. "$out/"
+    ''
+    else "${pkgs.novnc}/share/webapps/novnc";
   helper = pkgs.writeShellApplication {
     name = "ryra-desktop";
     runtimeInputs = with pkgs; [ coreutils systemd curl jq tigervnc gawk ];
@@ -32,7 +42,7 @@ let
     runtimeInputs = with pkgs; [ coreutils systemd gnome-session gnome-remote-desktop dbus openssl python3Packages.websockify ];
     text = ''
       ${common}
-      export RYRA_NOVNC=${pkgs.novnc}/share/webapps/novnc
+      export RYRA_NOVNC=${novnc}
       export RYRA_GNOME_REMOTE_DESKTOP=${pkgs.gnome-remote-desktop}/libexec/gnome-remote-desktop-daemon
       ${builtins.readFile ./desktop/session.sh}
     '';
