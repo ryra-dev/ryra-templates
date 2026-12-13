@@ -1,0 +1,14 @@
+from:
+  canva.designs: {}
+views:
+  - type: table
+    name: Recently changed
+    order: [type, pages, updated]
+    sort:
+      - property: updated
+        direction: DESC
+  - type: kanban
+    name: By type
+    groupBy:
+      property: type
+    order: [pages, updated]
