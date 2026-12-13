@@ -2,7 +2,7 @@
   meta = {
     title = "OpenSCAD";
     summary = "3D models written as code, exported to STL and 3MF";
-    category = "design";
+    tags = [ "design" ];
     url = "https://openscad.org";
 
     optionRoot = [ ];

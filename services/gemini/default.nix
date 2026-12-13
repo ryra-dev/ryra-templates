@@ -22,7 +22,7 @@
       environment = { GEMINI_API_KEY = "api_key"; GOOGLE_API_KEY = "api_key"; };
     };
     summary = "Google's agent, signed in as whoever is using it";
-    category = "ai";
+    tags = [ "ai" ];
     url = "https://github.com/google-gemini/gemini-cli";
 
     optionRoot = [ ];

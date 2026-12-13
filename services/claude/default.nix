@@ -23,7 +23,7 @@
       carries = { at = ".claude/.credentials.json"; what = "your own Claude sign-in"; };
     };
     summary = "Claude Code, signed in as whoever is using it";
-    category = "ai";
+    tags = [ "ai" ];
     url = "https://claude.com/claude-code";
 
     optionRoot = [ ];

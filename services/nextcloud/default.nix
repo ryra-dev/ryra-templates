@@ -3,7 +3,7 @@
     title = "Nextcloud";
     description = builtins.readFile ./README.md;
     summary = "Files, calendar and contacts";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://nextcloud.com";
     optionRoot = [ "ryra" "nextcloud" ];
     needs = [ "secrets" "backup" ];

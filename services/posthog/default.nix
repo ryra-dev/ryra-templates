@@ -22,7 +22,7 @@ in
   meta = {
     title = "PostHog";
     summary = "Product analytics, feature flags and experiments, for your agents to use as you";
-    category = "development";
+    tags = [ "development" ];
     url = "https://posthog.com";
     auth.posthog-us = cloud "us" "US Cloud";
     auth.posthog-eu = cloud "eu" "EU Cloud";

@@ -3,7 +3,7 @@
   meta = {
     title = "X";
     summary = "Search and read public posts on X (Twitter)";
-    category = "communication";
+    tags = [ "communication" ];
     url = "https://x.com";
     adapters.x = {
       label = "X";

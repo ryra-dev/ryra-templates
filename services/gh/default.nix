@@ -84,7 +84,7 @@
       carries = { at = ".config/gh/hosts.yml"; what = "your own GitHub sign-in"; };
     };
     summary = "The GitHub CLI, signed in as whoever is using it";
-    category = "development";
+    tags = [ "development" ];
     url = "https://cli.github.com";
 
     # Required by `validate`, and empty on purpose: `optionRoot` is where the mechanism reaches

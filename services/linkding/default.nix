@@ -2,7 +2,7 @@
   meta = {
     title = "Linkding";
     summary = "Bookmark manager";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://linkding.link";
     optionRoot = [ "ryra" "linkding" ];
     needs = [ "secrets" "backup" ];

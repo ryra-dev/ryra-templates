@@ -3,7 +3,7 @@
   meta = {
     title = "Trello";
     summary = "Your Trello boards and their cards";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://trello.com";
     adapters.trello = {
       label = "Trello";

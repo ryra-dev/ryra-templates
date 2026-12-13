@@ -3,7 +3,7 @@
   meta = {
     title = "Supabase";
     summary = "The Supabase CLI, and the projects of your Supabase account";
-    category = "development";
+    tags = [ "development" "cloud" ];
     url = "https://supabase.com";
     adapters.supabase = {
       label = "Supabase";

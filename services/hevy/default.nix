@@ -3,7 +3,7 @@
   meta = {
     title = "Hevy";
     summary = "Your workouts and routines from the gym tracker";
-    category = "health";
+    tags = [ "health" ];
     url = "https://www.hevyapp.com";
     adapters.hevy = {
       label = "Hevy";

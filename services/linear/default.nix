@@ -3,7 +3,7 @@
   meta = {
     title = "Linear";
     summary = "Your Linear teams' issues, as boards and lists";
-    category = "productivity";
+    tags = [ "productivity" "development" ];
     url = "https://linear.app";
     adapters.linear = {
       label = "Linear";

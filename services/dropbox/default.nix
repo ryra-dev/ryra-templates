@@ -3,7 +3,7 @@
   meta = {
     title = "Dropbox";
     summary = "Browse and download your Dropbox files";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://www.dropbox.com";
     adapters.dropbox-files = {
       label = "Dropbox";

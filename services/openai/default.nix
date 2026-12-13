@@ -2,7 +2,7 @@
   meta = {
     title = "OpenAI";
     summary = "Use your organization's OpenAI API account";
-    category = "ai";
+    tags = [ "ai" ];
     url = "https://platform.openai.com";
     auth.openai = {
       label = "OpenAI";

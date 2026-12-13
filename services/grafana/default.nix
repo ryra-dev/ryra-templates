@@ -3,7 +3,7 @@
     title = "Grafana";
     summary = "Dashboards and observability";
     description = builtins.readFile ./README.md;
-    category = "development";
+    tags = [ "development" ];
     url = "https://grafana.com";
     optionRoot = [ "ryra" "grafana" ];
     needs = [ "secrets" "backup" ];

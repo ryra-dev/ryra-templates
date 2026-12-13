@@ -3,7 +3,7 @@
   meta = {
     title = "HubSpot";
     summary = "Deals and contacts of a HubSpot account";
-    category = "sales";
+    tags = [ "sales" ];
     url = "https://www.hubspot.com";
     adapters.hubspot = {
       label = "HubSpot";

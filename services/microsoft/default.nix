@@ -36,7 +36,7 @@ in
   meta = {
     title = "Microsoft 365";
     summary = "Outlook, Teams and SharePoint";
-    category = "productivity";
+    tags = [ "productivity" "communication" ];
     url = "https://www.microsoft.com/microsoft-365";
     adapters = {
       microsoft-files = {

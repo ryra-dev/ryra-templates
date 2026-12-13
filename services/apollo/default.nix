@@ -3,7 +3,7 @@
   meta = {
     title = "Apollo";
     summary = "Your team's contacts in Apollo, by stage";
-    category = "sales";
+    tags = [ "sales" ];
     url = "https://www.apollo.io";
     adapters.apollo = {
       label = "Apollo";

@@ -3,7 +3,7 @@
   meta = {
     title = "Shopify";
     summary = "The Shopify CLI, and the orders and products of your store";
-    category = "sales";
+    tags = [ "sales" ];
     url = "https://www.shopify.com";
     adapters.shopify = {
       label = "Shopify";

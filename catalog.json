@@ -63,10 +63,12 @@
           "why": "Read the contacts your team has saved in Apollo. Nothing here spends credits."
         }
       },
-      "category": "sales",
       "deployable": false,
       "package": "apollo",
       "summary": "Your team's contacts in Apollo, by stage",
+      "tags": [
+        "sales"
+      ],
       "title": "Apollo",
       "url": "https://www.apollo.io"
     },
@@ -167,15 +169,17 @@
           "why": "Read and create Jira issues and read Confluence as yourself on your Atlassian site."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "atlassian",
       "summary": "Jira and Confluence on an Atlassian cloud site",
+      "tags": [
+        "productivity",
+        "development"
+      ],
       "title": "Atlassian",
       "url": "https://www.atlassian.com"
     },
     "authelia": {
-      "category": "network",
       "deployable": true,
       "description": "# Authelia\n\nOptional shared sign-in backed by a private LLDAP directory. Application accounts and custom OIDC providers work independently of this service.\n\nSetup collects your initial username, email and password in the organization's vault. Choose a stable HTTPS origin through the app's reviewed private access route or a public domain. Internal keys and app client credentials are generated on the machine and retained with the directory and sign-in databases under `/var/lib/ryra-auth`. Keep the service backup and its vault encryption password together: losing the signing or storage keys cannot be repaired by generating replacements.\n\nThe initial person belongs to `service_users`, `service_admins` and `lldap_admin`. The generated directory administrator and Authelia reader cannot sign in to ordinary apps. Setup preserves established human passwords on retry. Initial setup does not delete other people or groups.\n\nManage people and change passwords with the same human login in LLDAP's private UI. In Ryra, open a browser on the service machine and go to `http://127.0.0.1:17170`. This address belongs to the service machine. The directory port stays on loopback and is never published. Add ordinary people to `service_users`; use `service_admins` only for app administration. Directory management additionally requires `lldap_admin`.\n\nBackups briefly stop both authentication services, snapshot both SQLite databases and preserve every generated key and client credential. Restores keep the writers stopped while restoring the complete set, then restart and require Authelia's health check to succeed. Filesystem notifications are retained locally by default; set `settings.notifier` explicitly before enabling email password reset.\n",
       "needs": [
@@ -224,6 +228,9 @@
         }
       },
       "summary": "Optional shared sign-in and user directory",
+      "tags": [
+        "network"
+      ],
       "title": "Authelia",
       "url": "https://www.authelia.com",
       "web": {
@@ -279,10 +286,12 @@
           "why": "Let your agents and tools use Amazon Web Services as an IAM user of your organization's account."
         }
       },
-      "category": "cloud",
       "deployable": false,
       "package": "aws",
       "summary": "Your organization's Amazon Web Services account",
+      "tags": [
+        "cloud"
+      ],
       "title": "AWS",
       "url": "https://aws.amazon.com"
     },
@@ -342,15 +351,16 @@
           "why": "Let your agents and tools use Microsoft Azure as an app registration of your organization."
         }
       },
-      "category": "cloud",
       "deployable": false,
       "package": "azure",
       "summary": "Your organization's Microsoft Azure subscription",
+      "tags": [
+        "cloud"
+      ],
       "title": "Azure",
       "url": "https://azure.microsoft.com"
     },
     "blender": {
-      "category": "design",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -359,6 +369,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "3D modelling, animation and rendering, which an agent can script and render without a screen",
+      "tags": [
+        "design"
+      ],
       "title": "Blender",
       "url": "https://www.blender.org"
     },
@@ -438,10 +451,13 @@
           "why": "See your Canva designs and open them to edit. Ryra cannot change or export them."
         }
       },
-      "category": "design",
       "deployable": false,
       "package": "canva",
       "summary": "Your Canva designs, the last changed first",
+      "tags": [
+        "design",
+        "productivity"
+      ],
       "title": "Canva",
       "url": "https://www.canva.com"
     },
@@ -469,7 +485,6 @@
       "carries": [
         "claude"
       ],
-      "category": "ai",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -478,6 +493,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "Claude Code, signed in as whoever is using it",
+      "tags": [
+        "ai"
+      ],
       "title": "Claude",
       "url": "https://claude.com/claude-code"
     },
@@ -523,7 +541,6 @@
           "why": "Publish websites and connect applications through your organization's Cloudflare account."
         }
       },
-      "category": "network",
       "deployable": true,
       "needs": [
         "secrets",
@@ -550,6 +567,10 @@
         "ryra-cloudflare-setup": "cloudflare"
       },
       "summary": "Publish sites and manage DNS, tunnels and HTTPS",
+      "tags": [
+        "network",
+        "cloud"
+      ],
       "title": "Cloudflare",
       "url": "https://cloudflare.com"
     },
@@ -575,7 +596,6 @@
       "carries": [
         "codex"
       ],
-      "category": "ai",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -584,6 +604,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "OpenAI's agent, signed in as whoever is using it",
+      "tags": [
+        "ai"
+      ],
       "title": "Codex",
       "url": "https://developers.openai.com/codex/cli"
     },
@@ -643,15 +666,16 @@
           "why": "Browse and download your Dropbox files, and let your agents read them as you. Ryra cannot change or delete anything there."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "dropbox",
       "summary": "Browse and download your Dropbox files",
+      "tags": [
+        "productivity"
+      ],
       "title": "Dropbox",
       "url": "https://www.dropbox.com"
     },
     "forgejo": {
-      "category": "development",
       "deployable": true,
       "description": "Forgejo hosts Git repositories, issues and pull requests. It uses SQLite and the Ryra web contract: private access by default, with optional public HTTPS or Tailscale access. Clone and push over HTTP(S); SSH and public registration are disabled.\n\nThe initial administrator is `ryra-admin`, with a generated password in `forgejo-adminpass`. Sign in and change that password, then create other accounts from Forgejo's administration page. `settings.adminUser` and `settings.adminEmail` select the initial account; Forgejo reserves the username `admin`. `settings.adminPasswordFile` can supply a runtime password file. Restarting or applying again preserves an existing account and its password.\n\nNative accounts are the default. Optionally set `auth.mode = \"oidc\"` to reuse the machine's Authelia and LLDAP sign-in, as with Nextcloud and Grafana. This registers the client and supplies its runtime credentials; it does not install a shared provider. Configure a stable HTTPS URL with `web.externalUrl` or public HTTPS first. An external OIDC provider can instead be supplied through `auth.external`. Shared users get ordinary Forgejo accounts on first sign-in; linking an existing account requires signing into it. The native administrator remains available. Git clients use Forgejo access tokens generated after signing in.\n\nReturning to `auth.mode = \"none\"` disables shared sign-in while preserving its accounts and links for re-enabling. Shared-only accounts cannot sign in while it is disabled. Keep the same issuer for existing accounts; replacing the identity provider requires migrating its account mappings.\n\nNative login remains available if Forgejo restarts while the issuer is offline. With Forgejo 15, the first shared sign-in after the issuer returns can fail while discovery refreshes; retry sign-in.\n\nThe private web port is 8085 and the loopback backend port is 3001. Set `web.port` or `settings.port` if needed. For Git from another machine, use a reachable HTTPS address or forward the private port through SSH. A Ryra browser connection only carries browser traffic.\n\nHourly encrypted backups briefly stop Forgejo and capture `/var/lib/forgejo`, including repositories, SQLite, attachments and generated encryption keys. The service restarts even if a backup fails. Use `sudo ryra-backup-forgejo backup`, `snapshots`, and `restore SNAPSHOT`. Restore to an empty state directory with the same Forgejo version first; restoring over existing files does not remove newer repositories. Keep the declaration and backup password with your recovery materials.\n",
       "needs": [
@@ -685,6 +709,9 @@
         }
       },
       "summary": "Git repositories, issues and pull requests",
+      "tags": [
+        "development"
+      ],
       "title": "Forgejo",
       "url": "https://forgejo.org",
       "web": {
@@ -698,7 +725,6 @@
       "iconCredit": "Forgejo logo by Caesar Schinas, CC BY-SA 4.0"
     },
     "freecad": {
-      "category": "design",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -707,6 +733,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "Parametric CAD for parts and assemblies, reading and writing STEP and DXF",
+      "tags": [
+        "design"
+      ],
       "title": "FreeCAD",
       "url": "https://www.freecad.org"
     },
@@ -769,10 +798,12 @@
           "why": "Let your agents and tools use Google Cloud as a service account of your organization."
         }
       },
-      "category": "cloud",
       "deployable": false,
       "package": "gcp",
       "summary": "Your organization's Google Cloud projects",
+      "tags": [
+        "cloud"
+      ],
       "title": "Google Cloud",
       "url": "https://cloud.google.com"
     },
@@ -806,7 +837,6 @@
         }
       },
       "carries": [],
-      "category": "ai",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -815,6 +845,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "Google's agent, signed in as whoever is using it",
+      "tags": [
+        "ai"
+      ],
       "title": "Gemini",
       "url": "https://github.com/google-gemini/gemini-cli"
     },
@@ -938,7 +971,6 @@
       "carries": [
         "github"
       ],
-      "category": "development",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -948,6 +980,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "The GitHub CLI, signed in as whoever is using it",
+      "tags": [
+        "development"
+      ],
       "title": "GitHub",
       "url": "https://cli.github.com",
       "icon": "PHN2ZyB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik01Ni43OTM3IDg0Ljk2ODhDNDQuNDE4NyA4My40Njg4IDM1LjcgNzQuNTYyNSAzNS43IDYzLjAzMTNDMzUuNyA1OC4zNDM4IDM3LjM4NzUgNTMuMjgxMyA0MC4yIDQ5LjkwNjNDMzguOTgxMiA0Ni44MTI1IDM5LjE2ODcgNDAuMjUgNDAuNTc1IDM3LjUzMTNDNDQuMzI1IDM3LjA2MjUgNDkuMzg3NSAzOS4wMzEzIDUyLjM4NzUgNDEuNzVDNTUuOTUgNDAuNjI1IDU5LjcgNDAuMDYyNSA2NC4yOTM3IDQwLjA2MjVDNjguODg3NSA0MC4wNjI1IDcyLjYzNzUgNDAuNjI1IDc2LjAxMjUgNDEuNjU2M0M3OC45MTg3IDM5LjAzMTMgODQuMDc1IDM3LjA2MjUgODcuODI1IDM3LjUzMTNDODkuMTM3NSA0MC4wNjI1IDg5LjMyNSA0Ni42MjUgODguMTA2MiA0OS44MTI1QzkxLjEwNjIgNTMuMzc1IDkyLjcgNTguMTU2MyA5Mi43IDYzLjAzMTNDOTIuNyA3NC41NjI1IDgzLjk4MTIgODMuMjgxMyA3MS40MTg3IDg0Ljg3NUM3NC42MDYyIDg2LjkzNzUgNzYuNzYyNSA5MS40Mzc1IDc2Ljc2MjUgOTYuNTkzOEw3Ni43NjI1IDEwNi4zNDRDNzYuNzYyNSAxMDkuMTU2IDc5LjEwNjIgMTEwLjc1IDgxLjkxODcgMTA5LjYyNUM5OC44ODc1IDEwMy4xNTYgMTEyLjIgODYuMTg3NSAxMTIuMiA2NS4xODc1QzExMi4yIDM4LjY1NjMgOTAuNjM3NSAxNyA2NC4xMDYyIDE3QzM3LjU3NSAxNyAxNi4yIDM4LjY1NjIgMTYuMiA2NS4xODc1QzE2LjIgODYgMjkuNDE4NyAxMDMuMjUgNDcuMjMxMiAxMDkuNzE5QzQ5Ljc2MjUgMTEwLjY1NiA1Mi4yIDEwOC45NjkgNTIuMiAxMDYuNDM4TDUyLjIgOTguOTM3NUM1MC44ODc1IDk5LjUgNDkuMiA5OS44NzUgNDcuNyA5OS44NzVDNDEuNTEyNSA5OS44NzUgMzcuODU2MiA5Ni41IDM1LjIzMTIgOTAuMjE4OEMzNC4yIDg3LjY4NzUgMzMuMDc1IDg2LjE4NzUgMzAuOTE4NyA4NS45MDYzQzI5Ljc5MzcgODUuODEyNSAyOS40MTg3IDg1LjM0MzggMjkuNDE4NyA4NC43ODEzQzI5LjQxODcgODMuNjU2MyAzMS4yOTM3IDgyLjgxMjUgMzMuMTY4NyA4Mi44MTI1QzM1Ljg4NzUgODIuODEyNSAzOC4yMzEyIDg0LjUgNDAuNjY4NyA4Ny45Njg4QzQyLjU0MzcgOTAuNjg3NSA0NC41MTI1IDkxLjkwNjMgNDYuODU2MiA5MS45MDYzQzQ5LjIgOTEuOTA2MyA1MC43IDkxLjA2MjUgNTIuODU2MiA4OC45MDYzQzU0LjQ1IDg3LjMxMjUgNTUuNjY4NyA4NS45MDYzIDU2Ljc5MzcgODQuOTY4OFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo="
@@ -1182,15 +1217,17 @@
           "why": "Connect your Gmail, Calendar and Drive with the access you choose."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "google",
       "summary": "Gmail, Calendar and Drive",
+      "tags": [
+        "productivity",
+        "communication"
+      ],
       "title": "Google Workspace",
       "url": "https://workspace.google.com"
     },
     "grafana": {
-      "category": "development",
       "deployable": true,
       "description": "Grafana runs behind the Ryra web contract with a loopback backend and hourly encrypted backups by default.\n\nSet `auth.mode = \"none\"` for native login, even when the shared Authelia/LLDAP provider is enabled. The initial administrator is `admin`; its generated password lives in `grafana-adminpass`. For custom authentication, select `none` and supply Grafana settings through `settings.extraSettings`, using runtime file providers for secrets. Anonymous access remains disabled.\n\nShared OIDC uses PKCE and the canonical web origin. Private OIDC needs `web.externalUrl`, a stable HTTPS origin. New users receive Viewer. Set `settings.allowedGroups` to restrict admission, `settings.roleAttributePath` to an explicit JMESPath role policy, and `settings.allowAssignGrafanaAdmin = true` only when that policy deliberately grants server administration. For example, `contains(groups, 'grafana-editors') && 'Editor' || 'Viewer'` grants editor access to that group.\n\nBackups stop Grafana, create and validate a SQLite snapshot, capture the data and plugins, then restart Grafana, including after backup failure. Restore stops Grafana, restores the files, validates the snapshot, replaces the database and checks application health. A failed restore requires correcting the failure before resuming work. Retain the original `grafana-secret-key` and declaration with the backup: encrypted datasource credentials need that key. Restore using the matching Grafana version first.\n\nUse `sudo ryra-backup-grafana backup`, `snapshots`, and `restore SNAPSHOT`. A restore replaces saved content and should be rehearsed on an isolated machine. Validate a saved dashboard, datasource and login after restore before relying on the backup.\n\nRun `nix eval --json --impure --file services/grafana/check.nix` for the auth and contract evaluation. On a disposable native-auth fixture with curl, jq and socat, run `RYRA_GRAFANA_RESTORE_FIXTURE=1 bash services/grafana/restore-smoke.sh APP_URL ADMIN_JSON` as root. The JSON file contains `username` and `password`. This creates saved content, backs up, mutates it, restores the actual repository snapshot and verifies native login, dashboard, decrypted datasource credentials and plugin data. Its local backend on port 19090 accepts only the saved secret header. Shared OIDC uses the Grafana branch of `scripts/auth-smoke.sh` with a Viewer fixture account.\n",
       "needs": [
@@ -1235,6 +1272,9 @@
         }
       },
       "summary": "Dashboards and observability",
+      "tags": [
+        "development"
+      ],
       "title": "Grafana",
       "url": "https://grafana.com",
       "web": {
@@ -1296,10 +1336,12 @@
           "why": "Let your agents and tools use one Hetzner Cloud project: its servers, networks, volumes and firewalls."
         }
       },
-      "category": "cloud",
       "deployable": false,
       "package": "hetzner",
       "summary": "The servers of a Hetzner Cloud project",
+      "tags": [
+        "cloud"
+      ],
       "title": "Hetzner",
       "url": "https://www.hetzner.com/cloud"
     },
@@ -1361,10 +1403,12 @@
           "why": "Read your workouts and routines. The key can also change them, so keep it to yourself."
         }
       },
-      "category": "health",
       "deployable": false,
       "package": "hevy",
       "summary": "Your workouts and routines from the gym tracker",
+      "tags": [
+        "health"
+      ],
       "title": "Hevy",
       "url": "https://www.hevyapp.com"
     },
@@ -1427,10 +1471,12 @@
           "why": "Let your agents and tools use your Hostinger account: its servers, domains, DNS and websites."
         }
       },
-      "category": "cloud",
       "deployable": false,
       "package": "hostinger",
       "summary": "The servers, domains and websites of your Hostinger account",
+      "tags": [
+        "cloud"
+      ],
       "title": "Hostinger",
       "url": "https://www.hostinger.com"
     },
@@ -1504,15 +1550,16 @@
           "why": "Read deals and contacts and create deals in your HubSpot account."
         }
       },
-      "category": "sales",
       "deployable": false,
       "package": "hubspot",
       "summary": "Deals and contacts of a HubSpot account",
+      "tags": [
+        "sales"
+      ],
       "title": "HubSpot",
       "url": "https://www.hubspot.com"
     },
     "kicad": {
-      "category": "design",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -1521,6 +1568,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "Schematics and circuit boards, with exports from the command line",
+      "tags": [
+        "design"
+      ],
       "title": "KiCad",
       "url": "https://www.kicad.org"
     },
@@ -1631,15 +1681,17 @@
           "why": "Read and create issues in your teams."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "linear",
       "summary": "Your Linear teams' issues, as boards and lists",
+      "tags": [
+        "productivity",
+        "development"
+      ],
       "title": "Linear",
       "url": "https://linear.app"
     },
     "linkding": {
-      "category": "productivity",
       "deployable": true,
       "needs": [
         "secrets",
@@ -1684,6 +1736,9 @@
         }
       },
       "summary": "Bookmark manager",
+      "tags": [
+        "productivity"
+      ],
       "title": "Linkding",
       "url": "https://linkding.link",
       "web": {
@@ -1766,10 +1821,12 @@
           "why": "Read your calendar's events and their guests. The key can also change them, so keep it to yourself."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "luma",
       "summary": "The events of your Luma calendar and who is coming",
+      "tags": [
+        "productivity"
+      ],
       "title": "Luma",
       "url": "https://luma.com"
     },
@@ -2037,15 +2094,17 @@
           "why": "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail, and your calendar and your Teams chats and channels where you choose."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "microsoft",
       "summary": "Outlook, Teams and SharePoint",
+      "tags": [
+        "productivity",
+        "communication"
+      ],
       "title": "Microsoft 365",
       "url": "https://www.microsoft.com/microsoft-365"
     },
     "nextcloud": {
-      "category": "productivity",
       "deployable": true,
       "description": "# Nextcloud\n\nShared files, calendars and contacts hosted on your organization's machines.\n\nRyra configures the database, backups and private access when you install it. Choose a public domain to enable automatic HTTPS. Each machine gets a separate installation with its own Nextcloud accounts. See [operational notes](SKILL.md).\n\nSet `auth.mode = \"oidc\"` for shared login and `auth.mode = \"none\"` for Nextcloud's own accounts. Enabling a provider alone does not select OIDC for an app. A custom OIDC provider uses `auth.external`, with its issuer, client ID and runtime client-secret file. Private OIDC requires `web.externalUrl`, a stable HTTPS origin supplied by the machine's access route. Nextcloud inherits the NixOS package default, installs its matching `user_oidc` package and reconciles the Ryra provider after setup. Local accounts remain available alongside OIDC; DAV and mobile clients use Nextcloud's own app passwords.\n\nThe provider module is exported as `nixosModules.auth-authelia-lldap`. It accepts runtime secret paths, issuer and directory settings, instance and storage paths, and `extraClients` for applications such as Grafana. Directory bootstrap, access rules, notifier and HTTPS routes belong to the machine configuration. Reuse `lib.checkAuth { config = evaluated.config; lib = nixpkgs.lib; }` before deployment. `bash scripts/auth-smoke.sh ISSUER APP_URL nextcloud CREDENTIALS_JSON EXPECTED_USER` verifies an actual login; use `linkding` to verify that application's authenticated session. The protected runtime JSON file contains `username` and `password`. Run this with a one-factor test identity whose consent is already granted or explicitly implicit. The script deletes its temporary cookies and credential copies. `auth-runtime-check.sh` checks Linkding's evaluated credential script for interrupted-write recovery and empty-secret refusal.\n\n`lib.authLiveTest { issuerUrl = ...; nextcloudUrl = ...; linkdingUrl = ...; cookieDomain = ...; }` supplies both applications and a provider for a disposable guest. It accepts `credentialDirectory` (default `/run/ryra-auth-test`), optional `credentialsReadyUnit` and `directoryBootstrapUnit`. The guest supplies runtime credentials, directory users and HTTPS routes; the fixture uses a filesystem notifier. For a fresh guest, use `system.stateVersion = \"26.05\"` so the native package default selects Nextcloud33 on the tested pins.\n\nThe live smoke uses its test user's native login-v2 app password for WebDAV, CalDAV and CardDAV, writes and deletes a unique file, then revokes that password. The Linkding branch creates a native API token and bookmark canary and removes both. Credential material stays in protected scratch files. Linkding's preferences API does not expose identity; verify its account id and email in the service database across repeated login and restarts.\n",
       "needs": [
@@ -2076,6 +2135,9 @@
         }
       },
       "summary": "Files, calendar and contacts",
+      "tags": [
+        "productivity"
+      ],
       "title": "Nextcloud",
       "url": "https://nextcloud.com",
       "web": {
@@ -2161,10 +2223,12 @@
           "why": "Read and add pages in your Notion workspace, with your own access or a connection's."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "notion",
       "summary": "Pages and databases of a Notion workspace",
+      "tags": [
+        "productivity"
+      ],
       "title": "Notion",
       "url": "https://www.notion.com"
     },
@@ -2187,14 +2251,15 @@
           "why": "Use your organization's OpenAI project from this machine."
         }
       },
-      "category": "ai",
       "deployable": false,
       "summary": "Use your organization's OpenAI API account",
+      "tags": [
+        "ai"
+      ],
       "title": "OpenAI",
       "url": "https://platform.openai.com"
     },
     "openscad": {
-      "category": "design",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -2203,6 +2268,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "3D models written as code, exported to STL and 3MF",
+      "tags": [
+        "design"
+      ],
       "title": "OpenSCAD",
       "url": "https://openscad.org"
     },
@@ -2257,9 +2325,11 @@
           "why": "Let your agents read and change your PostHog projects as you, through the API at https://us.posthog.com."
         }
       },
-      "category": "development",
       "deployable": false,
       "summary": "Product analytics, feature flags and experiments, for your agents to use as you",
+      "tags": [
+        "development"
+      ],
       "title": "PostHog",
       "url": "https://posthog.com"
     },
@@ -2287,10 +2357,12 @@
           "why": "Browser sign-in requests full account access for email and domain management. Connecting does not send email."
         }
       },
-      "category": "communication",
       "deployable": false,
       "package": "resend",
       "summary": "Connect your organization's email and domain management",
+      "tags": [
+        "communication"
+      ],
       "title": "Resend",
       "url": "https://resend.com"
     },
@@ -2321,9 +2393,11 @@
           "why": "Look up people and companies as your account. Each lookup spends your RocketReach credits; connecting spends none."
         }
       },
-      "category": "sales",
       "deployable": false,
       "summary": "Find people's and companies' contact details with your RocketReach credits",
+      "tags": [
+        "sales"
+      ],
       "title": "RocketReach",
       "url": "https://rocketreach.co"
     },
@@ -2403,7 +2477,6 @@
           "why": "Read your store's orders and products, and let your agents use its Admin API, through an app of your own installed on the store."
         }
       },
-      "category": "sales",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -2413,6 +2486,9 @@
       "secrets": {},
       "stateless": true,
       "summary": "The Shopify CLI, and the orders and products of your store",
+      "tags": [
+        "sales"
+      ],
       "title": "Shopify",
       "url": "https://www.shopify.com"
     },
@@ -2447,9 +2523,11 @@
           "why": "Read your channels and messages, search them and send messages as yourself in one Slack workspace."
         }
       },
-      "category": "communication",
       "deployable": false,
       "summary": "Read and send messages in a Slack workspace as yourself",
+      "tags": [
+        "communication"
+      ],
       "title": "Slack",
       "url": "https://slack.com"
     },
@@ -2503,7 +2581,6 @@
           "why": "Manage the projects of your Supabase account through its Management API, as yourself. This reaches projects and their settings, not the rows of their databases."
         }
       },
-      "category": "development",
       "deployable": true,
       "needs": [],
       "optionRoot": [],
@@ -2513,6 +2590,10 @@
       "secrets": {},
       "stateless": true,
       "summary": "The Supabase CLI, and the projects of your Supabase account",
+      "tags": [
+        "development",
+        "cloud"
+      ],
       "title": "Supabase",
       "url": "https://supabase.com"
     },
@@ -2545,9 +2626,11 @@
           "why": "Ryra uses this credential to enroll machines and apply reviewed private service addresses and access rules. The management credential stays in your organization's vault."
         }
       },
-      "category": "network",
       "deployable": false,
       "summary": "Connect machines to your private network",
+      "tags": [
+        "network"
+      ],
       "title": "Tailscale",
       "url": "https://tailscale.com"
     },
@@ -2629,10 +2712,12 @@
           "why": "Read and add tasks in your projects."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "todoist",
       "summary": "Your Todoist tasks and projects, as boards and lists",
+      "tags": [
+        "productivity"
+      ],
       "title": "Todoist",
       "url": "https://todoist.com"
     },
@@ -2710,10 +2795,12 @@
           "why": "Read your boards and add cards to them."
         }
       },
-      "category": "productivity",
       "deployable": false,
       "package": "trello",
       "summary": "Your Trello boards and their cards",
+      "tags": [
+        "productivity"
+      ],
       "title": "Trello",
       "url": "https://trello.com"
     },
@@ -2797,15 +2884,17 @@
           "why": "Read your deployments and projects, and let your agents use the Vercel API as you."
         }
       },
-      "category": "development",
       "deployable": false,
       "package": "vercel",
       "summary": "Deployments and projects of your Vercel account or team",
+      "tags": [
+        "development",
+        "cloud"
+      ],
       "title": "Vercel",
       "url": "https://vercel.com"
     },
     "vexa": {
-      "category": "productivity",
       "deployable": true,
       "description": "Vexa sends meeting bots into video calls, transcribes them with a local Whisper model and keeps the audio recordings. It runs as a Docker Compose stack of nine long-running containers and a one-shot bucket initialiser (PostgreSQL, Valkey, an S3-compatible recording store, Whisper, the API services and the web UI), started by `vexa.service`. Nothing is sent to a hosted transcription service. Images are pinned by digest and pulled when the service starts.\n\nPlan for about 4 GB of memory and a few GB of disk for the Whisper model and recordings. `settings.model` selects the Whisper model (default `Systran/faster-whisper-base`).\n\nThe web UI uses the Ryra web contract: private by default on port 8086, with optional public HTTPS or Tailscale access. Vexa's own login is the only one, so set `web.externalUrl` or public HTTPS before exposing it. The REST API listens on loopback port 18056 (`settings.apiPort`); the UI backend on 13000 (`settings.uiPort`). Neither is public.\n\nThe `vexa-environment` secret holds the internal credentials as an environment file: `DB_PASSWORD`, `ADMIN_TOKEN`, `INTERNAL_API_SECRET`, `NEXTAUTH_SECRET`, `MINIO_ACCESS_KEY` and `MINIO_SECRET_KEY`. Use independent random values. `ADMIN_TOKEN` is the key for Vexa's admin API; create users and their API tokens with it. `settings.environmentFile` supplies a runtime file instead of the declared secret.\n\nBots need Docker, so the module enables it and gives the runtime container the Docker socket. Anyone able to start a meeting bot can therefore start containers on this machine; treat the admin token accordingly.\n\nHourly encrypted backups capture a PostgreSQL dump and the recording store; Whisper models are a re-downloadable cache. Use `sudo ryra-backup-vexa backup`, `snapshots` and `restore SNAPSHOT`. Restore starts the stack, loads the dump over the fresh schema and restarts. `vexa-compose` runs `docker compose` against the stack, for example `sudo vexa-compose ps`.\n\nSyncing a Google Calendar into Vexa is not part of this service.\n",
       "needs": [
@@ -2872,6 +2961,9 @@
         }
       },
       "summary": "Meeting bots, local Whisper transcription and audio recordings",
+      "tags": [
+        "productivity"
+      ],
       "title": "Vexa",
       "url": "https://github.com/Vexa-ai/vexa",
       "web": {
@@ -2926,10 +3018,12 @@
           "why": "Search and read public posts using your X developer app."
         }
       },
-      "category": "communication",
       "deployable": false,
       "package": "x",
       "summary": "Search and read public posts on X (Twitter)",
+      "tags": [
+        "communication"
+      ],
       "title": "X",
       "url": "https://x.com"
     }

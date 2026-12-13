@@ -3,7 +3,7 @@
   meta = {
     title = "Luma";
     summary = "The events of your Luma calendar and who is coming";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://luma.com";
     adapters.luma = {
       label = "Luma";

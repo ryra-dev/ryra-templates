@@ -3,7 +3,7 @@
   meta = {
     title = "Vercel";
     summary = "Deployments and projects of your Vercel account or team";
-    category = "development";
+    tags = [ "development" "cloud" ];
     url = "https://vercel.com";
     adapters.vercel = {
       label = "Vercel";

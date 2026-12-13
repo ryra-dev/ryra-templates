@@ -31,7 +31,7 @@ in
   meta = {
     title = "Google Workspace";
     summary = "Gmail, Calendar and Drive";
-    category = "productivity";
+    tags = [ "productivity" "communication" ];
     url = "https://workspace.google.com";
     adapters = {
       google-files = {

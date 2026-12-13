@@ -2,7 +2,7 @@
   meta = {
     title = "Tailscale";
     summary = "Connect machines to your private network";
-    category = "network";
+    tags = [ "network" ];
     url = "https://tailscale.com";
     auth.tailscale = {
       label = "Tailscale";

@@ -3,7 +3,7 @@
     title = "Vexa";
     summary = "Meeting bots, local Whisper transcription and audio recordings";
     description = builtins.readFile ./README.md;
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://github.com/Vexa-ai/vexa";
     optionRoot = [ "ryra" "vexa" ];
     needs = [ "secrets" "backup" ];

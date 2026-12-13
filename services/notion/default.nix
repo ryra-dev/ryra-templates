@@ -3,7 +3,7 @@
   meta = {
     title = "Notion";
     summary = "Pages and databases of a Notion workspace";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://www.notion.com";
     adapters.notion = {
       label = "Notion";

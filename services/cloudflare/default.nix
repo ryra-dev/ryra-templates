@@ -4,7 +4,7 @@
   meta = {
     title = "Cloudflare";
     summary = "Publish sites and manage DNS, tunnels and HTTPS";
-    category = "network";
+    tags = [ "network" "cloud" ];
     url = "https://cloudflare.com";
     optionRoot = [ "ryra" "cloudflare" ];
     needs = [ "secrets" "backup" ];

@@ -6,7 +6,7 @@
   meta = {
     title = "RocketReach";
     summary = "Find people's and companies' contact details with your RocketReach credits";
-    category = "sales";
+    tags = [ "sales" ];
     url = "https://rocketreach.co";
     auth.rocketreach = {
       label = "RocketReach";

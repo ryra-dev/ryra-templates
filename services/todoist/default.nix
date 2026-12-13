@@ -3,7 +3,7 @@
   meta = {
     title = "Todoist";
     summary = "Your Todoist tasks and projects, as boards and lists";
-    category = "productivity";
+    tags = [ "productivity" ];
     url = "https://todoist.com";
     adapters.todoist = {
       label = "Todoist";

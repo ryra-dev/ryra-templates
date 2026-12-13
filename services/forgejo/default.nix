@@ -3,7 +3,7 @@
     title = "Forgejo";
     summary = "Git repositories, issues and pull requests";
     description = builtins.readFile ./README.md;
-    category = "development";
+    tags = [ "development" ];
     url = "https://forgejo.org";
     optionRoot = [ "ryra" "forgejo" ];
     needs = [ "secrets" "backup" ];

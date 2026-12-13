@@ -6,6 +6,14 @@ Deployable services use names like `ryra/nextcloud`.
 Service definitions and operational notes live beside each service.
 For Gmail access through a saved connection, see the [Google guide](google/README.md).
 
+## Tags
+
+An entry's `meta.tags` lists what somebody finds it under in Ryra's lists, which a row of
+tags narrows. Ryra's own entries use `ai`, `cloud`, `communication`, `design`,
+`development`, `health`, `network`, `productivity` and `sales`. Give an entry a second tag
+only where somebody would look for it there too, as Cloudflare is under `network` and
+`cloud`. Another repository may write its own words, which Ryra shows capitalised.
+
 ## Authentication
 
 An entry's optional `meta.auth` declares its login choices alongside its other
@@ -24,6 +32,7 @@ credential delivery and shared service bindings are separate declaration choices
   meta = {
     title = "My app";
     summary = "Read my documents";
+    tags = [ "productivity" ];
     auth.my-app = {
       label = "My app";
       why = "Read my documents";

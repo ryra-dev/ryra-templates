@@ -3,7 +3,7 @@
   meta = {
     title = "Atlassian";
     summary = "Jira and Confluence on an Atlassian cloud site";
-    category = "productivity";
+    tags = [ "productivity" "development" ];
     url = "https://www.atlassian.com";
     adapters.jira = {
       label = "Jira";

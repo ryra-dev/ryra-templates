@@ -3,7 +3,7 @@
   meta = {
     title = "AWS";
     summary = "Your organization's Amazon Web Services account";
-    category = "cloud";
+    tags = [ "cloud" ];
     url = "https://aws.amazon.com";
     adapters.aws = {
       label = "AWS";

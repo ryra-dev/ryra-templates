@@ -16,7 +16,7 @@ in
   meta = {
     title = "Slack";
     summary = "Read and send messages in a Slack workspace as yourself";
-    category = "communication";
+    tags = [ "communication" ];
     url = "https://slack.com";
     auth.slack = {
       label = "Slack";
