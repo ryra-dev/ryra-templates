@@ -1,0 +1,10 @@
+from:
+  notion.pages:
+    database: ''
+views:
+  - type: list
+    name: Recently edited
+    order: [edited]
+    sort:
+      - property: edited
+        direction: DESC

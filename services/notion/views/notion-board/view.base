@@ -1,0 +1,9 @@
+from:
+  notion.pages:
+    database: ''
+views:
+  - type: kanban
+    name: Board
+    groupBy:
+      property: status
+    order: [edited]
