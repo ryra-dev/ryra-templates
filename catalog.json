@@ -231,6 +231,64 @@
       },
       "icon": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjAuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9ImxvZ29feEEwX0ltYWdlXzAwMDAwMTM4NTQwMDE4OTQyMzEyNDcyNDcwMDAwMDEyMjI4Njk3NTQzNTg0Mzg4NzU5XyIKCSB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4PSIwcHgiIHk9IjBweCIgdmlld0JveD0iMCAwIDUxMiA1MTIiCgkgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNTEyIDUxMjsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsOnVybCgjU1ZHSURfMV8pO30KCS5zdDF7ZmlsbDp1cmwoI1NWR0lEXzAwMDAwMDIwMzgyNjc4ODQ0Nzc5MDQ2NTMwMDAwMDA4NzA5MTU1ODAzMTIyMjkxODk3Xyk7fQoJLnN0MntmaWxsOnVybCgjU1ZHSURfMDAwMDAwMjAzNjU4NDEwNzk1ODQ0ODE4NTAwMDAwMTI3NTgwNDkyOTA1MzUwNDUyODhfKTt9Cgkuc3Qze2ZpbGw6dXJsKCNTVkdJRF8wMDAwMDE1NjU3MDU4NDg2Mjk3ODkwNTEyMDAwMDAwNDU3NzM1OTkzOTUzMjQzMDc0Ml8pO30KCS5zdDR7ZmlsbDp1cmwoI1NWR0lEXzAwMDAwMTU2NTcyMTc5MTcwNTE1Nzc3NjAwMDAwMDA5OTczODAxOTA4OTM5NjQxMjMyXyk7fQo8L3N0eWxlPgo8Zz4KCTxnPgoJCTxsaW5lYXJHcmFkaWVudCBpZD0iU1ZHSURfMV8iIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMTIwLjIyMTUiIHkxPSIyNTYuMDQxIiB4Mj0iMzc1Ljg2NzEiIHkyPSIyNTcuNDA4MSI+CgkJCTxzdG9wICBvZmZzZXQ9IjAiIHN0eWxlPSJzdG9wLWNvbG9yOiMzRjUxQjQiLz4KCQkJPHN0b3AgIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6IzEyMzE1NiIvPgoJCTwvbGluZWFyR3JhZGllbnQ+CgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI1Ny4xMywxOTAuMzRjMzQuOTEtMC45OSw2Ni40OSwyNy4wOCw2Ni42Niw2Ni4yOWMwLjE3LDM3LjY2LTMwLjExLDY2LjY2LTY3LjAyLDY2LjYxCgkJCWMtMzYuMzYtMC4wNS02Ni41Ny0zMC4xOC02Ni4zNS02Ni41N0MxOTAuNjUsMjE4LjE2LDIyMi41LDE4OS4xNCwyNTcuMTMsMTkwLjM0eiBNMjc0LjM4LDIzMC40NAoJCQljMC4wMi04LjQ3LTQuOTgtMTUuMTgtMTIuODEtMTcuMThjLTcuNjgtMS45Ni0xNS42NywxLjQ0LTE5LjUyLDguMjljLTQuMDMsNy4xOS0yLjkyLDE1LjI2LDMuNSwyMS4wNAoJCQljMi45NSwyLjY1LDMuNDUsNS4xMywyLjQ5LDguNzdjLTIuOTYsMTEuMzUtNS42MywyMi43Ny04LjQyLDM0LjE3Yy0xLjA2LDQuMzQsMC4xOCw3Ljk4LDMuNjYsMTAuNjgKCQkJYzYuOSw1LjM1LDE3Ljg1LDUuOSwyNS4zMiwxLjQzYzUuNTYtMy4zMyw3LjIxLTYuNyw1Ljc3LTEyLjk3Yy0yLjY5LTExLjY5LTUuNTItMjMuMzUtOC40NC0zNC45OGMtMC42Ni0yLjY0LTAuMzQtNC4zNywxLjk1LTYuMTcKCQkJQzI3Mi4wNCwyNDAuMjYsMjc0LjY4LDIzNi4wMSwyNzQuMzgsMjMwLjQ0eiIvPgoJCQoJCQk8bGluZWFyR3JhZGllbnQgaWQ9IlNWR0lEXzAwMDAwMDM4MzgyOTA2NTA3NTExMjU4MjkwMDAwMDE3MzM1NTc2OTE0OTI5MjQ0ODE5XyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIxMjAuMTk3MyIgeTE9IjI2MC41ODMxIiB4Mj0iMzc1Ljg0MjgiIHkyPSIyNjEuOTUwMiI+CgkJCTxzdG9wICBvZmZzZXQ9IjAiIHN0eWxlPSJzdG9wLWNvbG9yOiMzRjUxQjQiLz4KCQkJPHN0b3AgIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6IzEyMzE1NiIvPgoJCTwvbGluZWFyR3JhZGllbnQ+CgkJPHBhdGggc3R5bGU9ImZpbGw6dXJsKCNTVkdJRF8wMDAwMDAzODM4MjkwNjUwNzUxMTI1ODI5MDAwMDAxNzMzNTU3NjkxNDkyOTI0NDgxOV8pOyIgZD0iTTI1Ni4xNywzNTYKCQkJYy00Ny41NSwxLjMtOTIuMzEtMzQuOTgtOTguMzktODcuMzdjLTMuOTUtMzQuMTEsNi40My02My40OSwzMi4xMS04Ni42OGM2LjE0LTUuNTUsMTMuNjItOS43MSwyMC43OS0xNAoJCQljNS4xLTMuMDUsOS42NC0xLjU3LDEyLjM2LDMuMDhjMi44MSw0LjgsMS41OSw5LjIzLTMuNDgsMTIuNzFjLTUuMDUsMy40Ni0xMC40MSw2LjU0LTE1LjA4LDEwLjQ1CgkJCWMtMTYuOTQsMTQuMTktMjYuMzksMzIuNTEtMjguNDMsNTQuNDdjLTEuODYsMjAuMDgsMi41OCwzOC44LDE0LjYsNTUuMTFjMTUuNzEsMjEuMzIsMzcuMDcsMzIuNzcsNjMuNjYsMzMuNzgKCQkJYzIzLjcsMC45LDQ0LjA4LTcuNTEsNjAuNDMtMjQuMzJjNi42NS02Ljg0LDExLjI1LTE1LjcyLDE2LjQ4LTIzLjg3YzIuODEtNC4zOSw2LjU4LTYuNzMsMTAuNzgtNS42MwoJCQljNS44MywxLjUzLDguOTMsNi42LDYuMTgsMTIuMzljLTMuNzUsNy44OC03Ljg3LDE1Ljg1LTEzLjI2LDIyLjY0Yy0xNy4zMiwyMS44Mi00MC40MSwzMy43MS02Ny45NSwzNy4xNQoJCQljLTAuNCwwLjA1LTAuOCwwLjA4LTEuMiwwLjA4QzI2Mi41NywzNTYsMjU5LjM3LDM1NiwyNTYuMTcsMzU2eiIvPgoJCQoJCQk8bGluZWFyR3JhZGllbnQgaWQ9IlNWR0lEXzAwMDAwMTA2ODYyMzM4NDQ3OTUxMjI1OTQwMDAwMDE1MDg3MzQ1NzQ0MjgyMzk2ODI4XyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIxMjAuMzE0NCIgeTE9IjIzOC42NzcyIiB4Mj0iMzc1Ljk2IiB5Mj0iMjQwLjA0NDMiPgoJCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojM0Y1MUI0Ii8+CgkJCTxzdG9wICBvZmZzZXQ9IjEiIHN0eWxlPSJzdG9wLWNvbG9yOiMxMjMxNTYiLz4KCQk8L2xpbmVhckdyYWRpZW50PgoJCTxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAxMDY4NjIzMzg0NDc5NTEyMjU5NDAwMDAwMTUwODczNDU3NDQyODIzOTY4MjhfKTsiIGQ9Ik0yNDEuNTQsMTI2LjM2CgkJCWMyLjEzLDAsNC4yNiwwLjAzLDYuNC0wLjAxYzMuODQtMC4wNyw2LjgzLDEuMDMsNy43Niw1LjI3YzAuODcsMy45Ny0wLjg3LDguNzUtNC40MiwxMC4yMWMtMi43NywxLjE0LTUuODcsMS42NS04Ljg3LDIuMDUKCQkJYy0yMS42NywyLjg0LTQxLjI1LDEwLjc2LTU4LjAzLDI0Ljc3Yy0yMy40NywxOS42LTM3Ljc4LDQ0LjQ2LTQxLjE2LDc1LjEyYy0zLjM0LDMwLjI2LDQuNiw1Ny41MiwyMi41NSw4MS45NAoJCQljMi45MSwzLjk2LDYuNDEsNy40OCw5LjQxLDExLjM4YzMuNTEsNC41OCwyLjk0LDguODMtMS4zNywxMi43Yy0zLjYsMy4yNC04LjUsMy4xNy0xMi4xNy0wLjYxCgkJCWMtMjEuNzUtMjIuNC0zNC4zNi00OC45NS0zNi45OC04MC4yNmMtMS4xNC0xMy41NC0wLjY0LTI2Ljg0LDIuMTItNDAuMWM0LjIxLTIwLjIyLDEzLjAxLTM4LjMyLDI1LjgzLTU0LjM2CgkJCWMyMC4yMy0yNS4zMSw0Ni4zNC00MS4yNSw3OC4yLTQ3LjUzYzMuNDktMC42OSw3LjE1LTAuNTYsMTAuNzMtMC44MUMyNDEuNTMsMTI2LjIxLDI0MS41NCwxMjYuMjksMjQxLjU0LDEyNi4zNnoiLz4KCQkKCQkJPGxpbmVhckdyYWRpZW50IGlkPSJTVkdJRF8wMDAwMDA2NTc3OTE1NzA4Mzg0MDIxMzg1MDAwMDAxNzcxMzEwMTMzOTI5NTMwMjMxNF8iIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMTIwLjAxNzgiIHkxPSIyOTQuMTMzMiIgeDI9IjM3NS42NjM0IiB5Mj0iMjk1LjUwMDMiPgoJCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojM0Y1MUI0Ii8+CgkJCTxzdG9wICBvZmZzZXQ9IjEiIHN0eWxlPSJzdG9wLWNvbG9yOiMxMjMxNTYiLz4KCQk8L2xpbmVhckdyYWRpZW50PgoJCTxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAwNjU3NzkxNTcwODM4NDAyMTM4NTAwMDAwMTc3MTMxMDEzMzkyOTUzMDIzMTRfKTsiIGQ9Ik0yNzAuNjYsMzg3LjE4CgkJCWMtMS40NywwLTIuOTQsMC4xMS00LjQtMC4wMmMtNC43NS0wLjQyLTguMDEtMy4zNi04LjUtNy41NmMtMC41Mi00LjUyLDIuMjktOC42Miw3LjA5LTkuNzVjMy43NS0wLjg4LDcuNjMtMS4yMywxMS40Mi0xLjkzCgkJCWMzNS40MS02LjUzLDYyLjItMjUuMjEsODAuMDgtNTYuNmM5LjMtMTYuMzQsMTQuMTQtMzQsMTQuNTktNTIuNjJjMC4zNC0xNC4xNi0xLjkxLTI4LjE0LTcuMTctNDEuNDkKCQkJYy0wLjgyLTIuMDktMS4yOS00Ljc5LTAuNzEtNi44NmMxLjA5LTMuODgsMy43Mi02Ljc4LDguMTgtNy4xNGM0LjE0LTAuMzMsNy43MywxLjU0LDkuMyw2LjExYzIuNTUsNy40MSw1LjAyLDE0Ljk1LDYuNDYsMjIuNjMKCQkJYzUuMTgsMjcuNzcsMi4xNCw1NC42OS0xMC4wMiw4MC4zYy05LjksMjAuODUtMjQuMiwzOC4xNi00My4wOCw1MS41N2MtMTYuNzksMTEuOTMtMzUuMjcsMTkuNzUtNTUuNjksMjIuODYKCQkJYy0wLjkyLDAuMTQtMS44MywwLjQxLTIuNzYsMC40NWMtMS42LDAuMDgtMy4yLDAuMDItNC44LDAuMDJDMjcwLjY2LDM4Ny4xNywyNzAuNjYsMzg3LjE3LDI3MC42NiwzODcuMTh6Ii8+CgkJCgkJCTxsaW5lYXJHcmFkaWVudCBpZD0iU1ZHSURfMDAwMDAxODMyMjY2OTMwODA2NTQzMzUyOTAwMDAwMDc1MjE3OTk0Mjc4NjEzMjQ5ODZfIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjEyMC40OTk2IiB5MT0iMjA0LjAzNSIgeDI9IjM3Ni4xNDUyIiB5Mj0iMjA1LjQwMjEiPgoJCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojM0Y1MUI0Ii8+CgkJCTxzdG9wICBvZmZzZXQ9IjEiIHN0eWxlPSJzdG9wLWNvbG9yOiMxMjMxNTYiLz4KCQk8L2xpbmVhckdyYWRpZW50PgoJCTxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAxODMyMjY2OTMwODA2NTQzMzUyOTAwMDAwMDc1MjE3OTk0Mjc4NjEzMjQ5ODZfKTsiIGQ9Ik0zNTQuNDQsMjM1LjcKCQkJYzAuMDIsNi4xOS0yLjY5LDkuNjQtNy4zOSwxMC41MmMtNC41NCwwLjg1LTguMzctMS41Mi0xMC4xNy02LjRjLTIuMzUtNi4zNi00LjE4LTEyLjk1LTcuMDMtMTkuMDgKCQkJYy03Ljc0LTE2LjY3LTIwLjI3LTI4LjgtMzYuNjktMzYuOTVjLTEuNDMtMC43MS0yLjktMS4zNy00LjI2LTIuMmMtNC4zNS0yLjY3LTYtNy43LTQuMDUtMTIuMTFjMi4wNi00LjY1LDYuNjctNy4xMywxMS41NS00Ljc3CgkJCWM3LjUsMy42MiwxNS4wMyw3LjU5LDIxLjY1LDEyLjU5YzE4LjAzLDEzLjYxLDI5LjU3LDMxLjgyLDM1LjQ4LDUzLjU5QzM1NC4wNSwyMzIuODEsMzU0LjI3LDIzNC44LDM1NC40NCwyMzUuN3oiLz4KCTwvZz4KPC9nPgo8L3N2Zz4K"
     },
+    "aws": {
+      "auth": {
+        "aws": {
+          "connect": {
+            "fields": [
+              "access_key_id",
+              "secret_access_key"
+            ],
+            "kind": "token",
+            "page": "https://console.aws.amazon.com/iam/home#/users",
+            "scopes": "1. In IAM, create a user for Ryra and attach only the policies its work needs, such as AmazonEC2ReadOnlyAccess to look and AmazonEC2FullAccess to change servers.\n2. Under Security credentials, create an access key for that user.\n3. Save the access key ID and the secret access key below. Never use the root account's keys.\n"
+          },
+          "environment": {
+            "AWS_ACCESS_KEY_ID": "access_key_id",
+            "AWS_SECRET_ACCESS_KEY": "secret_access_key"
+          },
+          "label": "AWS",
+          "organization_owned": true,
+          "why": "Let your agents and tools use Amazon Web Services as an IAM user of your organization's account."
+        }
+      },
+      "category": "cloud",
+      "deployable": false,
+      "summary": "Your organization's Amazon Web Services account",
+      "title": "AWS",
+      "url": "https://aws.amazon.com"
+    },
+    "azure": {
+      "auth": {
+        "azure": {
+          "connect": {
+            "fields": [
+              "tenant_id",
+              "client_id",
+              "client_secret",
+              "subscription_id"
+            ],
+            "kind": "token",
+            "page": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+            "scopes": "1. Register an app for Ryra. Its overview shows the Application (client) ID and the Directory (tenant) ID.\n2. Under Certificates & secrets, add a client secret and copy its Value.\n3. In the subscription, under Access control (IAM), give the app only the role its work needs, such as Reader to look and Contributor to change resources.\n4. Save the tenant ID, client ID, client secret and the subscription's ID below.\n"
+          },
+          "environment": {
+            "AZURE_CLIENT_ID": "client_id",
+            "AZURE_CLIENT_SECRET": "client_secret",
+            "AZURE_SUBSCRIPTION_ID": "subscription_id",
+            "AZURE_TENANT_ID": "tenant_id"
+          },
+          "label": "Azure",
+          "organization_owned": true,
+          "why": "Let your agents and tools use Microsoft Azure as an app registration of your organization."
+        }
+      },
+      "category": "cloud",
+      "deployable": false,
+      "summary": "Your organization's Microsoft Azure subscription",
+      "title": "Azure",
+      "url": "https://azure.microsoft.com"
+    },
     "canva": {
       "adapters": {
         "canva": {
@@ -565,6 +623,31 @@
       },
       "icon": "PHN2ZyB2aWV3Qm94PSIwIDAgMjEyIDIxMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8bWV0YWRhdGEKICAgIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIKICAgIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiCiAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgPgogICAgPHJkZjpSREY+CiAgICAgIDxjYzpXb3JrIHJkZjphYm91dD0iaHR0cHM6Ly9jb2RlYmVyZy5vcmcvZm9yZ2Vqby9nb3Zlcm5hbmNlL3NyYy9icmFuY2gvbWFpbi9icmFuZGluZyNsb2dvIj4KICAgICAgICA8ZGM6dGl0bGU+Rm9yZ2VqbyBsb2dvPC9kYzp0aXRsZT4KICAgICAgICA8Y2M6Y3JlYXRvciByZGY6cmVzb3VyY2U9Imh0dHBzOi8vY2Flc2Fyc2NoaW5hcy5jb20vIj48Y2M6YXR0cmlidXRpb25OYW1lPkNhZXNhciBTY2hpbmFzPC9jYzphdHRyaWJ1dGlvbk5hbWU+PC9jYzpjcmVhdG9yPgogICAgICAgIDxjYzpsaWNlbnNlIHJkZjpyZXNvdXJjZT0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIgLz4KICAgICAgPC9jYzpXb3JrPgogICAgPC9yZGY6UkRGPgogIDwvbWV0YWRhdGE+CiAgPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KICAgIGNpcmNsZSB7CiAgICAgIGZpbGw6IG5vbmU7CiAgICAgIHN0cm9rZTogIzAwMDsKICAgICAgc3Ryb2tlLXdpZHRoOiAxNTsKICAgIH0KICAgIHBhdGggewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDA7CiAgICAgIHN0cm9rZS13aWR0aDogMjU7CiAgICB9CiAgICAub3JhbmdlIHsKICAgICAgc3Ryb2tlOiNmZjY2MDA7CiAgICB9CiAgICAucmVkIHsKICAgICAgc3Ryb2tlOiNkNDAwMDA7CiAgICB9CiAgPC9zdHlsZT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2LDYpIj4KICAgIDxwYXRoIGQ9Ik01OCAxNjggdi05OCBhNTAgNTAgMCAwIDEgNTAtNTAgaDIwIiBjbGFzcz0ib3JhbmdlIiAvPgogICAgPHBhdGggZD0iTTU4IDE2OCB2LTMwIGE1MCA1MCAwIDAgMSA1MC01MCBoMjAiIGNsYXNzPSJyZWQiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNDIiIGN5PSIyMCIgcj0iMTgiIGNsYXNzPSJvcmFuZ2UiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNDIiIGN5PSI4OCIgcj0iMTgiIGNsYXNzPSJyZWQiIC8+CiAgICA8Y2lyY2xlIGN4PSI1OCIgY3k9IjE4MCIgcj0iMTgiIGNsYXNzPSJyZWQiIC8+CiAgPC9nPgo8L3N2Zz4K",
       "iconCredit": "Forgejo logo by Caesar Schinas, CC BY-SA 4.0"
+    },
+    "gcp": {
+      "auth": {
+        "gcp": {
+          "connect": {
+            "fields": [
+              "service_account_key"
+            ],
+            "kind": "token",
+            "page": "https://console.cloud.google.com/iam-admin/serviceaccounts",
+            "scopes": "1. Create a service account for Ryra and grant it only the roles its work needs, such as Viewer to look and Compute Admin to change servers.\n2. Under Keys, add a key of type JSON. Google downloads it as a file.\n3. Paste the whole contents of that file below, then delete the file.\n"
+          },
+          "environment": {
+            "GOOGLE_CREDENTIALS": "service_account_key"
+          },
+          "label": "Google Cloud",
+          "organization_owned": true,
+          "why": "Let your agents and tools use Google Cloud as a service account of your organization."
+        }
+      },
+      "category": "cloud",
+      "deployable": false,
+      "summary": "Your organization's Google Cloud projects",
+      "title": "Google Cloud",
+      "url": "https://cloud.google.com"
     },
     "gemini": {
       "auth": {
@@ -1035,6 +1118,40 @@
         "port": 801
       }
     },
+    "hetzner": {
+      "auth": {
+        "hetzner": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://console.hetzner.cloud/projects",
+            "scopes": "Open the project, then Security, API tokens. A token reaches that one project: choose Read to look, Read & Write to create and change servers."
+          },
+          "environment": {
+            "HCLOUD_TOKEN": "token"
+          },
+          "label": "Hetzner",
+          "organization_owned": true,
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/locations/0/id"
+            ],
+            "url": "https://api.hetzner.cloud/v1/locations"
+          },
+          "why": "Let your agents and tools use one Hetzner Cloud project: its servers, networks, volumes and firewalls."
+        }
+      },
+      "category": "cloud",
+      "deployable": false,
+      "summary": "The servers of a Hetzner Cloud project",
+      "title": "Hetzner",
+      "url": "https://www.hetzner.com/cloud"
+    },
     "hevy": {
       "adapters": {
         "hevy": {
@@ -1099,6 +1216,40 @@
       "summary": "Your workouts and routines from the gym tracker",
       "title": "Hevy",
       "url": "https://www.hevyapp.com"
+    },
+    "hostinger": {
+      "auth": {
+        "hostinger": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://hpanel.hostinger.com/profile/api",
+            "scopes": "A token can do everything its owner can in the account, purchases included, so give it an expiry."
+          },
+          "environment": {
+            "HOSTINGER_API_TOKEN": "token"
+          },
+          "label": "Hostinger",
+          "organization_owned": true,
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/0/id"
+            ],
+            "url": "https://developers.hostinger.com/api/vps/v1/data-centers"
+          },
+          "why": "Let your agents and tools use your Hostinger account: its servers, domains, DNS and websites."
+        }
+      },
+      "category": "cloud",
+      "deployable": false,
+      "summary": "The servers, domains and websites of your Hostinger account",
+      "title": "Hostinger",
+      "url": "https://www.hostinger.com"
     },
     "hubspot": {
       "adapters": {

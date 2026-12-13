@@ -1,0 +1,25 @@
+{
+  meta = {
+    title = "Hetzner";
+    summary = "The servers of a Hetzner Cloud project";
+    category = "cloud";
+    url = "https://www.hetzner.com/cloud";
+    auth.hetzner = {
+      label = "Hetzner";
+      why = "Let your agents and tools use one Hetzner Cloud project: its servers, networks, volumes and firewalls.";
+      organization_owned = true;
+      connect = {
+        kind = "token";
+        page = "https://console.hetzner.cloud/projects";
+        scopes = "Open the project, then Security, API tokens. A token reaches that one project: choose Read to look, Read & Write to create and change servers.";
+        fields = [ "token" ];
+      };
+      verify = {
+        url = "https://api.hetzner.cloud/v1/locations";
+        headers.Authorization = "Bearer {token}";
+        present = [ "/locations/0/id" ];
+      };
+      environment.HCLOUD_TOKEN = "token";
+    };
+  };
+}
