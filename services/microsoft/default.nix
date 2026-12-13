@@ -18,13 +18,20 @@ let
     "https://graph.microsoft.com/Mail.Read" = "Mail.Read";
     "https://graph.microsoft.com/Mail.ReadWrite" = "Mail.ReadWrite";
     "https://graph.microsoft.com/Mail.Send" = "Mail.Send";
+    "https://graph.microsoft.com/Chat.Read" = "Chat.Read";
+    "https://graph.microsoft.com/ChatMessage.Send" = "ChatMessage.Send";
+    "https://graph.microsoft.com/Team.ReadBasic.All" = "Team.ReadBasic.All";
+    "https://graph.microsoft.com/Channel.ReadBasic.All" = "Channel.ReadBasic.All";
+    "https://graph.microsoft.com/ChannelMessage.Read.All" = "ChannelMessage.Read.All";
+    "https://graph.microsoft.com/ChannelMessage.Send" = "ChannelMessage.Send";
   };
+  chats = [ "https://graph.microsoft.com/Chat.Read" "https://graph.microsoft.com/ChatMessage.Send" ];
 in
 {
   package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "microsoft"; };
   meta = {
     title = "Microsoft 365";
-    summary = "Outlook and SharePoint";
+    summary = "Outlook, Teams and SharePoint";
     category = "productivity";
     url = "https://www.microsoft.com/microsoft-365";
     adapters = {
@@ -37,8 +44,8 @@ in
     };
     auth = {
       microsoft-mail = {
-        label = "Outlook mail";
-        why = "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail.";
+        label = "Outlook mail and Teams";
+        why = "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail, and your Teams chats and channels where you choose.";
         inherit environment;
         settings."/connect/profile/client_id".env = "RYRA_MICROSOFT_MAIL_CLIENT_ID";
         connect = {
@@ -55,6 +62,23 @@ in
               choices = [
                 { id = "read"; label = "Read mail"; scopes = [ "https://graph.microsoft.com/Mail.Read" ]; }
                 { id = "write"; label = "Read, manage and send mail"; scopes = [ "https://graph.microsoft.com/Mail.ReadWrite" "https://graph.microsoft.com/Mail.Send" ]; }
+              ];
+            } {
+              # Teams answers only work and school accounts. Reading a channel's messages takes
+              # ChannelMessage.Read.All, which every tenant's administrator must consent to; chats
+              # take only the person's own consent.
+              id = "teams"; label = "Microsoft Teams"; default = "off";
+              choices = [
+                { id = "off"; label = "No access"; scopes = [ ]; }
+                { id = "read"; label = "Read chats"; scopes = [ "https://graph.microsoft.com/Chat.Read" ]; }
+                { id = "write"; label = "Read and send chat messages"; scopes = chats; }
+                {
+                  id = "channels"; label = "Read and send in chats and channels, with an administrator's consent";
+                  scopes = chats ++ [
+                    "https://graph.microsoft.com/Team.ReadBasic.All" "https://graph.microsoft.com/Channel.ReadBasic.All"
+                    "https://graph.microsoft.com/ChannelMessage.Read.All" "https://graph.microsoft.com/ChannelMessage.Send"
+                  ];
+                }
               ];
             } ];
           };
