@@ -19,7 +19,7 @@ in
   meta = {
     title = "Canva";
     summary = "Your Canva designs, the last changed first";
-    category = "productivity";
+    category = "design";
     url = "https://www.canva.com";
     adapters.canva = {
       label = "Canva";

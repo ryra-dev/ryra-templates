@@ -289,6 +289,14 @@
       "title": "Azure",
       "url": "https://azure.microsoft.com"
     },
+    "blender": {
+      "category": "design",
+      "deployable": false,
+      "package": "blender",
+      "summary": "3D modelling, animation and rendering, which an agent can script and render without a screen",
+      "title": "Blender",
+      "url": "https://www.blender.org"
+    },
     "canva": {
       "adapters": {
         "canva": {
@@ -365,7 +373,7 @@
           "why": "See your Canva designs and open them to edit. Ryra cannot change or export them."
         }
       },
-      "category": "productivity",
+      "category": "design",
       "deployable": false,
       "package": "canva",
       "summary": "Your Canva designs, the last changed first",
@@ -623,6 +631,14 @@
       },
       "icon": "PHN2ZyB2aWV3Qm94PSIwIDAgMjEyIDIxMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8bWV0YWRhdGEKICAgIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIKICAgIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiCiAgICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgPgogICAgPHJkZjpSREY+CiAgICAgIDxjYzpXb3JrIHJkZjphYm91dD0iaHR0cHM6Ly9jb2RlYmVyZy5vcmcvZm9yZ2Vqby9nb3Zlcm5hbmNlL3NyYy9icmFuY2gvbWFpbi9icmFuZGluZyNsb2dvIj4KICAgICAgICA8ZGM6dGl0bGU+Rm9yZ2VqbyBsb2dvPC9kYzp0aXRsZT4KICAgICAgICA8Y2M6Y3JlYXRvciByZGY6cmVzb3VyY2U9Imh0dHBzOi8vY2Flc2Fyc2NoaW5hcy5jb20vIj48Y2M6YXR0cmlidXRpb25OYW1lPkNhZXNhciBTY2hpbmFzPC9jYzphdHRyaWJ1dGlvbk5hbWU+PC9jYzpjcmVhdG9yPgogICAgICAgIDxjYzpsaWNlbnNlIHJkZjpyZXNvdXJjZT0iaHR0cDovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIgLz4KICAgICAgPC9jYzpXb3JrPgogICAgPC9yZGY6UkRGPgogIDwvbWV0YWRhdGE+CiAgPHN0eWxlIHR5cGU9InRleHQvY3NzIj4KICAgIGNpcmNsZSB7CiAgICAgIGZpbGw6IG5vbmU7CiAgICAgIHN0cm9rZTogIzAwMDsKICAgICAgc3Ryb2tlLXdpZHRoOiAxNTsKICAgIH0KICAgIHBhdGggewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDA7CiAgICAgIHN0cm9rZS13aWR0aDogMjU7CiAgICB9CiAgICAub3JhbmdlIHsKICAgICAgc3Ryb2tlOiNmZjY2MDA7CiAgICB9CiAgICAucmVkIHsKICAgICAgc3Ryb2tlOiNkNDAwMDA7CiAgICB9CiAgPC9zdHlsZT4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2LDYpIj4KICAgIDxwYXRoIGQ9Ik01OCAxNjggdi05OCBhNTAgNTAgMCAwIDEgNTAtNTAgaDIwIiBjbGFzcz0ib3JhbmdlIiAvPgogICAgPHBhdGggZD0iTTU4IDE2OCB2LTMwIGE1MCA1MCAwIDAgMSA1MC01MCBoMjAiIGNsYXNzPSJyZWQiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNDIiIGN5PSIyMCIgcj0iMTgiIGNsYXNzPSJvcmFuZ2UiIC8+CiAgICA8Y2lyY2xlIGN4PSIxNDIiIGN5PSI4OCIgcj0iMTgiIGNsYXNzPSJyZWQiIC8+CiAgICA8Y2lyY2xlIGN4PSI1OCIgY3k9IjE4MCIgcj0iMTgiIGNsYXNzPSJyZWQiIC8+CiAgPC9nPgo8L3N2Zz4K",
       "iconCredit": "Forgejo logo by Caesar Schinas, CC BY-SA 4.0"
+    },
+    "freecad": {
+      "category": "design",
+      "deployable": false,
+      "package": "freecad",
+      "summary": "Parametric CAD for parts and assemblies, reading and writing STEP and DXF",
+      "title": "FreeCAD",
+      "url": "https://www.freecad.org"
     },
     "gcp": {
       "auth": {
@@ -1328,6 +1344,14 @@
       "title": "HubSpot",
       "url": "https://www.hubspot.com"
     },
+    "kicad": {
+      "category": "design",
+      "deployable": false,
+      "package": "kicad",
+      "summary": "Schematics and circuit boards, with exports from the command line",
+      "title": "KiCad",
+      "url": "https://www.kicad.org"
+    },
     "linear": {
       "adapters": {
         "linear": {
@@ -1996,6 +2020,14 @@
       "summary": "Use your organization's OpenAI API account",
       "title": "OpenAI",
       "url": "https://platform.openai.com"
+    },
+    "openscad": {
+      "category": "design",
+      "deployable": false,
+      "package": "openscad",
+      "summary": "3D models written as code, exported to STL and 3MF",
+      "title": "OpenSCAD",
+      "url": "https://openscad.org"
     },
     "posthog": {
       "auth": {
