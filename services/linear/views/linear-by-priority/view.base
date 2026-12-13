@@ -1,0 +1,12 @@
+from:
+  linear.issues:
+    team: ''
+views:
+  - type: list
+    name: By priority
+    groupBy:
+      property: priority
+    order: [identifier, state, assignee, due]
+    sort:
+      - property: updated
+        direction: DESC

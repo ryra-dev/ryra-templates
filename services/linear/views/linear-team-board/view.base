@@ -1,0 +1,9 @@
+from:
+  linear.issues:
+    team: ''
+views:
+  - type: kanban
+    name: By status
+    groupBy:
+      property: state
+    order: [identifier, priority, assignee, labels]
