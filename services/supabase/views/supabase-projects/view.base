@@ -1,0 +1,9 @@
+from:
+  supabase.projects: {}
+views:
+  - type: table
+    name: Projects
+    order: [status, organization, region, postgres, created]
+    sort:
+      - property: created
+        direction: DESC
