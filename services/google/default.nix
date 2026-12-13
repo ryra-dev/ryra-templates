@@ -66,7 +66,7 @@ in
         command = [ "ryra-adapter-google" ];
         connection = "google";
         views.messages = {
-          label = "Messages, the newest 50";
+          label = "Messages, the newest first";
           parameters.search = "what Gmail searches for among them, such as in:inbox from:ada";
           filters.unread = [ "is" ];
         };

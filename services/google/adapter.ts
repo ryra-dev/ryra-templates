@@ -102,7 +102,7 @@ async function events(parameters: Record<string, string>, where: Condition[], wo
   }
   const url = new URL(`calendars/${encodeURIComponent(named)}/events`, "https://www.googleapis.com/calendar/v3/");
   url.search = new URLSearchParams({
-    singleEvents: "true", orderBy: "startTime", maxResults: "250",
+    singleEvents: "true", orderBy: "startTime", maxResults: "500",
     fields: "timeZone,nextPageToken,items(id,summary,htmlLink,location,start,end,organizer(displayName,email))",
   }).toString();
   // Every kind but where a person works that day, which Google's own calendar does not draw as an event.
@@ -137,9 +137,10 @@ const messageColumns: Column[] = [
   { key: "unread", label: "Unread", kind: "checkbox" },
 ];
 // Gmail lists messages by id alone, and reading one for its sender and subject costs 20 of the
-// 6000 units a person has each minute. So a view is the newest fifty, read ten at a time, says
-// how many Gmail estimates there are where there are more, and does not search as words are typed.
-const NEWEST = 50;
+// 6000 units a person has each minute. So a page is fifty messages, read ten at a time, and a
+// view does not search as words are typed. Gmail only estimates how many a search finds, which
+// is not given as how many there are: Ryra would say of the last page that more exist.
+const PAGE = 50;
 const TOGETHER = 10;
 
 // Who a From header names: the name before the address where it gives one, or the address.
@@ -148,19 +149,21 @@ function sender(header: string): string | null {
   return (named ? named[1] || named[2] : header.trim())?.slice(0, 65536) || null;
 }
 
-async function messages(parameters: Record<string, string>, where: Condition[]) {
+async function messages(parameters: Record<string, string>, where: Condition[], next: string | null) {
+  if (next !== null && !/^[A-Za-z0-9_-]{1,512}$/.test(next)) throw new AdapterError("invalid_request");
   const narrowed = where.map(({ key, test, value, not }) => {
     if (key !== "unread" || test !== "is" || (value !== "true" && value !== "false")) throw new AdapterError("invalid_request");
     return (value === "true") !== not ? "is:unread" : "-is:unread";
   });
   const mail = "https://gmail.googleapis.com/gmail/v1/users/me/";
   const list = new URL("messages", mail);
-  list.searchParams.set("maxResults", String(NEWEST));
+  list.searchParams.set("maxResults", String(PAGE));
+  if (next !== null) list.searchParams.set("pageToken", next);
   const q = [parameters.search?.trim(), ...narrowed].filter(Boolean).join(" ");
   if (q) list.searchParams.set("q", q);
   const listed = await json(list, token(), z.object({
     messages: z.array(z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) })).optional(),
-    nextPageToken: z.string().optional(), resultSizeEstimate: z.number().int().nonnegative().optional(),
+    nextPageToken: z.string().optional(),
   }));
   const account = encodeURIComponent(credential("GOOGLE_ACCOUNT_EMAIL"));
   const read = async (id: string): Promise<Row | null> => {
@@ -195,17 +198,14 @@ async function messages(parameters: Record<string, string>, where: Condition[]) 
     const some = await Promise.all(ids.slice(at, at + TOGETHER).map(read));
     rows.push(...some.filter((row) => row !== null));
   }
-  return {
-    operation: "rows.list" as const, columns: messageColumns, rows, next: null,
-    ...(listed.nextPageToken && listed.resultSizeEstimate !== undefined ? { total: listed.resultSizeEstimate } : {}),
-  };
+  return { operation: "rows.list" as const, columns: messageColumns, rows, next: listed.nextPageToken ?? null };
 }
 
 const handlers: Handlers = {
   "rows.list": async ({ view, parameters, where, words, next }) => {
     if (view === "events") return events(parameters, where, words, next);
-    if (view !== "messages" || next !== null) throw new AdapterError("invalid_request");
-    return messages(parameters, where);
+    if (view !== "messages") throw new AdapterError("invalid_request");
+    return messages(parameters, where, next);
   },
   "files.list": async ({ location, next }) => {
     let q: string;

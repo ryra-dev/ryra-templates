@@ -69,7 +69,7 @@ test("events are read between the days a view's filters leave, a whole day as it
   expect(asked.url.pathname).toBe("/v1.0/me/calendarView");
   expect(Object.fromEntries(asked.url.searchParams)).toEqual({
     startDateTime: "2026-12-06T00:00:00.000Z", endDateTime: "2027-01-03T00:00:00.000Z",
-    $select: "id,subject,start,end,isAllDay,location,organizer,webLink", $orderby: "start/dateTime", $top: "100",
+    $select: "id,subject,start,end,isAllDay,location,organizer,webLink", $orderby: "start/dateTime", $top: "500",
   });
   expect(asked.headers.get("authorization")).toBe("Bearer private-test-token");
   expect(listed.result.rows).toEqual([

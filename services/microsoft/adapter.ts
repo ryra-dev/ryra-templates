@@ -166,7 +166,7 @@ async function events(where: Condition[], next: string | null) {
   expected.searchParams.set("endDateTime", new Date(end).toISOString());
   expected.searchParams.set("$select", "id,subject,start,end,isAllDay,location,organizer,webLink");
   expected.searchParams.set("$orderby", "start/dateTime");
-  expected.searchParams.set("$top", "100");
+  expected.searchParams.set("$top", "500");
   const page = await json(next ? following(expected, next) : expected, token(), paged(Event));
   const more = page["@odata.nextLink"];
   if (more) following(expected, more);

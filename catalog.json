@@ -851,7 +851,7 @@
           "examples": {
             "gmail-unread": {
               "base": "from:\n  gmail.messages:\n    search: in:inbox\nviews:\n  - type: list\n    name: Unread\n    filters: 'unread == true'\n    order: [from, received]\n    sort:\n      - property: received\n        direction: DESC\n",
-              "summary": "The newest 50 unread messages in your Gmail inbox",
+              "summary": "The unread mail in your Gmail inbox, the newest first",
               "title": "Gmail unread"
             }
           },
@@ -863,7 +863,7 @@
                   "is"
                 ]
               },
-              "label": "Messages, the newest 50",
+              "label": "Messages, the newest first",
               "parameters": {
                 "search": "what Gmail searches for among them, such as in:inbox from:ada"
               }

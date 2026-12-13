@@ -58,7 +58,7 @@ const message = {
 const missing = { status: 404, body: { error: { code: 404, message: "Requested entity was not found.", errors: [{ message: "Requested entity was not found.", domain: "global", reason: "notFound" }], status: "NOT_FOUND" } } };
 const limited = { status: 403, body: { error: { code: 403, message: "User Rate Limit Exceeded", errors: [{ message: "User Rate Limit Exceeded", domain: "usageLimits", reason: "userRateLimitExceeded" }], status: "PERMISSION_DENIED" } } };
 
-test("the newest messages of a search are read one by one, and Gmail's limit on requests is not taken for a permission", async () => {
+test("a page of a search's messages is read one by one, and Gmail's limit on requests is not taken for a permission", async () => {
   const environment = { GOOGLE_ACCESS_TOKEN: "private-test-token", GOOGLE_ACCOUNT_EMAIL: "ada@example.com" };
   const list = { messages: [{ id: message.id, threadId: message.threadId }, { id: "19b17c2f4a3e5d61", threadId: "19b17c2f4a3e5d61" }], nextPageToken: "09876543210987654321", resultSizeEstimate: 201 };
   const request = {
@@ -76,8 +76,11 @@ test("the newest messages of a search are read one by one, and Gmail's limit on 
     id: message.id, title: "Invoice 42", link: "https://mail.google.com/mail/?authuser=ada%40example.com#all/19b17c2f4a3e5d5f",
     values: { from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true },
   }]);
-  expect(listed.result).toMatchObject({ next: null, total: 201 });
+  expect(listed.result.next).toBe("09876543210987654321");
+  expect(listed.result.total).toBeUndefined();
 
-  const spent = await run("google", request, environment, ({ url }) => url.pathname === "/gmail/v1/users/me/messages" ? list : limited);
+  const spent = await run("google", { ...request, next: "09876543210987654321" }, environment,
+    ({ url }) => url.pathname === "/gmail/v1/users/me/messages" ? list : limited);
+  expect(spent.asked[0]?.url.searchParams.get("pageToken")).toBe("09876543210987654321");
   expect(spent.result).toEqual({ operation: "error", code: "rate_limited" });
 });
