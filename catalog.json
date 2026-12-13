@@ -231,6 +231,89 @@
       },
       "icon": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI3LjAuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9ImxvZ29feEEwX0ltYWdlXzAwMDAwMTM4NTQwMDE4OTQyMzEyNDcyNDcwMDAwMDEyMjI4Njk3NTQzNTg0Mzg4NzU5XyIKCSB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4PSIwcHgiIHk9IjBweCIgdmlld0JveD0iMCAwIDUxMiA1MTIiCgkgc3R5bGU9ImVuYWJsZS1iYWNrZ3JvdW5kOm5ldyAwIDAgNTEyIDUxMjsiIHhtbDpzcGFjZT0icHJlc2VydmUiPgo8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgoJLnN0MHtmaWxsOnVybCgjU1ZHSURfMV8pO30KCS5zdDF7ZmlsbDp1cmwoI1NWR0lEXzAwMDAwMDIwMzgyNjc4ODQ0Nzc5MDQ2NTMwMDAwMDA4NzA5MTU1ODAzMTIyMjkxODk3Xyk7fQoJLnN0MntmaWxsOnVybCgjU1ZHSURfMDAwMDAwMjAzNjU4NDEwNzk1ODQ0ODE4NTAwMDAwMTI3NTgwNDkyOTA1MzUwNDUyODhfKTt9Cgkuc3Qze2ZpbGw6dXJsKCNTVkdJRF8wMDAwMDE1NjU3MDU4NDg2Mjk3ODkwNTEyMDAwMDAwNDU3NzM1OTkzOTUzMjQzMDc0Ml8pO30KCS5zdDR7ZmlsbDp1cmwoI1NWR0lEXzAwMDAwMTU2NTcyMTc5MTcwNTE1Nzc3NjAwMDAwMDA5OTczODAxOTA4OTM5NjQxMjMyXyk7fQo8L3N0eWxlPgo8Zz4KCTxnPgoJCTxsaW5lYXJHcmFkaWVudCBpZD0iU1ZHSURfMV8iIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMTIwLjIyMTUiIHkxPSIyNTYuMDQxIiB4Mj0iMzc1Ljg2NzEiIHkyPSIyNTcuNDA4MSI+CgkJCTxzdG9wICBvZmZzZXQ9IjAiIHN0eWxlPSJzdG9wLWNvbG9yOiMzRjUxQjQiLz4KCQkJPHN0b3AgIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6IzEyMzE1NiIvPgoJCTwvbGluZWFyR3JhZGllbnQ+CgkJPHBhdGggY2xhc3M9InN0MCIgZD0iTTI1Ny4xMywxOTAuMzRjMzQuOTEtMC45OSw2Ni40OSwyNy4wOCw2Ni42Niw2Ni4yOWMwLjE3LDM3LjY2LTMwLjExLDY2LjY2LTY3LjAyLDY2LjYxCgkJCWMtMzYuMzYtMC4wNS02Ni41Ny0zMC4xOC02Ni4zNS02Ni41N0MxOTAuNjUsMjE4LjE2LDIyMi41LDE4OS4xNCwyNTcuMTMsMTkwLjM0eiBNMjc0LjM4LDIzMC40NAoJCQljMC4wMi04LjQ3LTQuOTgtMTUuMTgtMTIuODEtMTcuMThjLTcuNjgtMS45Ni0xNS42NywxLjQ0LTE5LjUyLDguMjljLTQuMDMsNy4xOS0yLjkyLDE1LjI2LDMuNSwyMS4wNAoJCQljMi45NSwyLjY1LDMuNDUsNS4xMywyLjQ5LDguNzdjLTIuOTYsMTEuMzUtNS42MywyMi43Ny04LjQyLDM0LjE3Yy0xLjA2LDQuMzQsMC4xOCw3Ljk4LDMuNjYsMTAuNjgKCQkJYzYuOSw1LjM1LDE3Ljg1LDUuOSwyNS4zMiwxLjQzYzUuNTYtMy4zMyw3LjIxLTYuNyw1Ljc3LTEyLjk3Yy0yLjY5LTExLjY5LTUuNTItMjMuMzUtOC40NC0zNC45OGMtMC42Ni0yLjY0LTAuMzQtNC4zNywxLjk1LTYuMTcKCQkJQzI3Mi4wNCwyNDAuMjYsMjc0LjY4LDIzNi4wMSwyNzQuMzgsMjMwLjQ0eiIvPgoJCQoJCQk8bGluZWFyR3JhZGllbnQgaWQ9IlNWR0lEXzAwMDAwMDM4MzgyOTA2NTA3NTExMjU4MjkwMDAwMDE3MzM1NTc2OTE0OTI5MjQ0ODE5XyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIxMjAuMTk3MyIgeTE9IjI2MC41ODMxIiB4Mj0iMzc1Ljg0MjgiIHkyPSIyNjEuOTUwMiI+CgkJCTxzdG9wICBvZmZzZXQ9IjAiIHN0eWxlPSJzdG9wLWNvbG9yOiMzRjUxQjQiLz4KCQkJPHN0b3AgIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6IzEyMzE1NiIvPgoJCTwvbGluZWFyR3JhZGllbnQ+CgkJPHBhdGggc3R5bGU9ImZpbGw6dXJsKCNTVkdJRF8wMDAwMDAzODM4MjkwNjUwNzUxMTI1ODI5MDAwMDAxNzMzNTU3NjkxNDkyOTI0NDgxOV8pOyIgZD0iTTI1Ni4xNywzNTYKCQkJYy00Ny41NSwxLjMtOTIuMzEtMzQuOTgtOTguMzktODcuMzdjLTMuOTUtMzQuMTEsNi40My02My40OSwzMi4xMS04Ni42OGM2LjE0LTUuNTUsMTMuNjItOS43MSwyMC43OS0xNAoJCQljNS4xLTMuMDUsOS42NC0xLjU3LDEyLjM2LDMuMDhjMi44MSw0LjgsMS41OSw5LjIzLTMuNDgsMTIuNzFjLTUuMDUsMy40Ni0xMC40MSw2LjU0LTE1LjA4LDEwLjQ1CgkJCWMtMTYuOTQsMTQuMTktMjYuMzksMzIuNTEtMjguNDMsNTQuNDdjLTEuODYsMjAuMDgsMi41OCwzOC44LDE0LjYsNTUuMTFjMTUuNzEsMjEuMzIsMzcuMDcsMzIuNzcsNjMuNjYsMzMuNzgKCQkJYzIzLjcsMC45LDQ0LjA4LTcuNTEsNjAuNDMtMjQuMzJjNi42NS02Ljg0LDExLjI1LTE1LjcyLDE2LjQ4LTIzLjg3YzIuODEtNC4zOSw2LjU4LTYuNzMsMTAuNzgtNS42MwoJCQljNS44MywxLjUzLDguOTMsNi42LDYuMTgsMTIuMzljLTMuNzUsNy44OC03Ljg3LDE1Ljg1LTEzLjI2LDIyLjY0Yy0xNy4zMiwyMS44Mi00MC40MSwzMy43MS02Ny45NSwzNy4xNQoJCQljLTAuNCwwLjA1LTAuOCwwLjA4LTEuMiwwLjA4QzI2Mi41NywzNTYsMjU5LjM3LDM1NiwyNTYuMTcsMzU2eiIvPgoJCQoJCQk8bGluZWFyR3JhZGllbnQgaWQ9IlNWR0lEXzAwMDAwMTA2ODYyMzM4NDQ3OTUxMjI1OTQwMDAwMDE1MDg3MzQ1NzQ0MjgyMzk2ODI4XyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIxMjAuMzE0NCIgeTE9IjIzOC42NzcyIiB4Mj0iMzc1Ljk2IiB5Mj0iMjQwLjA0NDMiPgoJCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojM0Y1MUI0Ii8+CgkJCTxzdG9wICBvZmZzZXQ9IjEiIHN0eWxlPSJzdG9wLWNvbG9yOiMxMjMxNTYiLz4KCQk8L2xpbmVhckdyYWRpZW50PgoJCTxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAxMDY4NjIzMzg0NDc5NTEyMjU5NDAwMDAwMTUwODczNDU3NDQyODIzOTY4MjhfKTsiIGQ9Ik0yNDEuNTQsMTI2LjM2CgkJCWMyLjEzLDAsNC4yNiwwLjAzLDYuNC0wLjAxYzMuODQtMC4wNyw2LjgzLDEuMDMsNy43Niw1LjI3YzAuODcsMy45Ny0wLjg3LDguNzUtNC40MiwxMC4yMWMtMi43NywxLjE0LTUuODcsMS42NS04Ljg3LDIuMDUKCQkJYy0yMS42NywyLjg0LTQxLjI1LDEwLjc2LTU4LjAzLDI0Ljc3Yy0yMy40NywxOS42LTM3Ljc4LDQ0LjQ2LTQxLjE2LDc1LjEyYy0zLjM0LDMwLjI2LDQuNiw1Ny41MiwyMi41NSw4MS45NAoJCQljMi45MSwzLjk2LDYuNDEsNy40OCw5LjQxLDExLjM4YzMuNTEsNC41OCwyLjk0LDguODMtMS4zNywxMi43Yy0zLjYsMy4yNC04LjUsMy4xNy0xMi4xNy0wLjYxCgkJCWMtMjEuNzUtMjIuNC0zNC4zNi00OC45NS0zNi45OC04MC4yNmMtMS4xNC0xMy41NC0wLjY0LTI2Ljg0LDIuMTItNDAuMWM0LjIxLTIwLjIyLDEzLjAxLTM4LjMyLDI1LjgzLTU0LjM2CgkJCWMyMC4yMy0yNS4zMSw0Ni4zNC00MS4yNSw3OC4yLTQ3LjUzYzMuNDktMC42OSw3LjE1LTAuNTYsMTAuNzMtMC44MUMyNDEuNTMsMTI2LjIxLDI0MS41NCwxMjYuMjksMjQxLjU0LDEyNi4zNnoiLz4KCQkKCQkJPGxpbmVhckdyYWRpZW50IGlkPSJTVkdJRF8wMDAwMDA2NTc3OTE1NzA4Mzg0MDIxMzg1MDAwMDAxNzcxMzEwMTMzOTI5NTMwMjMxNF8iIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iMTIwLjAxNzgiIHkxPSIyOTQuMTMzMiIgeDI9IjM3NS42NjM0IiB5Mj0iMjk1LjUwMDMiPgoJCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojM0Y1MUI0Ii8+CgkJCTxzdG9wICBvZmZzZXQ9IjEiIHN0eWxlPSJzdG9wLWNvbG9yOiMxMjMxNTYiLz4KCQk8L2xpbmVhckdyYWRpZW50PgoJCTxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAwNjU3NzkxNTcwODM4NDAyMTM4NTAwMDAwMTc3MTMxMDEzMzkyOTUzMDIzMTRfKTsiIGQ9Ik0yNzAuNjYsMzg3LjE4CgkJCWMtMS40NywwLTIuOTQsMC4xMS00LjQtMC4wMmMtNC43NS0wLjQyLTguMDEtMy4zNi04LjUtNy41NmMtMC41Mi00LjUyLDIuMjktOC42Miw3LjA5LTkuNzVjMy43NS0wLjg4LDcuNjMtMS4yMywxMS40Mi0xLjkzCgkJCWMzNS40MS02LjUzLDYyLjItMjUuMjEsODAuMDgtNTYuNmM5LjMtMTYuMzQsMTQuMTQtMzQsMTQuNTktNTIuNjJjMC4zNC0xNC4xNi0xLjkxLTI4LjE0LTcuMTctNDEuNDkKCQkJYy0wLjgyLTIuMDktMS4yOS00Ljc5LTAuNzEtNi44NmMxLjA5LTMuODgsMy43Mi02Ljc4LDguMTgtNy4xNGM0LjE0LTAuMzMsNy43MywxLjU0LDkuMyw2LjExYzIuNTUsNy40MSw1LjAyLDE0Ljk1LDYuNDYsMjIuNjMKCQkJYzUuMTgsMjcuNzcsMi4xNCw1NC42OS0xMC4wMiw4MC4zYy05LjksMjAuODUtMjQuMiwzOC4xNi00My4wOCw1MS41N2MtMTYuNzksMTEuOTMtMzUuMjcsMTkuNzUtNTUuNjksMjIuODYKCQkJYy0wLjkyLDAuMTQtMS44MywwLjQxLTIuNzYsMC40NWMtMS42LDAuMDgtMy4yLDAuMDItNC44LDAuMDJDMjcwLjY2LDM4Ny4xNywyNzAuNjYsMzg3LjE3LDI3MC42NiwzODcuMTh6Ii8+CgkJCgkJCTxsaW5lYXJHcmFkaWVudCBpZD0iU1ZHSURfMDAwMDAxODMyMjY2OTMwODA2NTQzMzUyOTAwMDAwMDc1MjE3OTk0Mjc4NjEzMjQ5ODZfIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjEyMC40OTk2IiB5MT0iMjA0LjAzNSIgeDI9IjM3Ni4xNDUyIiB5Mj0iMjA1LjQwMjEiPgoJCQk8c3RvcCAgb2Zmc2V0PSIwIiBzdHlsZT0ic3RvcC1jb2xvcjojM0Y1MUI0Ii8+CgkJCTxzdG9wICBvZmZzZXQ9IjEiIHN0eWxlPSJzdG9wLWNvbG9yOiMxMjMxNTYiLz4KCQk8L2xpbmVhckdyYWRpZW50PgoJCTxwYXRoIHN0eWxlPSJmaWxsOnVybCgjU1ZHSURfMDAwMDAxODMyMjY2OTMwODA2NTQzMzUyOTAwMDAwMDc1MjE3OTk0Mjc4NjEzMjQ5ODZfKTsiIGQ9Ik0zNTQuNDQsMjM1LjcKCQkJYzAuMDIsNi4xOS0yLjY5LDkuNjQtNy4zOSwxMC41MmMtNC41NCwwLjg1LTguMzctMS41Mi0xMC4xNy02LjRjLTIuMzUtNi4zNi00LjE4LTEyLjk1LTcuMDMtMTkuMDgKCQkJYy03Ljc0LTE2LjY3LTIwLjI3LTI4LjgtMzYuNjktMzYuOTVjLTEuNDMtMC43MS0yLjktMS4zNy00LjI2LTIuMmMtNC4zNS0yLjY3LTYtNy43LTQuMDUtMTIuMTFjMi4wNi00LjY1LDYuNjctNy4xMywxMS41NS00Ljc3CgkJCWM3LjUsMy42MiwxNS4wMyw3LjU5LDIxLjY1LDEyLjU5YzE4LjAzLDEzLjYxLDI5LjU3LDMxLjgyLDM1LjQ4LDUzLjU5QzM1NC4wNSwyMzIuODEsMzU0LjI3LDIzNC44LDM1NC40NCwyMzUuN3oiLz4KCTwvZz4KPC9nPgo8L3N2Zz4K"
     },
+    "canva": {
+      "adapters": {
+        "canva": {
+          "command": [
+            "ryra-adapter-canva"
+          ],
+          "connection": "canva",
+          "examples": {
+            "canva-recent-designs": {
+              "base": "from:\n  canva.designs: {}\nviews:\n  - type: table\n    name: Recently changed\n    order: [type, pages, updated]\n    sort:\n      - property: updated\n        direction: DESC\n  - type: kanban\n    name: By type\n    groupBy:\n      property: type\n    order: [pages, updated]\n",
+              "summary": "Your Canva designs, the last changed first, each opening in Canva to edit, and on a board by type",
+              "title": "Canva designs"
+            }
+          },
+          "label": "Canva",
+          "views": {
+            "designs": {
+              "finds": true,
+              "label": "Designs you own or that are shared with you",
+              "parameters": {
+                "ownership": "owned, shared or any, which is the default"
+              }
+            }
+          }
+        }
+      },
+      "auth": {
+        "canva": {
+          "connect": {
+            "kind": "oauth2",
+            "profile": {
+              "authorize": "https://www.canva.com/api/oauth/authorize",
+              "client_id": "",
+              "client_secret": null,
+              "identity": {
+                "label": [
+                  "/email",
+                  "/name"
+                ],
+                "subject": "/sub",
+                "url": "https://api.canva.com/rest/v1/oidc/userinfo"
+              },
+              "scopes": [
+                "openid",
+                "email",
+                "profile",
+                "design:meta:read"
+              ],
+              "token": "https://api.canva.com/rest/v1/oauth/token"
+            }
+          },
+          "environment": {
+            "CANVA_ACCESS_TOKEN": "access_token"
+          },
+          "label": "Canva",
+          "settings": {
+            "/connect/profile/client_id": {
+              "env": "RYRA_CANVA_CLIENT_ID",
+              "file": {
+                "config": "ryra/publisher/canva.json",
+                "env": "RYRA_CANVA_CLIENT_FILE",
+                "pointer": "/client_id"
+              }
+            },
+            "/connect/profile/client_secret": {
+              "env": "RYRA_CANVA_CLIENT_SECRET",
+              "file": {
+                "config": "ryra/publisher/canva.json",
+                "env": "RYRA_CANVA_CLIENT_FILE",
+                "pointer": "/client_secret"
+              }
+            }
+          },
+          "why": "See your Canva designs and open them to edit. Ryra cannot change or export them."
+        }
+      },
+      "category": "design",
+      "deployable": false,
+      "package": "canva",
+      "summary": "Your Canva designs, the last changed first",
+      "title": "Canva",
+      "url": "https://www.canva.com"
+    },
     "claude": {
       "auth": {
         "claude": {
@@ -372,6 +455,69 @@
       "summary": "OpenAI's agent, signed in as whoever is using it",
       "title": "Codex",
       "url": "https://developers.openai.com/codex/cli"
+    },
+    "dropbox": {
+      "adapters": {
+        "dropbox-files": {
+          "command": [
+            "ryra-adapter-dropbox"
+          ],
+          "connection": "dropbox",
+          "files": {
+            "hint": "Browse your Dropbox, read only.",
+            "start": "root"
+          },
+          "label": "Dropbox"
+        }
+      },
+      "auth": {
+        "dropbox": {
+          "connect": {
+            "fields": [
+              "access_token",
+              "account"
+            ],
+            "kind": "token",
+            "page": "https://www.dropbox.com/account/connected_apps",
+            "scopes": "Sign in with Dropbox in your browser. Ryra asks to read your account's name and email and your files, and nothing more; you can disconnect it under Connected apps."
+          },
+          "driver": {
+            "command": [
+              "ryra-adapter-dropbox",
+              "auth"
+            ],
+            "configuration": {
+              "client_id": "",
+              "scopes": "account_info.read files.metadata.read files.content.read"
+            },
+            "required": [
+              "client_id"
+            ]
+          },
+          "environment": {
+            "DROPBOX_ACCESS_TOKEN": "access_token",
+            "DROPBOX_ACCOUNT_EMAIL": "account"
+          },
+          "label": "Dropbox",
+          "settings": {
+            "/driver/configuration/client_id": {
+              "env": "RYRA_DROPBOX_CLIENT_ID",
+              "file": {
+                "config": "ryra/publisher/dropbox.json",
+                "env": "RYRA_DROPBOX_CLIENT_FILE",
+                "pointer": "/client_id"
+              }
+            }
+          },
+          "why": "Browse and download your Dropbox files, and let your agents read them as you. Ryra cannot change or delete anything there."
+        }
+      },
+      "category": "productivity",
+      "deployable": false,
+      "package": "dropbox",
+      "summary": "Browse and download your Dropbox files",
+      "title": "Dropbox",
+      "url": "https://www.dropbox.com"
     },
     "forgejo": {
       "category": "tools",
@@ -896,6 +1042,83 @@
       "title": "Hevy",
       "url": "https://www.hevyapp.com"
     },
+    "hubspot": {
+      "adapters": {
+        "hubspot": {
+          "command": [
+            "ryra-adapter-hubspot"
+          ],
+          "connection": "hubspot",
+          "examples": {
+            "hubspot-contacts": {
+              "base": "from:\n  hubspot.contacts: {}\nviews:\n  - type: table\n    name: Contacts\n    order: [email, company, lifecycle, owner, updated]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "Contacts, the last updated first",
+              "title": "HubSpot contacts"
+            },
+            "hubspot-deals": {
+              "base": "from:\n  hubspot.deals: {}\nviews:\n  - type: kanban\n    name: Pipeline\n    groupBy:\n      property: stage\n    order: [amount, close, owner]\n",
+              "summary": "The deals of a pipeline on a board by stage, in the pipeline's order",
+              "title": "HubSpot deals"
+            }
+          },
+          "label": "HubSpot",
+          "views": {
+            "contacts": {
+              "finds": true,
+              "label": "Contacts",
+              "parameters": {}
+            },
+            "deals": {
+              "adds": [
+                "stage"
+              ],
+              "filters": {
+                "stage": [
+                  "is"
+                ]
+              },
+              "finds": true,
+              "label": "Deals of a pipeline",
+              "parameters": {
+                "pipeline": "the deal pipeline, by its name, or the first where none is given"
+              }
+            }
+          }
+        }
+      },
+      "auth": {
+        "hubspot": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys",
+            "scopes": "A service key, made in HubSpot under Development, Keys, Service keys, with crm.objects.deals.read, crm.objects.deals.write, crm.objects.contacts.read and crm.objects.owners.read. A legacy private app's access token with the same scopes works too."
+          },
+          "environment": {
+            "HUBSPOT_ACCESS_TOKEN": "token"
+          },
+          "label": "HubSpot",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/portalId"
+            ],
+            "url": "https://api.hubapi.com/account-info/2026-03/details"
+          },
+          "why": "Read deals and contacts and create deals in your HubSpot account."
+        }
+      },
+      "category": "sales",
+      "deployable": false,
+      "package": "hubspot",
+      "summary": "Deals and contacts of a HubSpot account",
+      "title": "HubSpot",
+      "url": "https://www.hubspot.com"
+    },
     "linear": {
       "adapters": {
         "linear": {
@@ -1260,12 +1483,57 @@
                   "default": "read",
                   "id": "mail",
                   "label": "Outlook mail"
+                },
+                {
+                  "choices": [
+                    {
+                      "id": "off",
+                      "label": "No access",
+                      "scopes": []
+                    },
+                    {
+                      "id": "read",
+                      "label": "Read chats",
+                      "scopes": [
+                        "https://graph.microsoft.com/Chat.Read"
+                      ]
+                    },
+                    {
+                      "id": "write",
+                      "label": "Read and send chat messages",
+                      "scopes": [
+                        "https://graph.microsoft.com/Chat.Read",
+                        "https://graph.microsoft.com/ChatMessage.Send"
+                      ]
+                    },
+                    {
+                      "id": "channels",
+                      "label": "Read and send in chats and channels, with an administrator's consent",
+                      "scopes": [
+                        "https://graph.microsoft.com/Chat.Read",
+                        "https://graph.microsoft.com/ChatMessage.Send",
+                        "https://graph.microsoft.com/Team.ReadBasic.All",
+                        "https://graph.microsoft.com/Channel.ReadBasic.All",
+                        "https://graph.microsoft.com/ChannelMessage.Read.All",
+                        "https://graph.microsoft.com/ChannelMessage.Send"
+                      ]
+                    }
+                  ],
+                  "default": "off",
+                  "id": "teams",
+                  "label": "Microsoft Teams"
                 }
               ],
               "scope_aliases": {
+                "https://graph.microsoft.com/Channel.ReadBasic.All": "Channel.ReadBasic.All",
+                "https://graph.microsoft.com/ChannelMessage.Read.All": "ChannelMessage.Read.All",
+                "https://graph.microsoft.com/ChannelMessage.Send": "ChannelMessage.Send",
+                "https://graph.microsoft.com/Chat.Read": "Chat.Read",
+                "https://graph.microsoft.com/ChatMessage.Send": "ChatMessage.Send",
                 "https://graph.microsoft.com/Mail.Read": "Mail.Read",
                 "https://graph.microsoft.com/Mail.ReadWrite": "Mail.ReadWrite",
                 "https://graph.microsoft.com/Mail.Send": "Mail.Send",
+                "https://graph.microsoft.com/Team.ReadBasic.All": "Team.ReadBasic.All",
                 "https://graph.microsoft.com/User.Read": "User.Read"
               },
               "scopes": [
@@ -1279,19 +1547,19 @@
             "MICROSOFT_ACCESS_TOKEN": "access_token",
             "MICROSOFT_ACCOUNT_EMAIL": "account"
           },
-          "label": "Outlook mail",
+          "label": "Outlook mail and Teams",
           "settings": {
             "/connect/profile/client_id": {
               "env": "RYRA_MICROSOFT_MAIL_CLIENT_ID"
             }
           },
-          "why": "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail."
+          "why": "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail, and your Teams chats and channels where you choose."
         }
       },
       "category": "productivity",
       "deployable": false,
       "package": "microsoft",
-      "summary": "Outlook and SharePoint",
+      "summary": "Outlook, Teams and SharePoint",
       "title": "Microsoft 365",
       "url": "https://www.microsoft.com/microsoft-365"
     },
@@ -1564,6 +1832,132 @@
       "summary": "Find people's and companies' contact details with your RocketReach credits",
       "title": "RocketReach",
       "url": "https://rocketreach.co"
+    },
+    "shopify": {
+      "adapters": {
+        "shopify": {
+          "command": [
+            "ryra-adapter-shopify"
+          ],
+          "connection": "shopify",
+          "examples": {
+            "shopify-orders": {
+              "base": "from:\n  shopify.orders: {}\nviews:\n  - type: table\n    name: Orders\n    order: [customer, total, financial, fulfilment, created]\n    sort:\n      - property: created\n        direction: DESC\n",
+              "summary": "Your store's orders, the newest first, with what is paid and what is shipped",
+              "title": "Shopify orders"
+            },
+            "shopify-orders-to-fulfil": {
+              "base": "from:\n  shopify.orders: {}\nfilters: 'financial == \"paid\"'\nviews:\n  - type: kanban\n    name: To fulfil\n    groupBy:\n      property: fulfilment\n    order: [customer, total, created]\n",
+              "summary": "Paid orders on a board by fulfilment, from unfulfilled to fulfilled",
+              "title": "Shopify orders to fulfil"
+            },
+            "shopify-products": {
+              "base": "from:\n  shopify.products: {}\nviews:\n  - type: table\n    name: Products\n    order: [status, vendor, type, inventory, updated]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "Your store's products with their status, vendor and stock",
+              "title": "Shopify products"
+            }
+          },
+          "label": "Shopify",
+          "views": {
+            "orders": {
+              "filters": {
+                "financial": [
+                  "is"
+                ]
+              },
+              "finds": true,
+              "label": "Orders",
+              "parameters": {}
+            },
+            "products": {
+              "filters": {
+                "status": [
+                  "is"
+                ],
+                "type": [
+                  "is"
+                ],
+                "vendor": [
+                  "is"
+                ]
+              },
+              "finds": true,
+              "label": "Products",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "shopify": {
+          "connect": {
+            "fields": [
+              "shop",
+              "client_id",
+              "client_secret"
+            ],
+            "kind": "token",
+            "page": "https://dev.shopify.com/dashboard/",
+            "scopes": "Create an app in the organization that holds your store, give its version the access scopes it needs (read_orders and read_products for the views; read_orders shows the last 60 days), install it on the store, and copy its Client ID and Client secret from Settings. The shop is your store's address ending in .myshopify.com."
+          },
+          "environment": {
+            "SHOPIFY_CLIENT_ID": "client_id",
+            "SHOPIFY_CLIENT_SECRET": "client_secret",
+            "SHOPIFY_STORE_DOMAIN": "shop"
+          },
+          "label": "Shopify",
+          "why": "Read your store's orders and products, and let your agents use its Admin API, through an app of your own installed on the store."
+        }
+      },
+      "category": "commerce",
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "package": "shopify",
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "The Shopify CLI, and the orders and products of your store",
+      "title": "Shopify",
+      "url": "https://www.shopify.com"
+    },
+    "slack": {
+      "auth": {
+        "slack": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22Ryra%22%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22user%22%3A%5B%22channels%3Ahistory%22%2C%22channels%3Aread%22%2C%22groups%3Ahistory%22%2C%22groups%3Aread%22%2C%22im%3Ahistory%22%2C%22im%3Aread%22%2C%22mpim%3Ahistory%22%2C%22mpim%3Aread%22%2C%22users%3Aread%22%2C%22search%3Aread%22%2C%22chat%3Awrite%22%5D%7D%7D%2C%22settings%22%3A%7B%22org_deploy_enabled%22%3Afalse%2C%22socket_mode_enabled%22%3Afalse%2C%22token_rotation_enabled%22%3Afalse%7D%7D",
+            "scopes": "Create the app this page fills in, choose your workspace, install it under Install App and paste its User OAuth Token, which starts xoxp-. A workspace that approves apps asks an admin first."
+          },
+          "environment": {
+            "SLACK_TOKEN": "token"
+          },
+          "label": "Slack",
+          "verify": {
+            "form": {
+              "token": "{token}"
+            },
+            "present": [
+              "/user_id",
+              "/team_id"
+            ],
+            "require": {
+              "/ok": true
+            },
+            "url": "https://slack.com/api/auth.test"
+          },
+          "why": "Read your channels and messages, search them and send messages as yourself in one Slack workspace."
+        }
+      },
+      "category": "communication",
+      "deployable": false,
+      "summary": "Read and send messages in a Slack workspace as yourself",
+      "title": "Slack",
+      "url": "https://slack.com"
     },
     "supabase": {
       "adapters": {
