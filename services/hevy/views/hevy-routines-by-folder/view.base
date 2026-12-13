@@ -1,0 +1,8 @@
+from:
+  hevy.routines: {}
+views:
+  - type: kanban
+    name: By folder
+    groupBy:
+      property: folder
+    order: [exercises, sets, updated]

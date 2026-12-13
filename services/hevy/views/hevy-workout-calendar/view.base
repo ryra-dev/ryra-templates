@@ -1,0 +1,14 @@
+from:
+  hevy.workouts: {}
+views:
+  - type: calendar
+    name: Training
+    startDate: start
+    period: month
+    weekStartDay: monday
+  - type: list
+    name: Latest
+    order: [start, duration, exercises, sets, volume]
+    sort:
+      - property: start
+        direction: DESC
