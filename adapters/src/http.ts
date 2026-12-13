@@ -19,13 +19,19 @@ export async function bytes(response: Response, limit: number): Promise<Buffer> 
   return Buffer.concat(chunks);
 }
 
-export async function get(url: URL, token?: string): Promise<Response> {
+// How a request says who it is from: a bearer token, or the headers of a provider that names its
+// key some other way.
+export type Access = string | Record<string, string>;
+const access = (given?: Access): Record<string, string> =>
+  given === undefined ? {} : typeof given === "string" ? { Authorization: `Bearer ${given}` } : given;
+
+export async function get(url: URL, token?: Access): Promise<Response> {
   const deadline = Date.now() + 30000;
   for (let attempt = 0; ; attempt++) {
     let response: Response | undefined;
     try {
       response = await fetch(url, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        headers: access(token),
         redirect: "manual", signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
       });
     } catch { /* A failed GET can be retried within the same deadline. */ }
@@ -41,7 +47,7 @@ export async function get(url: URL, token?: string): Promise<Response> {
   }
 }
 
-export async function json<T extends z.ZodType>(url: URL, token: string, schema: T): Promise<z.output<T>> {
+export async function json<T extends z.ZodType>(url: URL, token: Access, schema: T): Promise<z.output<T>> {
   const response = await get(url, token);
   if (!response.ok) { await response.body?.cancel(); throw new AdapterError("invalid_response"); }
   const value = schema.safeParse(JSON.parse((await bytes(response, 2 * 1024 * 1024)).toString("utf8")));
@@ -51,12 +57,12 @@ export async function json<T extends z.ZodType>(url: URL, token: string, schema:
 
 // One write, never retried: a request that reached the provider and lost its answer may have
 // made what it asked for, and asking again would make it twice.
-export async function send<T extends z.ZodType>(url: URL, token: string, body: object, schema: T): Promise<z.output<T>> {
+export async function send<T extends z.ZodType>(url: URL, token: Access, body: object, schema: T): Promise<z.output<T>> {
   let response: Response;
   try {
     response = await fetch(url, {
       method: "POST", redirect: "manual", signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
+      headers: { ...access(token), Accept: "application/json", "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
   } catch { throw new AdapterError("unavailable"); }

@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["bun"]
   },
-  "include": ["src/**/*.ts", "examples/**/*.ts", "../services/*/adapter.ts"]
+  "include": ["src/**/*.ts", "examples/**/*.ts", "test/**/*.ts", "../services/*/adapter.ts", "../services/*/adapter.test.ts"]
 }

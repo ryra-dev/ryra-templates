@@ -6,6 +6,7 @@
   "exports": { ".": "./src/index.ts", "./http": "./src/http.ts", "./auth": "./src/auth.ts" },
   "scripts": {
     "check": "tsc --noEmit",
+    "test": "bun test ../services",
     "schema": "bun src/schema.ts"
   },
   "dependencies": { "zod": "4.1.12" },

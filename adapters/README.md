@@ -134,3 +134,9 @@ rustc --edition=2021 --test adapters/tests.rs -o /tmp/ryra-adapter-tests
 
 It exercises Bun against an HTTP fixture, including pagination, document export,
 download redirects, login callbacks, grant checks and credential refresh.
+
+A service's views have one test beside them, `services/NAME/adapter.test.ts`, which sends the
+adapter a request as Ryra does and answers its provider's requests from shapes copied out of the
+provider's published specification. `services/gh/adapter.test.ts` is the one to start from, and
+`bun run test` runs them all. It shows that the adapter asks for the right thing and answers rows
+Ryra accepts; only a real account shows that the provider agrees.
