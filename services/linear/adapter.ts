@@ -2,7 +2,10 @@ import { AdapterError, credential, serve, z, type Column, type Condition, type R
 import { json, send } from "../../adapters/src/http.ts";
 
 const API = "https://api.linear.app/graphql";
-const PAGE = 50;
+// Ryra takes a page as one read, so a page is what a team's board shows at first. A hundred
+// issues with their labels come to about 3600 of the 10000 points Linear allows one query: a
+// property is a tenth of a point, an object one, and a connection multiplies what is under it.
+const PAGE = 100;
 
 // A personal key is sent as it is, without Bearer. Linear refuses a GET without a header like
 // the second as a possible cross-site request, and a GET is retried where a POST is not.
