@@ -1,0 +1,9 @@
+from:
+  trello.cards:
+    board: ''
+views:
+  - type: kanban
+    name: Board
+    groupBy:
+      property: list
+    order: [labels, members, due]

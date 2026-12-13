@@ -1,0 +1,11 @@
+from:
+  trello.cards:
+    board: ''
+filters: 'done != true'
+views:
+  - type: list
+    name: Due
+    order: [done, list, members, due]
+    sort:
+      - property: due
+        direction: ASC
