@@ -1,0 +1,8 @@
+from:
+  google-calendar.events: {}
+views:
+  - type: calendar
+    name: Calendar
+    startDate: start
+    endDate: end
+    period: month

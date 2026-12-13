@@ -744,6 +744,64 @@
     },
     "google": {
       "adapters": {
+        "gmail": {
+          "command": [
+            "ryra-adapter-google"
+          ],
+          "connection": "google",
+          "examples": {
+            "gmail-unread": {
+              "base": "from:\n  gmail.messages:\n    search: in:inbox\nviews:\n  - type: list\n    name: Unread\n    filters: 'unread == true'\n    order: [from, received]\n    sort:\n      - property: received\n        direction: DESC\n",
+              "summary": "The newest 50 unread messages in your Gmail inbox",
+              "title": "Gmail unread"
+            }
+          },
+          "label": "Gmail",
+          "views": {
+            "messages": {
+              "filters": {
+                "unread": [
+                  "is"
+                ]
+              },
+              "label": "Messages, the newest 50",
+              "parameters": {
+                "search": "what Gmail searches for among them, such as in:inbox from:ada"
+              }
+            }
+          }
+        },
+        "google-calendar": {
+          "command": [
+            "ryra-adapter-google"
+          ],
+          "connection": "google",
+          "examples": {
+            "google-calendar-events": {
+              "base": "from:\n  google-calendar.events: {}\nviews:\n  - type: calendar\n    name: Calendar\n    startDate: start\n    endDate: end\n    period: month\n",
+              "summary": "Your Google Calendar's events on a calendar, from a month back",
+              "title": "Google Calendar events"
+            }
+          },
+          "label": "Google Calendar",
+          "views": {
+            "events": {
+              "filters": {
+                "start": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ]
+              },
+              "finds": true,
+              "label": "Events of a calendar, from a month back",
+              "parameters": {
+                "calendar": "the calendar, by its address, such as team@group.calendar.google.com, or your own where none is given"
+              }
+            }
+          }
+        },
         "google-files": {
           "command": [
             "ryra-adapter-google"
@@ -1380,6 +1438,62 @@
             "start": "site"
           },
           "label": "SharePoint files"
+        },
+        "outlook-calendar": {
+          "command": [
+            "ryra-adapter-microsoft"
+          ],
+          "connection": "microsoft-mail",
+          "examples": {
+            "outlook-calendar-events": {
+              "base": "from:\n  outlook-calendar.events: {}\nviews:\n  - type: calendar\n    name: Calendar\n    startDate: start\n    endDate: end\n    period: month\n",
+              "summary": "Your Outlook calendar's events on a calendar, from a month back to a year on",
+              "title": "Outlook calendar events"
+            }
+          },
+          "label": "Outlook calendar",
+          "views": {
+            "events": {
+              "filters": {
+                "start": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ]
+              },
+              "label": "Events of your calendar, from a month back to a year on",
+              "parameters": {}
+            }
+          }
+        },
+        "outlook-mail": {
+          "command": [
+            "ryra-adapter-microsoft"
+          ],
+          "connection": "microsoft-mail",
+          "examples": {
+            "outlook-unread": {
+              "base": "from:\n  outlook-mail.messages:\n    folder: inbox\nviews:\n  - type: list\n    name: Unread\n    filters: 'unread == true'\n    order: [from, received]\n    sort:\n      - property: received\n        direction: DESC\n",
+              "summary": "The unread mail in your Outlook inbox, the newest first",
+              "title": "Outlook unread"
+            }
+          },
+          "label": "Outlook mail",
+          "views": {
+            "messages": {
+              "filters": {
+                "unread": [
+                  "is"
+                ]
+              },
+              "finds": true,
+              "label": "Messages of a folder, the newest first",
+              "parameters": {
+                "folder": "the folder, by the name Outlook has for it in every language, such as inbox, archive, drafts or sentitems, or every folder where none is given"
+              }
+            }
+          }
         }
       },
       "auth": {
@@ -1493,6 +1607,25 @@
                     },
                     {
                       "id": "read",
+                      "label": "Read events",
+                      "scopes": [
+                        "https://graph.microsoft.com/Calendars.Read"
+                      ]
+                    }
+                  ],
+                  "default": "off",
+                  "id": "calendar",
+                  "label": "Outlook calendar"
+                },
+                {
+                  "choices": [
+                    {
+                      "id": "off",
+                      "label": "No access",
+                      "scopes": []
+                    },
+                    {
+                      "id": "read",
                       "label": "Read chats",
                       "scopes": [
                         "https://graph.microsoft.com/Chat.Read"
@@ -1525,6 +1658,7 @@
                 }
               ],
               "scope_aliases": {
+                "https://graph.microsoft.com/Calendars.Read": "Calendars.Read",
                 "https://graph.microsoft.com/Channel.ReadBasic.All": "Channel.ReadBasic.All",
                 "https://graph.microsoft.com/ChannelMessage.Read.All": "ChannelMessage.Read.All",
                 "https://graph.microsoft.com/ChannelMessage.Send": "ChannelMessage.Send",
@@ -1547,13 +1681,13 @@
             "MICROSOFT_ACCESS_TOKEN": "access_token",
             "MICROSOFT_ACCOUNT_EMAIL": "account"
           },
-          "label": "Outlook mail and Teams",
+          "label": "Outlook and Teams",
           "settings": {
             "/connect/profile/client_id": {
               "env": "RYRA_MICROSOFT_MAIL_CLIENT_ID"
             }
           },
-          "why": "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail, and your Teams chats and channels where you choose."
+          "why": "Connect your Microsoft mailbox with read access or explicit permission to manage and send mail, and your calendar and your Teams chats and channels where you choose."
         }
       },
       "category": "productivity",

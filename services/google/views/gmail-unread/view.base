@@ -1,0 +1,11 @@
+from:
+  gmail.messages:
+    search: in:inbox
+views:
+  - type: list
+    name: Unread
+    filters: 'unread == true'
+    order: [from, received]
+    sort:
+      - property: received
+        direction: DESC

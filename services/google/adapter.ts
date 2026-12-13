@@ -1,4 +1,4 @@
-import { z, AdapterError, credential, MAX_DOWNLOAD, serve, type File, type FileId, type Handlers } from "../../adapters/src/index.ts";
+import { z, AdapterError, credential, MAX_DOWNLOAD, serve, type Column, type Condition, type File, type FileId, type Handlers, type Row } from "../../adapters/src/index.ts";
 import { bytes, get, httpsHost, json } from "../../adapters/src/http.ts";
 
 const token = () => credential("GOOGLE_ACCESS_TOKEN");
@@ -32,7 +32,181 @@ const exports: Record<string, [string, string]> = {
   "application/vnd.google-apps.presentation": ["pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
 };
 
+const DAY = 24 * 60 * 60 * 1000;
+const dayOf = (at: number) => new Date(at).toISOString().slice(0, 10);
+
+const Moment = z.object({ date: z.string().optional(), dateTime: z.string().optional() });
+const Event = z.object({
+  id: z.string(), summary: z.string().optional(), htmlLink: z.string().optional(), location: z.string().optional(),
+  start: Moment, end: Moment,
+  organizer: z.object({ displayName: z.string().optional(), email: z.string().optional() }).optional(),
+});
+const eventColumns: Column[] = [
+  { key: "start", label: "Starts", kind: "date" },
+  { key: "end", label: "Ends", kind: "date" },
+  { key: "place", label: "Place", kind: "text" },
+  { key: "organizer", label: "Organizer", kind: "text" },
+];
+// A list no filter bounds begins this long ago, which holds the month a calendar opens on.
+const BACK = 31 * DAY;
+
+// A moment as Ryra reads a date: a whole day as its day, a time as the day and clock `zone` has
+// it at, with the zone's name, which Ryra moves to its reader's own. Ryra reads neither an offset
+// nor a fraction of a second. A whole day ends before the day Google names, so its last day is
+// the one before.
+function written(zone: string): (value: z.infer<typeof Moment>, last?: boolean) => string | null {
+  const clock = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zone, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  return (value, last = false) => {
+    if (value.date !== undefined) {
+      const at = /^\d{4}-\d{2}-\d{2}$/.test(value.date) ? Date.parse(`${value.date}T00:00:00Z`) : NaN;
+      return Number.isNaN(at) ? null : dayOf(last ? at - DAY : at);
+    }
+    const at = Date.parse(value.dateTime ?? "");
+    if (Number.isNaN(at)) return null;
+    const part = Object.fromEntries(clock.formatToParts(at).map((one) => [one.type, one.value]));
+    return `${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute}${part.second === "00" ? "" : `:${part.second}`} ${zone}`;
+  };
+}
+
+// What a view's filters on start leave to read, each bound a day or two wide of its filter: the
+// filter's day is its reader's, in a zone not known here, and the view applies the filter itself
+// to what it reads.
+function bounds(where: Condition[]): { from?: number; until?: number } {
+  let from: number | undefined;
+  let until: number | undefined;
+  for (const { key, test, value, not } of where) {
+    const at = /^\d{4}-\d{2}-\d{2}([ T].*)?$/.test(value) ? Date.parse(`${value.slice(0, 10)}T00:00:00Z`) : NaN;
+    if (key !== "start" || test === "is" || test === "has" || Number.isNaN(at)) throw new AdapterError("invalid_request");
+    if ((test === "greater" || test === "at_least") !== not) from = Math.max(from ?? -Infinity, at - DAY);
+    else until = Math.min(until ?? Infinity, at + 2 * DAY);
+  }
+  return { from, until };
+}
+
+async function events(parameters: Record<string, string>, where: Condition[], words: string | undefined, next: string | null) {
+  const named = parameters.calendar?.trim() || "primary";
+  if (named === "." || named === ".." || /[\x00-\x1f\x7f]/.test(named)) throw new AdapterError("invalid_request");
+  // A page token carries on one list, so it comes with the day that list began from.
+  const since = next === null ? dayOf(Date.now() - BACK) : next.slice(0, 10);
+  const after = next === null ? null : next.slice(11);
+  const floor = /^\d{4}-\d{2}-\d{2}$/.test(since) ? Date.parse(`${since}T00:00:00Z`) : NaN;
+  if (Number.isNaN(floor) || (next !== null && (next[10] !== " " || !after))) throw new AdapterError("invalid_request");
+  const { from, until } = bounds(where);
+  // Filters that end before a month ago are read from the calendar's first event.
+  const begin = from ?? (until === undefined || floor < until ? floor : undefined);
+  if (begin !== undefined && until !== undefined && begin >= until) {
+    return { operation: "rows.list" as const, columns: eventColumns, rows: [], next: null };
+  }
+  const url = new URL(`calendars/${encodeURIComponent(named)}/events`, "https://www.googleapis.com/calendar/v3/");
+  url.search = new URLSearchParams({
+    singleEvents: "true", orderBy: "startTime", maxResults: "250",
+    fields: "timeZone,nextPageToken,items(id,summary,htmlLink,location,start,end,organizer(displayName,email))",
+  }).toString();
+  // Every kind but where a person works that day, which Google's own calendar does not draw as an event.
+  for (const kind of ["default", "birthday", "focusTime", "fromGmail", "outOfOffice"]) url.searchParams.append("eventTypes", kind);
+  if (begin !== undefined) url.searchParams.set("timeMin", new Date(begin).toISOString());
+  if (until !== undefined) url.searchParams.set("timeMax", new Date(until).toISOString());
+  if (words?.trim()) url.searchParams.set("q", words.trim());
+  if (after) url.searchParams.set("pageToken", after);
+  const page = await json(url, token(), z.object({ timeZone: z.string(), items: z.array(Event).default([]), nextPageToken: z.string().optional() }));
+  const moment = written(page.timeZone);
+  const rows = page.items.map((one): Row => ({
+    id: one.id,
+    title: (one.summary ?? "(No title)").slice(0, 4096),
+    link: one.htmlLink && httpsHost(one.htmlLink, (h) => h === "google.com" || h.endsWith(".google.com")) ? one.htmlLink : null,
+    values: {
+      start: moment(one.start),
+      end: moment(one.end, true),
+      place: one.location?.slice(0, 65536) ?? null,
+      organizer: (one.organizer?.displayName ?? one.organizer?.email)?.slice(0, 65536) ?? null,
+    },
+  }));
+  return { operation: "rows.list" as const, columns: eventColumns, rows, next: page.nextPageToken ? `${since} ${page.nextPageToken}` : null };
+}
+
+const Message = z.object({
+  id: z.string(), threadId: z.string(), labelIds: z.array(z.string()).optional(), internalDate: z.string().optional(),
+  payload: z.object({ headers: z.array(z.object({ name: z.string(), value: z.string() })).optional() }).optional(),
+});
+const messageColumns: Column[] = [
+  { key: "from", label: "From", kind: "text" },
+  { key: "received", label: "Received", kind: "date" },
+  { key: "unread", label: "Unread", kind: "checkbox" },
+];
+// Gmail lists messages by id alone, and reading one for its sender and subject costs 20 of the
+// 6000 units a person has each minute. So a view is the newest fifty, read ten at a time, says
+// how many Gmail estimates there are where there are more, and does not search as words are typed.
+const NEWEST = 50;
+const TOGETHER = 10;
+
+// Who a From header names: the name before the address where it gives one, or the address.
+function sender(header: string): string | null {
+  const named = /^\s*"?([^"<]*?)"?\s*<([^>]*)>\s*$/.exec(header);
+  return (named ? named[1] || named[2] : header.trim())?.slice(0, 65536) || null;
+}
+
+async function messages(parameters: Record<string, string>, where: Condition[]) {
+  const narrowed = where.map(({ key, test, value, not }) => {
+    if (key !== "unread" || test !== "is" || (value !== "true" && value !== "false")) throw new AdapterError("invalid_request");
+    return (value === "true") !== not ? "is:unread" : "-is:unread";
+  });
+  const mail = "https://gmail.googleapis.com/gmail/v1/users/me/";
+  const list = new URL("messages", mail);
+  list.searchParams.set("maxResults", String(NEWEST));
+  const q = [parameters.search?.trim(), ...narrowed].filter(Boolean).join(" ");
+  if (q) list.searchParams.set("q", q);
+  const listed = await json(list, token(), z.object({
+    messages: z.array(z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) })).optional(),
+    nextPageToken: z.string().optional(), resultSizeEstimate: z.number().int().nonnegative().optional(),
+  }));
+  const account = encodeURIComponent(credential("GOOGLE_ACCOUNT_EMAIL"));
+  const read = async (id: string): Promise<Row | null> => {
+    const url = new URL(`messages/${id}`, mail);
+    url.search = new URLSearchParams({ format: "metadata", fields: "id,threadId,labelIds,internalDate,payload/headers" }).toString();
+    for (const name of ["From", "Subject"]) url.searchParams.append("metadataHeaders", name);
+    let one: z.infer<typeof Message>;
+    try { one = await json(url, token(), Message); } catch (error) {
+      // Gone since it was listed.
+      if (error instanceof AdapterError && error.code === "not_found") return null;
+      // Gmail allowed the list a moment ago under the same permission, so a message it refuses
+      // now is past its limit on requests, which it answers as it does a permission not given.
+      throw error instanceof AdapterError && error.code === "denied" ? new AdapterError("rate_limited") : error;
+    }
+    const header = (name: string) => one.payload?.headers?.find((each) => each.name.toLowerCase() === name)?.value;
+    const received = new Date(one.internalDate ? Number(one.internalDate) : NaN);
+    return {
+      id: one.id,
+      title: (header("subject")?.trim() || "(no subject)").slice(0, 4096),
+      // The conversation among all mail, in the browser's sign-in of this account where it has several.
+      link: `https://mail.google.com/mail/?authuser=${account}#all/${encodeURIComponent(one.threadId)}`,
+      values: {
+        from: sender(header("from") ?? ""),
+        received: Number.isNaN(received.getTime()) ? null : received.toISOString().replace(/\.\d{3}Z$/, "Z"),
+        unread: (one.labelIds ?? []).includes("UNREAD"),
+      },
+    };
+  };
+  const rows: Row[] = [];
+  const ids = (listed.messages ?? []).map((one) => one.id);
+  for (let at = 0; at < ids.length; at += TOGETHER) {
+    const some = await Promise.all(ids.slice(at, at + TOGETHER).map(read));
+    rows.push(...some.filter((row) => row !== null));
+  }
+  return {
+    operation: "rows.list" as const, columns: messageColumns, rows, next: null,
+    ...(listed.nextPageToken && listed.resultSizeEstimate !== undefined ? { total: listed.resultSizeEstimate } : {}),
+  };
+}
+
 const handlers: Handlers = {
+  "rows.list": async ({ view, parameters, where, words, next }) => {
+    if (view === "events") return events(parameters, where, words, next);
+    if (view !== "messages" || next !== null) throw new AdapterError("invalid_request");
+    return messages(parameters, where);
+  },
   "files.list": async ({ location, next }) => {
     let q: string;
     switch (location.kind) {

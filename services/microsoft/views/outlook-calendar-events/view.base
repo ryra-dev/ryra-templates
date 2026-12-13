@@ -1,0 +1,8 @@
+from:
+  outlook-calendar.events: {}
+views:
+  - type: calendar
+    name: Calendar
+    startDate: start
+    endDate: end
+    period: month

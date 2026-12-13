@@ -22,6 +22,9 @@ let
     };
     scope_aliases."https://www.googleapis.com/auth/userinfo.email" = "email";
   };
+  # One of this service's view templates, a folder as in views/.
+  example = name: builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+    // { base = builtins.readFile (./views + "/${name}/view.base"); };
 in
 {
   package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "google"; };
@@ -40,6 +43,34 @@ in
           permission = { id = "drive"; choices = [ "selected-files" "read" "write" ]; };
           hint = "Browse Drive with this account's granted access. Google Docs, Sheets and Slides are exported as Word, Excel and PowerPoint files.";
         };
+      };
+      # Views are on adapters of their own, with no `files`: a Ryra older than views refuses the
+      # whole catalogue over `views` beside `files`, and Ryra holds every request of an adapter to
+      # its `files.permission`, which would ask for Drive before reading mail.
+      google-calendar = {
+        label = "Google Calendar";
+        command = [ "ryra-adapter-google" ];
+        connection = "google";
+        views.events = {
+          label = "Events of a calendar, from a month back";
+          parameters.calendar = "the calendar, by its address, such as team@group.calendar.google.com, or your own where none is given";
+          # Google reads between the days a view's filters on start leave, and finds by words in
+          # an event's title, description, place and people.
+          filters.start = [ "greater" "at_least" "less" "at_most" ];
+          finds = true;
+        };
+        examples.google-calendar-events = example "google-calendar-events";
+      };
+      gmail = {
+        label = "Gmail";
+        command = [ "ryra-adapter-google" ];
+        connection = "google";
+        views.messages = {
+          label = "Messages, the newest 50";
+          parameters.search = "what Gmail searches for among them, such as in:inbox from:ada";
+          filters.unread = [ "is" ];
+        };
+        examples.gmail-unread = example "gmail-unread";
       };
     };
     auth = {
