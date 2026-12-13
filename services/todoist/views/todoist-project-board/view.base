@@ -1,0 +1,9 @@
+from:
+  todoist.tasks:
+    project: ''
+views:
+  - type: kanban
+    name: By section
+    groupBy:
+      property: section
+    order: [priority, labels, due]

@@ -1,0 +1,10 @@
+from:
+  todoist.tasks:
+    filter: today | overdue
+views:
+  - type: list
+    name: Today
+    order: [priority, project, labels, due]
+    sort:
+      - property: priority
+        direction: ASC
