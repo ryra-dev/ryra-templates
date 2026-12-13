@@ -1,0 +1,16 @@
+from:
+  luma.events: {}
+views:
+  - type: calendar
+    name: Calendar
+    startDate: start
+    endDate: end
+    period: month
+    weekStartDay: monday
+  - type: list
+    name: Coming up
+    filters: 'start >= today()'
+    order: [start, place, visibility, spots]
+    sort:
+      - property: start
+        direction: ASC

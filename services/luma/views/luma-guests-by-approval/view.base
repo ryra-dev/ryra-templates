@@ -1,0 +1,16 @@
+from:
+  luma.guests:
+    event: ''
+views:
+  - type: kanban
+    name: By approval
+    groupBy:
+      property: approval
+    order: [email, tickets, registered, checked_in]
+  - type: table
+    name: Checked in
+    filters: 'checked_in != null'
+    order: [email, tickets, checked_in]
+    sort:
+      - property: checked_in
+        direction: DESC
