@@ -37,6 +37,15 @@ name also sets its hostname. Login modules, SOPS ciphertext and service settings
 stay in the machine directory. Shared stacks are imported from `stacks/<name>`
 for the machine and its access or admin groups, preserving relative asset paths.
 
+A flake with hosts of its own passes them along:
+`mkOrganization { inherit self inputs; outputs = { ... }; }`. A declared machine
+with no template and no `configuration.nix` that names one of those hosts stays
+that host, built the flake's own way. It takes the apps listed in its
+`modules/ryra/services.json` and nothing else of Ryra's: the service module, and
+sops-nix where the host does not import it already. Apps that need secrets or
+backups wait for a machine built from the template. A name built both ways is
+refused.
+
 A flake of your own keeps its outputs by passing them as `outputs`. Your hosts
 build beside the declared machines, and one with a declared machine's name is
 built your way:

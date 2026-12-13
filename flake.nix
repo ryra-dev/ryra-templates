@@ -30,10 +30,43 @@
       serviceIndex = services: builtins.mapAttrs (name: svc: svc.meta
         // { deployable = svc ? module; }
         // (if svc ? package then { package = name; } else {})) services;
+      # The registries a machine installs apps from, by namespace: what its registries.nix names
+      # among the flake's inputs, and Ryra's own where it has no such file.
+      registriesOf = { machineDir, inputs }:
+        let
+          sources = sharedInputs // { ryra-template = sharedInputs.self; } // inputs;
+          file = machineDir + "/registries.nix";
+        in if builtins.pathExists file then import file sources else { ryra = sharedInputs.self; };
+      # What Ryra reads to know which apps a machine can install, and that its flake builds it.
+      catalogOf = builtins.mapAttrs (_: source: {
+        flake = "path:${source.outPath}";
+        index = source.index;
+      });
+      # A host somebody builds their own way, taking the apps Ryra lists for it and nothing else of
+      # Ryra's. sops-nix comes with them, since the service module declares secrets through it,
+      # unless the host imports it already: two copies declare every one of its options twice.
+      withApps = { host, machineDir, inputs }:
+        let
+          registries = registriesOf { inherit machineDir inputs; };
+          apps = import ./lib/apps.nix { inherit machineDir registries; };
+        in {
+          nixosConfiguration = host.extendModules {
+            modules = [ {
+              environment.etc."ryra/service-network.json".text = builtins.toJSON {
+                phase = "final"; challenge_hosts = []; managed_apps = apps.enabled;
+              };
+            } ] ++ nixpkgs.lib.optionals (apps.enabled != [] || apps.provider != null) (
+              [ (import ./lib/services-module.nix apps.arguments) ]
+              ++ nixpkgs.lib.optional (apps.provider != null) { ryra.services.auth.provider = apps.provider; }
+              ++ nixpkgs.lib.optional (!(host.options ? sops)) sops-nix.nixosModules.sops
+            );
+          };
+          ryraCatalog = catalogOf registries;
+        };
       mkMachine = { self, inputs ? {}, machineDir ? self, hostName ? "machine", modules ? [], specialArgs ? {} }:
         let
           sources = sharedInputs // { ryra-template = sharedInputs.self; } // inputs;
-          registries = import (machineDir + "/registries.nix") sources;
+          registries = registriesOf { inherit machineDir inputs; };
           # What the machine is, as Ryra measured it: its architecture, and the platform it runs on
           # when that needs its own module. A machine without the file states both itself.
           hardwareFile = machineDir + "/modules/ryra/hardware.json";
@@ -90,23 +123,27 @@
             // nixpkgs.lib.optionalAttrs (builtins.pathExists bootstrapPorts) {
               "${hostName}-https-bootstrap" = bootstrap;
             };
-          ryraCatalog = builtins.mapAttrs (_: source: {
-            flake = "path:${source.outPath}";
-            index = source.index;
-          }) registries;
+          ryraCatalog = catalogOf registries;
         };
-      # `outputs` are a flake's own, kept beside the machines organization.toml declares. A host of
-      # its own wins over a declared machine of the same name, which it then builds its own way.
+      # The machines organization.toml declares, beside a flake's own `outputs`. One with a template,
+      # or a configuration.nix in its directory, is built whole by `mkMachine`. One that the flake's
+      # own outputs build under the same name stays theirs, and takes only the apps Ryra lists for it
+      # in modules/ryra/services.json.
       mkOrganization = { self, inputs ? {}, outputs ? {} }:
         let
           declaration = builtins.fromTOML (builtins.readFile (self + "/organization.toml"));
+          declared = declaration.machines or [];
+          directory = machine: self + "/${machine.config or "machines/${machine.name}"}";
+          whole = machine: machine ? template || builtins.pathExists (directory machine + "/configuration.nix");
+          own = outputs.nixosConfigurations or {};
+          twice = map (machine: machine.name) (builtins.filter (machine: whole machine && own ? ${machine.name}) declared);
           machines = builtins.listToAttrs (map (machine: {
             name = machine.name;
             value = mkMachine {
               inherit self inputs;
               hostName = machine.name;
               specialArgs = { inherit machine declaration; };
-              machineDir = self + "/${machine.config or "machines/${machine.name}"}";
+              machineDir = directory machine;
               modules = nixpkgs.lib.concatMap (stack:
                 builtins.filter (path: nixpkgs.lib.hasSuffix ".nix" (toString path))
                   (nixpkgs.lib.filesystem.listFilesRecursive (self + "/stacks/${stack}"))
@@ -115,17 +152,26 @@
                 (builtins.filter (group: builtins.elem group.name
                   ((machine.access or []) ++ (machine.admin or []))) (declaration.groups or []))));
             };
-          }) (builtins.filter (machine: machine ? template || builtins.pathExists
-            (self + "/${machine.config or "machines/${machine.name}"}/configuration.nix"))
-            (declaration.machines or [])));
+          }) (builtins.filter whole declared));
+          theirs = builtins.listToAttrs (map (machine: {
+            name = machine.name;
+            value = withApps { inherit inputs; host = own.${machine.name}; machineDir = directory machine; };
+          }) (builtins.filter (machine: !whole machine && own ? ${machine.name}
+            && builtins.pathExists (directory machine + "/modules/ryra/services.json")) declared));
+          # Refused in each output that names machines rather than around them all: a flake's
+          # outputs have to be an attribute set before `self` exists to read organization.toml from.
+          once = built: if twice == [] then built else throw ''
+            organization.toml declares ${builtins.concatStringsSep ", " twice} with Ryra's machine template, and this flake's own outputs build nixosConfigurations of the same name, so there are two machines for one name.
+            To keep your own host, which then takes only the apps Ryra lists for it, remove the template from its entry in organization.toml and the configuration.nix from its directory there. To have Ryra's template build it, remove your own host.'';
         in outputs // {
-          nixosConfigurations = nixpkgs.lib.foldl' (built: machine:
+          nixosConfigurations = once (nixpkgs.lib.foldl' (built: machine:
             if builtins.any (name: built ? ${name}) (builtins.attrNames machine.nixosConfigurations)
             then throw "Ryra machine names collide with a generated HTTPS bootstrap output. Rename the conflicting machine."
             else built // machine.nixosConfigurations
-          ) {} (builtins.attrValues machines) // outputs.nixosConfigurations or {};
-          ryraCatalog = builtins.mapAttrs (_: machine: machine.ryraCatalog) machines
-            // outputs.ryraCatalog or {};
+          ) {} (builtins.attrValues machines) // own
+            // builtins.mapAttrs (_: machine: machine.nixosConfiguration) theirs);
+          ryraCatalog = once (builtins.mapAttrs (_: machine: machine.ryraCatalog) (machines // theirs)
+            // outputs.ryraCatalog or {});
           # `nix flake check` builds every declared machine, which is what an organization's CI runs.
           checks = nixpkgs.lib.recursiveUpdate (nixpkgs.lib.foldl' (checks: name:
             let toplevel = machines.${name}.nixosConfigurations.${name}.config.system.build.toplevel;

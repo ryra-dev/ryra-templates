@@ -1,17 +1,10 @@
 { config, lib, pkgs, machineDir, serviceRegistries, serviceModule, ryraServicePhase ? "final", ... }:
 let
-  enabled = builtins.fromJSON (builtins.readFile (machineDir + "/modules/ryra/services.json"));
-  settings = import (machineDir + "/modules/ryra/settings.nix");
-  provider = settings.auth.provider or null;
-  webPath = machineDir + "/modules/ryra/web.json";
-  web = if builtins.pathExists webPath then builtins.fromJSON (builtins.readFile webPath) else {};
-  authPath = machineDir + "/modules/ryra/auth.json";
-  auth = if builtins.pathExists authPath then builtins.fromJSON (builtins.readFile authPath) else {};
-  backupPath = machineDir + "/modules/ryra/backup.json";
-  backups = if builtins.pathExists backupPath then builtins.fromJSON (builtins.readFile backupPath) else {};
+  apps = import ../lib/apps.nix { inherit machineDir; registries = serviceRegistries; };
+  inherit (apps) enabled provider;
   websites = lib.attrValues (config.ryra.services.web or {});
   bootstrap = ryraServicePhase == "https_bootstrap";
-  phaseSites = if bootstrap then map (name: (settings.${name}.web or {}) // (web.${name} or {})) enabled else websites;
+  phaseSites = if bootstrap then apps.sites else websites;
   hosts = builtins.sort builtins.lessThan (lib.unique (map (site:
     let url = site.externalUrl or null;
       origin = if url == null then null else builtins.match "https://([a-zA-Z0-9.-]+)(:[0-9]+)?" url;
@@ -69,22 +62,7 @@ let
       && builtins.all (location: location.proxyPass == null && location.extraConfig == "") (lib.attrValues vhost.locations)
       && vhost.locations."/".return == "404";
 in {
-  imports = lib.optional (!bootstrap && (enabled != [] || provider != null))
-    (serviceModule {
-      registries = serviceRegistries;
-      backupRepositoryFor = name:
-        if backups ? ${name} then (if backups.${name} == null then null else {
-          path = backups.${name}.repository;
-          inherit (backups.${name}) environmentFile;
-        }) else settings.backup.repositories.${name} or { path = "/srv/backups/${name}"; };
-      services = builtins.listToAttrs (map (name: {
-        inherit name;
-        value = (settings.${name} or {}) // { web = (settings.${name}.web or {}) // (web.${name} or {}); }
-          // lib.optionalAttrs (auth ? ${name}) {
-            auth = (settings.${name}.auth or {}) // auth.${name};
-          };
-      }) enabled);
-    });
+  imports = lib.optional (!bootstrap && (enabled != [] || provider != null)) (serviceModule apps.arguments);
 
   config = if bootstrap then {
     assertions = [
