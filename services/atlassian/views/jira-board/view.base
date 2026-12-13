@@ -1,0 +1,9 @@
+from:
+  jira.issues:
+    project: ''
+views:
+  - type: kanban
+    name: Board
+    groupBy:
+      property: status
+    order: [key, type, assignee, priority, updated]

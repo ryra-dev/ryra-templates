@@ -1,0 +1,11 @@
+from:
+  jira.issues:
+    project: ''
+    jql: assignee = currentUser() AND statusCategory != Done
+views:
+  - type: list
+    name: Mine
+    order: [key, status, priority, due, updated]
+    sort:
+      - property: updated
+        direction: DESC
