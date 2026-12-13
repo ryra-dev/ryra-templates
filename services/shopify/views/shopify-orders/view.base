@@ -1,0 +1,9 @@
+from:
+  shopify.orders: {}
+views:
+  - type: table
+    name: Orders
+    order: [customer, total, financial, fulfilment, created]
+    sort:
+      - property: created
+        direction: DESC

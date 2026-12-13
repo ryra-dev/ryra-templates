@@ -1,0 +1,9 @@
+from:
+  shopify.products: {}
+views:
+  - type: table
+    name: Products
+    order: [status, vendor, type, inventory, updated]
+    sort:
+      - property: updated
+        direction: DESC

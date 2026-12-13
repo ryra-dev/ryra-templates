@@ -1,0 +1,9 @@
+from:
+  shopify.orders: {}
+filters: 'financial == "paid"'
+views:
+  - type: kanban
+    name: To fulfil
+    groupBy:
+      property: fulfilment
+    order: [customer, total, created]
