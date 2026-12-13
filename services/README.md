@@ -13,7 +13,10 @@ metadata. The flake's `index.services` exposes everything as JSON without buildi
 system. It derives `deployable` from the presence of `module`; external services
 need no module or `optionRoot`. Google and Microsoft demonstrate OAuth definitions.
 An entry with `package` can be installed on a machine without signing in. The
-service module adds that package alongside any deployment module. Personal
+service module adds that package alongside any deployment module. `package` is
+for an adapter Ryra itself runs: it is built for every platform Ryra is and
+`lib.withServices` puts it on Ryra's PATH. An application a machine runs, such as
+Blender, is a `module` that adds it to `environment.systemPackages`. Personal
 credential delivery and shared service bindings are separate declaration choices.
 
 ```nix

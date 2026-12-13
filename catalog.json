@@ -351,8 +351,13 @@
     },
     "blender": {
       "category": "design",
-      "deployable": false,
-      "package": "blender",
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
       "summary": "3D modelling, animation and rendering, which an agent can script and render without a screen",
       "title": "Blender",
       "url": "https://www.blender.org"
@@ -694,8 +699,13 @@
     },
     "freecad": {
       "category": "design",
-      "deployable": false,
-      "package": "freecad",
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
       "summary": "Parametric CAD for parts and assemblies, reading and writing STEP and DXF",
       "title": "FreeCAD",
       "url": "https://www.freecad.org"
@@ -1503,8 +1513,13 @@
     },
     "kicad": {
       "category": "design",
-      "deployable": false,
-      "package": "kicad",
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
       "summary": "Schematics and circuit boards, with exports from the command line",
       "title": "KiCad",
       "url": "https://www.kicad.org"
@@ -2180,8 +2195,13 @@
     },
     "openscad": {
       "category": "design",
-      "deployable": false,
-      "package": "openscad",
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
       "summary": "3D models written as code, exported to STL and 3MF",
       "title": "OpenSCAD",
       "url": "https://openscad.org"
