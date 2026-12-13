@@ -1,0 +1,4 @@
+{
+  "title": "AWS instances",
+  "summary": "The EC2 instances of one region, with each one's state, type, zone and addresses"
+}

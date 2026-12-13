@@ -1,9 +1,27 @@
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "azure"; };
   meta = {
     title = "Azure";
     summary = "Your organization's Microsoft Azure subscription";
     category = "cloud";
     url = "https://azure.microsoft.com";
+    adapters.azure = {
+      label = "Azure";
+      command = [ "ryra-adapter-azure" ];
+      connection = "azure";
+      views.resource-groups = {
+        label = "Resource groups";
+        parameters = { };
+      };
+      views.virtual-machines = {
+        label = "Virtual machines";
+        parameters = { };
+      };
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.azure = {
       label = "Azure";
       why = "Let your agents and tools use Microsoft Azure as an app registration of your organization.";

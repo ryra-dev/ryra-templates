@@ -1,0 +1,4 @@
+{
+  "title": "Azure virtual machines",
+  "summary": "Every virtual machine in your Azure subscription, with whether it runs, its resource group, region and size"
+}

@@ -1,0 +1,6 @@
+from:
+  azure.resource-groups: {}
+views:
+  - type: table
+    name: Resource groups
+    order: [location, state, tags]

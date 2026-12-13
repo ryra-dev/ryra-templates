@@ -1,0 +1,4 @@
+{
+  "title": "Google Cloud instances",
+  "summary": "A project's Compute Engine instances across every zone, with each one's status, type and addresses"
+}

@@ -1,0 +1,9 @@
+from:
+  hostinger.domains: {}
+views:
+  - type: table
+    name: Domains
+    order: [status, type, expires, created]
+    sort:
+      - property: expires
+        direction: ASC

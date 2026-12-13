@@ -1,9 +1,24 @@
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "aws"; };
   meta = {
     title = "AWS";
     summary = "Your organization's Amazon Web Services account";
     category = "cloud";
     url = "https://aws.amazon.com";
+    adapters.aws = {
+      label = "AWS";
+      command = [ "ryra-adapter-aws" ];
+      connection = "aws";
+      views.instances = {
+        label = "EC2 instances of a region";
+        parameters.region = "the region, such as eu-north-1";
+        required = [ "region" ];
+      };
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.aws = {
       label = "AWS";
       why = "Let your agents and tools use Amazon Web Services as an IAM user of your organization's account.";

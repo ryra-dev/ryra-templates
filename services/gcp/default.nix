@@ -1,9 +1,31 @@
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "gcp"; };
   meta = {
     title = "Google Cloud";
     summary = "Your organization's Google Cloud projects";
     category = "cloud";
     url = "https://cloud.google.com";
+    adapters.gcp = {
+      label = "Google Cloud";
+      command = [ "ryra-adapter-gcp" ];
+      connection = "gcp";
+      views.projects = {
+        label = "Projects";
+        parameters = { };
+        # Found by words in a project's ID or name.
+        finds = true;
+      };
+      views.instances = {
+        label = "Instances of a project";
+        parameters.project = "the project, by its ID";
+        required = [ "project" ];
+        choices.project = "projects";
+      };
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.gcp = {
       label = "Google Cloud";
       why = "Let your agents and tools use Google Cloud as a service account of your organization.";

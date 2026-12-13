@@ -1,0 +1,9 @@
+from:
+  hostinger.servers: {}
+views:
+  - type: table
+    name: Servers
+    order: [state, plan, location, ipv4, created]
+    sort:
+      - property: created
+        direction: DESC

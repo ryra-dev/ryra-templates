@@ -1,0 +1,15 @@
+from:
+  aws.instances:
+    region: ''
+views:
+  - type: table
+    name: Instances
+    order: [state, type, zone, address, private, launched]
+    sort:
+      - property: launched
+        direction: DESC
+  - type: kanban
+    name: By state
+    groupBy:
+      property: state
+    order: [type, zone, address]

@@ -47,10 +47,11 @@ export async function get(url: URL, token?: Access): Promise<Response> {
   }
 }
 
-export async function json<T extends z.ZodType>(url: URL, token: Access, schema: T): Promise<z.output<T>> {
+// `limit` is the most bytes the answer may be, for a provider whose pages run past the usual.
+export async function json<T extends z.ZodType>(url: URL, token: Access, schema: T, limit = 2 * 1024 * 1024): Promise<z.output<T>> {
   const response = await get(url, token);
   if (!response.ok) { await response.body?.cancel(); throw new AdapterError("invalid_response"); }
-  const value = schema.safeParse(JSON.parse((await bytes(response, 2 * 1024 * 1024)).toString("utf8")));
+  const value = schema.safeParse(JSON.parse((await bytes(response, limit)).toString("utf8")));
   if (!value.success) throw new AdapterError("invalid_response");
   return value.data;
 }

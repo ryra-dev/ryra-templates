@@ -1,0 +1,15 @@
+from:
+  azure.virtual-machines: {}
+views:
+  - type: table
+    name: Virtual machines
+    order: [state, group, location, size, created]
+    sort:
+      - property: created
+        direction: DESC
+  - type: list
+    name: By resource group
+    groupBy:
+      property: group
+      direction: ASC
+    order: [state, size, location]

@@ -1,9 +1,27 @@
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "hostinger"; };
   meta = {
     title = "Hostinger";
     summary = "The servers, domains and websites of your Hostinger account";
     category = "cloud";
     url = "https://www.hostinger.com";
+    adapters.hostinger = {
+      label = "Hostinger";
+      command = [ "ryra-adapter-hostinger" ];
+      connection = "hostinger";
+      views.servers = {
+        label = "Servers";
+        parameters = { };
+      };
+      views.domains = {
+        label = "Domains";
+        parameters = { };
+      };
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.hostinger = {
       label = "Hostinger";
       why = "Let your agents and tools use your Hostinger account: its servers, domains, DNS and websites.";

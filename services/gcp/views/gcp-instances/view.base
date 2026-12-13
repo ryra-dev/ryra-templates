@@ -1,0 +1,15 @@
+from:
+  gcp.instances:
+    project: ''
+views:
+  - type: table
+    name: Instances
+    order: [status, type, zone, address, internal, created]
+    sort:
+      - property: created
+        direction: DESC
+  - type: kanban
+    name: By status
+    groupBy:
+      property: status
+    order: [type, zone, address]

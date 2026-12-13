@@ -1,0 +1,9 @@
+from:
+  gcp.projects: {}
+views:
+  - type: table
+    name: Projects
+    order: [name, state, parent, created]
+    sort:
+      - property: created
+        direction: DESC

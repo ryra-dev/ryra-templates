@@ -2,8 +2,9 @@ import { join } from "node:path";
 
 // What the provider is asked: the address the adapter meant, and what it sent there.
 export type Asked = { url: URL; method: string; headers: Headers; body: unknown };
-// What the provider answers: a body as JSON, or a status with one.
-export type Answered = unknown | { status: number; body: unknown };
+// What the provider answers: a body as JSON, a status with one, or a response of its own from a
+// provider that does not answer JSON.
+export type Answered = unknown | { status: number; body: unknown } | Response;
 
 const status = (answer: Answered): answer is { status: number; body: unknown } =>
   typeof answer === "object" && answer !== null && "status" in answer && "body" in answer;
@@ -26,6 +27,7 @@ export async function run(
       const one = { url: new URL(incoming.headers.get("x-original-url") ?? ""), method: incoming.method, headers: incoming.headers, body };
       asked.push(one);
       const answer = provider(one);
+      if (answer instanceof Response) return answer;
       return status(answer) ? Response.json(answer.body, { status: answer.status }) : Response.json(answer);
     },
   });

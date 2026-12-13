@@ -1,9 +1,25 @@
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "hetzner"; };
   meta = {
     title = "Hetzner";
     summary = "The servers of a Hetzner Cloud project";
     category = "cloud";
     url = "https://www.hetzner.com/cloud";
+    adapters.hetzner = {
+      label = "Hetzner";
+      command = [ "ryra-adapter-hetzner" ];
+      connection = "hetzner";
+      views.servers = {
+        label = "Servers";
+        parameters = { };
+        # Found by words in a server's name or address.
+        finds = true;
+      };
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.hetzner = {
       label = "Hetzner";
       why = "Let your agents and tools use one Hetzner Cloud project: its servers, networks, volumes and firewalls.";

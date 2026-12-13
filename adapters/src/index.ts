@@ -111,6 +111,13 @@ export function credential(name: string): string {
   return value;
 }
 
+// A moment a provider gives in any ISO form, as Ryra reads one under a date column: to the
+// second, in UTC. Ryra reads neither an offset nor a fraction of a second.
+export function stamp(value: string | null | undefined): string | null {
+  const at = Date.parse(value ?? "");
+  return Number.isNaN(at) ? null : new Date(at).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
 export async function serve(handlers: Handlers): Promise<void> {
   let result: Output;
   try {

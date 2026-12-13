@@ -1,0 +1,14 @@
+from:
+  hetzner.servers: {}
+views:
+  - type: table
+    name: Servers
+    order: [status, type, location, ipv4, created]
+    sort:
+      - property: created
+        direction: DESC
+  - type: kanban
+    name: By status
+    groupBy:
+      property: status
+    order: [type, location, ipv4]

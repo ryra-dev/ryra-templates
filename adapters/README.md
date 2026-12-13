@@ -59,6 +59,8 @@ and never forward authorization to a download redirect. Throw `AdapterError`
 with a declared code, never a provider response body. Stdout is reserved for the
 protocol. Requests are limited to 64 KiB, results to 36 MiB, downloads to 25 MiB,
 and execution to 120 seconds. Download data is base64, never a local path.
+Give a date column a day as `2026-12-14` or a moment through `stamp`, which
+writes it as Ryra reads one: to the second, in UTC.
 
 Keep provider registration, endpoints, scopes and API mappings beside the
 service. Ship the adapter with its runtime and dependencies pinned by Nix.
