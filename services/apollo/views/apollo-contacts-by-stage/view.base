@@ -1,0 +1,14 @@
+from:
+  apollo.contacts: {}
+views:
+  - type: kanban
+    name: By stage
+    groupBy:
+      property: stage
+    order: [company, job, activity]
+  - type: table
+    name: Recently active
+    order: [stage, company, job, email, activity]
+    sort:
+      - property: activity
+        direction: DESC
