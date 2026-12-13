@@ -37,6 +37,9 @@
         '';
         fields = [ "tenant_id" "client_id" "client_secret" "subscription_id" ];
       };
+      # The token comes from the tenant's own address and the read is of the subscription's, so
+      # all four fields are in the check and a fixed request could name neither.
+      verify = { adapter = "azure"; view = "resource-groups"; };
       environment = {
         AZURE_TENANT_ID = "tenant_id";
         AZURE_CLIENT_ID = "client_id";

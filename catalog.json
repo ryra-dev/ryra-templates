@@ -374,6 +374,13 @@
           },
           "label": "AWS",
           "organization_owned": true,
+          "verify": {
+            "adapter": "aws",
+            "parameters": {
+              "region": "us-east-1"
+            },
+            "view": "instances"
+          },
           "why": "Let your agents and tools use Amazon Web Services as an IAM user of your organization's account."
         }
       },
@@ -439,6 +446,10 @@
           },
           "label": "Azure",
           "organization_owned": true,
+          "verify": {
+            "adapter": "azure",
+            "view": "resource-groups"
+          },
           "why": "Let your agents and tools use Microsoft Azure as an app registration of your organization."
         }
       },
@@ -1024,13 +1035,17 @@
             ],
             "kind": "token",
             "page": "https://console.cloud.google.com/iam-admin/serviceaccounts",
-            "scopes": "1. Create a service account for Ryra and grant it only the roles its work needs, such as Viewer to look and Compute Admin to change servers.\n2. Under Keys, add a key of type JSON. Google downloads it as a file.\n3. Paste the whole contents of that file below, then delete the file.\n"
+            "scopes": "1. Create a service account for Ryra and grant it only the roles its work needs, such as Viewer to look and Compute Admin to change servers.\n2. In the service account's project, enable the Cloud Resource Manager API and the Compute Engine API. Google refuses reads from a service account whose project has them off.\n3. Under Keys, add a key of type JSON. Google downloads it as a file.\n4. Paste the whole contents of that file below, then delete the file.\n"
           },
           "environment": {
             "GOOGLE_CREDENTIALS": "service_account_key"
           },
           "label": "Google Cloud",
           "organization_owned": true,
+          "verify": {
+            "adapter": "gcp",
+            "view": "projects"
+          },
           "why": "Let your agents and tools use Google Cloud as a service account of your organization."
         }
       },

@@ -44,6 +44,21 @@ test("resource groups are listed as the app registration, a page at a time", asy
     azure(() => ({ value: [] })), shown);
   expect(second.asked[1]?.url.href).toBe(more);
   expect(second.result.next).toBeNull();
+
+  // What Ryra's check of the connection makes its answer from: `unauthorized` for a secret
+  // Entra refuses, `denied` for an app Entra knows that has no role in the subscription, which
+  // Ryra takes as credentials that work, and `unavailable` for a token endpoint that fails,
+  // which says nothing of them. The bodies are those of
+  // https://learn.microsoft.com/entra/identity-platform/reference-error-codes and
+  // https://learn.microsoft.com/azure/role-based-access-control/troubleshooting
+  const refused = async (provider: (asked: Asked) => unknown) =>
+    (await run("azure", { operation: "rows.list", view: "resource-groups", parameters: {}, next: null }, environment, provider, shown)).result;
+  expect(await refused(() => ({ status: 401, body: { error: "invalid_client", error_codes: [7000215] } })))
+    .toEqual({ operation: "error", code: "unauthorized" });
+  expect(await refused(azure(() => ({ status: 403, body: { error: { code: "AuthorizationFailed" } } }))))
+    .toEqual({ operation: "error", code: "denied" });
+  expect(await refused(() => ({ status: 503, body: { error: "temporarily_unavailable" } })))
+    .toEqual({ operation: "error", code: "unavailable" });
 });
 
 // VirtualMachine and VirtualMachineListResult of Microsoft.Compute 2024-11-01, with values of its

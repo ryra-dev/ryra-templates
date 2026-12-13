@@ -33,6 +33,9 @@
         '';
         fields = [ "access_key_id" "secret_access_key" ];
       };
+      # A request to AWS is signed with the keys, so the check is a read through the adapter.
+      # The keys are the account's in every region, and us-east-1 is one every account has on.
+      verify = { adapter = "aws"; view = "instances"; parameters.region = "us-east-1"; };
       environment = {
         AWS_ACCESS_KEY_ID = "access_key_id";
         AWS_SECRET_ACCESS_KEY = "secret_access_key";

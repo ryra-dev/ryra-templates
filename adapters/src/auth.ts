@@ -80,7 +80,12 @@ export async function post<T extends z.ZodType>(endpoint: string, body: URLSearc
       body: body instanceof URLSearchParams ? body : JSON.stringify(body),
     });
   } catch { throw new AdapterError("unavailable"); }
-  if (!response.ok) { await response.body?.cancel(); throw new AdapterError("unauthorized"); }
+  if (!response.ok) {
+    await response.body?.cancel();
+    // An endpoint that grants tokens refuses credentials with a 4xx. Its own failures say
+    // nothing about them, and Ryra tells a person the two apart.
+    throw new AdapterError(response.status === 429 ? "rate_limited" : response.status >= 500 ? "unavailable" : "unauthorized");
+  }
   const result = schema.safeParse(JSON.parse((await bytes(response, 65536)).toString("utf8")));
   if (!result.success) throw new AdapterError("invalid_response");
   return result.data;

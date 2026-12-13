@@ -102,6 +102,20 @@ again for saved connections. Requests time out after 15 seconds and do not follo
 redirects. No check means "Credentials saved", not verified access. These checks
 do not refresh credentials or prove that a deployed service is healthy.
 
+Where no fixed request can carry the credentials, because the provider wants them
+signed, exchanged or in the address, `verify` names a read through the
+connection's own adapter instead:
+`verify = { adapter = "aws"; view = "instances"; parameters.region = "us-east-1"; };`.
+The adapter must be in the same service index, name this connection and declare
+that view, and `parameters` gives the view everything it requires. Ryra asks it
+for the view's first page with the typed credentials as its environment. Rows,
+none included, verify them, and so does `denied`: a provider that knows the
+credentials and refuses the read has answered what a check asks, and what they
+may read shows where they are used. `unauthorized` refuses them. Any other
+failure or a timeout is "Couldn't verify". The limits are an adapter's own, 120
+seconds, after fetching it on first use. A device that has neither the adapter
+nor Nix asks nothing and shows "Credentials saved".
+
 ## Required credentials
 
 Declare requirements once in a service's `meta.secrets`. Keep values out of this
