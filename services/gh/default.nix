@@ -35,6 +35,8 @@
           search = "what GitHub searches for among them, such as is:open label:bug";
         };
         required = [ "repository" ];
+        # Chosen among the repositories the sign-in reaches, or typed as owner/name.
+        choices.repository = "repositories";
         # A new issue, with labels where they are given.
         adds = [ "labels" ];
         # What GitHub's search narrows by itself, so a view's filter covers every issue, and its
@@ -49,6 +51,12 @@
           created = range;
           updated = range;
         };
+        finds = true;
+      };
+      views.repositories = {
+        label = "Repositories you can reach";
+        parameters = { };
+        # The last pushed to first, found by words in their name or description.
         finds = true;
       };
       # View templates of these views, each a folder as in views/, offered beside those. Here

@@ -326,6 +326,9 @@
               "adds": [
                 "labels"
               ],
+              "choices": {
+                "repository": "repositories"
+              },
               "filters": {
                 "assignees": [
                   "has"
@@ -370,6 +373,11 @@
               "required": [
                 "repository"
               ]
+            },
+            "repositories": {
+              "finds": true,
+              "label": "Repositories you can reach",
+              "parameters": {}
             }
           }
         }

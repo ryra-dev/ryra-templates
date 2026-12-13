@@ -36,6 +36,47 @@ const LAST = 1000 / PAGE;
 
 type Issue = z.infer<typeof Issue>;
 
+const Repository = z.object({
+  node_id: z.string(),
+  full_name: z.string(),
+  html_url: z.string(),
+  description: z.string().nullable(),
+  private: z.boolean(),
+  pushed_at: z.string().nullable(),
+});
+const repositoryColumns: Column[] = [
+  { key: "description", label: "Description", kind: "text" },
+  { key: "private", label: "Private", kind: "checkbox" },
+  { key: "pushed", label: "Pushed", kind: "date" },
+];
+// Five thousand repositories, read a hundred at a time.
+const REPOSITORY_PAGES = 50;
+
+// The repositories the sign-in reaches, the last pushed to first, each titled owner/name. GitHub
+// lists them without finding by words, so words keep those whose name or description holds each
+// one, and every page is read for them.
+async function repositories(words: string | undefined, next: string | null) {
+  const page = next === null ? 1 : Number(next);
+  if (!Number.isInteger(page) || page < 1 || page > REPOSITORY_PAGES) throw new AdapterError("invalid_request");
+  const url = new URL("https://api.github.com/user/repos");
+  url.searchParams.set("sort", "pushed");
+  url.searchParams.set("direction", "desc");
+  url.searchParams.set("per_page", String(PAGE));
+  url.searchParams.set("page", String(page));
+  const listed = await json(url, credential("GH_TOKEN"), z.array(Repository));
+  const wanted = (words ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = listed
+    .filter((one) => wanted.every((word) => `${one.full_name} ${one.description ?? ""}`.toLowerCase().includes(word)))
+    .map((one): Row => ({
+      id: one.node_id,
+      title: one.full_name,
+      link: one.html_url,
+      values: { description: one.description, private: one.private, pushed: one.pushed_at },
+    }));
+  const more = page < REPOSITORY_PAGES && listed.length === PAGE;
+  return { operation: "rows.list" as const, columns: repositoryColumns, rows, next: more ? String(page + 1) : null };
+}
+
 const row = (issue: Issue): Row => ({
   id: issue.node_id,
   title: issue.title,
@@ -89,6 +130,7 @@ function searched({ key, test, value, not }: Condition): string {
 
 await serve({
   "rows.list": async ({ view, parameters, where, words, next }) => {
+    if (view === "repositories") return repositories(words, next);
     const repository = repositoryOf(view, parameters);
     const page = next === null ? 1 : Number(next);
     if (!Number.isInteger(page) || page < 1 || page > LAST) throw new AdapterError("invalid_request");
