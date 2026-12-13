@@ -8,6 +8,172 @@
     }
   },
   "services": {
+    "apollo": {
+      "adapters": {
+        "apollo": {
+          "command": [
+            "ryra-adapter-apollo"
+          ],
+          "connection": "apollo",
+          "examples": {
+            "apollo-contacts-by-stage": {
+              "base": "from:\n  apollo.contacts: {}\nviews:\n  - type: kanban\n    name: By stage\n    groupBy:\n      property: stage\n    order: [company, job, activity]\n  - type: table\n    name: Recently active\n    order: [stage, company, job, email, activity]\n    sort:\n      - property: activity\n        direction: DESC\n",
+              "summary": "Your team's Apollo contacts on a board by contact stage, and the most recently active",
+              "title": "Apollo contacts by stage"
+            }
+          },
+          "label": "Apollo",
+          "views": {
+            "contacts": {
+              "filters": {
+                "stage": [
+                  "is"
+                ]
+              },
+              "finds": true,
+              "label": "Contacts of your team",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "apollo": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://developer.apollo.io/#/keys",
+            "scopes": "Make a scoped key with api/v1/contacts/search and api/v1/contact_stages/index. A master key works too but reaches everything, including endpoints that spend credits."
+          },
+          "environment": {
+            "APOLLO_API_KEY": "api_key"
+          },
+          "label": "Apollo",
+          "verify": {
+            "headers": {
+              "x-api-key": "{api_key}"
+            },
+            "require": {
+              "/is_logged_in": true
+            },
+            "url": "https://api.apollo.io/api/v1/auth/health"
+          },
+          "why": "Read the contacts your team has saved in Apollo. Nothing here spends credits."
+        }
+      },
+      "category": "sales",
+      "deployable": false,
+      "package": "apollo",
+      "summary": "Your team's contacts in Apollo, by stage",
+      "title": "Apollo",
+      "url": "https://www.apollo.io"
+    },
+    "atlassian": {
+      "adapters": {
+        "jira": {
+          "command": [
+            "ryra-adapter-atlassian"
+          ],
+          "connection": "atlassian",
+          "examples": {
+            "jira-board": {
+              "base": "from:\n  jira.issues:\n    project: ''\nviews:\n  - type: kanban\n    name: Board\n    groupBy:\n      property: status\n    order: [key, type, assignee, priority, updated]\n",
+              "summary": "A project's issues on a board by status, from to do to done",
+              "title": "Jira board"
+            },
+            "jira-mine": {
+              "base": "from:\n  jira.issues:\n    project: ''\n    jql: assignee = currentUser() AND statusCategory != Done\nviews:\n  - type: list\n    name: Mine\n    order: [key, status, priority, due, updated]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "The issues of a project assigned to you that are not done",
+              "title": "My Jira issues"
+            }
+          },
+          "label": "Jira",
+          "views": {
+            "issues": {
+              "adds": [],
+              "choices": {
+                "project": "projects"
+              },
+              "filters": {
+                "created": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "due": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "labels": [
+                  "has"
+                ],
+                "priority": [
+                  "is"
+                ],
+                "status": [
+                  "is"
+                ],
+                "type": [
+                  "is"
+                ],
+                "updated": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ]
+              },
+              "finds": true,
+              "label": "Issues of a project",
+              "parameters": {
+                "jql": "JQL narrowing them, such as assignee = currentUser(), and an ORDER BY of its own",
+                "project": "the project, by its name or key"
+              },
+              "required": [
+                "project"
+              ]
+            },
+            "projects": {
+              "finds": true,
+              "label": "Projects you can browse",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "atlassian": {
+          "connect": {
+            "fields": [
+              "site",
+              "email",
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://id.atlassian.com/manage-profile/security/api-tokens",
+            "scopes": "Your site as NAME.atlassian.net, the email you sign in with, and an API token made with Create API token, without scopes. It reaches what your account can in Jira and Confluence."
+          },
+          "environment": {
+            "ATLASSIAN_API_TOKEN": "token",
+            "ATLASSIAN_EMAIL": "email",
+            "ATLASSIAN_SITE": "site"
+          },
+          "label": "Atlassian",
+          "why": "Read and create Jira issues and read Confluence as yourself on your Atlassian site."
+        }
+      },
+      "category": "productivity",
+      "deployable": false,
+      "package": "atlassian",
+      "summary": "Jira and Confluence on an Atlassian cloud site",
+      "title": "Atlassian",
+      "url": "https://www.atlassian.com"
+    },
     "authelia": {
       "category": "productivity",
       "deployable": true,
@@ -665,6 +831,185 @@
         "port": 801
       }
     },
+    "hevy": {
+      "adapters": {
+        "hevy": {
+          "command": [
+            "ryra-adapter-hevy"
+          ],
+          "connection": "hevy",
+          "examples": {
+            "hevy-routines-by-folder": {
+              "base": "from:\n  hevy.routines: {}\nviews:\n  - type: kanban\n    name: By folder\n    groupBy:\n      property: folder\n    order: [exercises, sets, updated]\n",
+              "summary": "Your Hevy routines on a board, a column for each folder",
+              "title": "Hevy routines by folder"
+            },
+            "hevy-workout-calendar": {
+              "base": "from:\n  hevy.workouts: {}\nviews:\n  - type: calendar\n    name: Training\n    startDate: start\n    period: month\n    weekStartDay: monday\n  - type: list\n    name: Latest\n    order: [start, duration, exercises, sets, volume]\n    sort:\n      - property: start\n        direction: DESC\n",
+              "summary": "Your Hevy workouts on a calendar by the day you trained, and the latest as a list",
+              "title": "Hevy training calendar"
+            }
+          },
+          "label": "Hevy",
+          "views": {
+            "routines": {
+              "label": "Routines, with their folders",
+              "parameters": {}
+            },
+            "workouts": {
+              "label": "Workouts, the newest first",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "hevy": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://developers.hevy.com/api-key",
+            "scopes": "API keys come with Hevy Pro. A key reaches the whole account; Hevy offers no narrower one."
+          },
+          "environment": {
+            "HEVY_API_KEY": "api_key"
+          },
+          "label": "Hevy",
+          "verify": {
+            "headers": {
+              "api-key": "{api_key}"
+            },
+            "present": [
+              "/data/id"
+            ],
+            "url": "https://api.hevyapp.com/v1/user/info"
+          },
+          "why": "Read your workouts and routines. The key can also change them, so keep it to yourself."
+        }
+      },
+      "category": "health",
+      "deployable": false,
+      "package": "hevy",
+      "summary": "Your workouts and routines from the gym tracker",
+      "title": "Hevy",
+      "url": "https://www.hevyapp.com"
+    },
+    "linear": {
+      "adapters": {
+        "linear": {
+          "command": [
+            "ryra-adapter-linear"
+          ],
+          "connection": "linear",
+          "examples": {
+            "linear-by-priority": {
+              "base": "from:\n  linear.issues:\n    team: ''\nviews:\n  - type: list\n    name: By priority\n    groupBy:\n      property: priority\n    order: [identifier, state, assignee, due]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "A team's issues grouped from urgent to none, the last updated first",
+              "title": "Linear issues by priority"
+            },
+            "linear-team-board": {
+              "base": "from:\n  linear.issues:\n    team: ''\nviews:\n  - type: kanban\n    name: By status\n    groupBy:\n      property: state\n    order: [identifier, priority, assignee, labels]\n",
+              "summary": "A team's issues on a board, a column for each status of its workflow",
+              "title": "Linear team board"
+            }
+          },
+          "label": "Linear",
+          "views": {
+            "issues": {
+              "adds": [
+                "state",
+                "priority",
+                "labels",
+                "due"
+              ],
+              "choices": {
+                "team": "teams"
+              },
+              "filters": {
+                "assignee": [
+                  "is"
+                ],
+                "created": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "due": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "labels": [
+                  "has"
+                ],
+                "priority": [
+                  "is"
+                ],
+                "state": [
+                  "is"
+                ],
+                "updated": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ]
+              },
+              "finds": true,
+              "label": "Issues of a team",
+              "parameters": {
+                "team": "the team, by its name or key"
+              },
+              "required": [
+                "team"
+              ]
+            },
+            "teams": {
+              "finds": true,
+              "label": "Teams",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "linear": {
+          "connect": {
+            "fields": [
+              "key"
+            ],
+            "kind": "token",
+            "page": "https://linear.app/settings/account/security",
+            "scopes": "Create a personal API key. Read access shows boards, adding issues needs permission to create them too, and a key can be limited to some teams."
+          },
+          "environment": {
+            "LINEAR_API_KEY": "key"
+          },
+          "label": "Linear",
+          "verify": {
+            "headers": {
+              "Authorization": "{key}",
+              "apollo-require-preflight": "true"
+            },
+            "present": [
+              "/data/viewer/id"
+            ],
+            "url": "https://api.linear.app/graphql?query=%7Bviewer%7Bid%7D%7D"
+          },
+          "why": "Read and create issues in your teams."
+        }
+      },
+      "category": "productivity",
+      "deployable": false,
+      "package": "linear",
+      "summary": "Your Linear teams' issues, as boards and lists",
+      "title": "Linear",
+      "url": "https://linear.app"
+    },
     "linkding": {
       "category": "productivity",
       "deployable": true,
@@ -720,6 +1065,85 @@
         ],
         "port": 802
       }
+    },
+    "luma": {
+      "adapters": {
+        "luma": {
+          "command": [
+            "ryra-adapter-luma"
+          ],
+          "connection": "luma",
+          "examples": {
+            "luma-events-calendar": {
+              "base": "from:\n  luma.events: {}\nviews:\n  - type: calendar\n    name: Calendar\n    startDate: start\n    endDate: end\n    period: month\n    weekStartDay: monday\n  - type: list\n    name: Coming up\n    filters: 'start >= today()'\n    order: [start, place, visibility, spots]\n    sort:\n      - property: start\n        direction: ASC\n",
+              "summary": "Your Luma calendar's events on a calendar, and those coming up as a list",
+              "title": "Luma events"
+            },
+            "luma-guests-by-approval": {
+              "base": "from:\n  luma.guests:\n    event: ''\nviews:\n  - type: kanban\n    name: By approval\n    groupBy:\n      property: approval\n    order: [email, tickets, registered, checked_in]\n  - type: table\n    name: Checked in\n    filters: 'checked_in != null'\n    order: [email, tickets, checked_in]\n    sort:\n      - property: checked_in\n        direction: DESC\n",
+              "summary": "An event's guests on a board by approval status, and who has checked in",
+              "title": "Luma guests by approval"
+            }
+          },
+          "label": "Luma",
+          "views": {
+            "events": {
+              "label": "Events of the calendar",
+              "parameters": {}
+            },
+            "guests": {
+              "choices": {
+                "event": "events"
+              },
+              "filters": {
+                "approval": [
+                  "is"
+                ]
+              },
+              "label": "Guests of an event",
+              "parameters": {
+                "event": "the event, by its name or its evt- id"
+              },
+              "required": [
+                "event"
+              ]
+            }
+          }
+        }
+      },
+      "auth": {
+        "luma": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://luma.com/calendar/manage/api-keys",
+            "scopes": "The API needs Luma Plus. Make the key on the calendar you want: a key reaches that one calendar in full. An organization key is not supported here."
+          },
+          "environment": {
+            "LUMA_API_KEY": "api_key"
+          },
+          "label": "Luma",
+          "verify": {
+            "headers": {
+              "x-luma-api-key": "{api_key}"
+            },
+            "present": [
+              "/id",
+              "/calendar/id"
+            ],
+            "url": "https://public-api.luma.com/v1/api-keys/get-self"
+          },
+          "why": "Read your calendar's events and their guests. The key can also change them, so keep it to yourself."
+        }
+      },
+      "category": "events",
+      "deployable": false,
+      "package": "luma",
+      "summary": "The events of your Luma calendar and who is coming",
+      "title": "Luma",
+      "url": "https://luma.com"
     },
     "microsoft": {
       "adapters": {
@@ -913,6 +1337,88 @@
         "port": 803
       }
     },
+    "notion": {
+      "adapters": {
+        "notion": {
+          "command": [
+            "ryra-adapter-notion"
+          ],
+          "connection": "notion",
+          "examples": {
+            "notion-board": {
+              "base": "from:\n  notion.pages:\n    database: ''\nviews:\n  - type: kanban\n    name: Board\n    groupBy:\n      property: status\n    order: [edited]\n",
+              "summary": "A database's pages on a board by their Status, as its columns are in Notion",
+              "title": "Notion board"
+            },
+            "notion-recent": {
+              "base": "from:\n  notion.pages:\n    database: ''\nviews:\n  - type: list\n    name: Recently edited\n    order: [edited]\n    sort:\n      - property: edited\n        direction: DESC\n",
+              "summary": "A database's pages, the last edited first",
+              "title": "Recently edited in Notion"
+            }
+          },
+          "label": "Notion",
+          "views": {
+            "databases": {
+              "finds": true,
+              "label": "Databases you can reach",
+              "parameters": {}
+            },
+            "pages": {
+              "adds": [
+                "status"
+              ],
+              "choices": {
+                "database": "databases"
+              },
+              "finds": true,
+              "label": "Pages of a database",
+              "parameters": {
+                "database": "the database, by its name or its data source's id"
+              },
+              "required": [
+                "database"
+              ]
+            }
+          }
+        }
+      },
+      "auth": {
+        "notion": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://www.notion.so/developers/tokens",
+            "scopes": "A personal access token with the Notion API capability reaches what you can. An internal connection's API token works too, for the pages shared with that connection."
+          },
+          "environment": {
+            "NOTION_API_TOKEN": "token"
+          },
+          "label": "Notion",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}",
+              "Notion-Version": "2026-03-11"
+            },
+            "present": [
+              "/id"
+            ],
+            "require": {
+              "/object": "user"
+            },
+            "url": "https://api.notion.com/v1/users/me"
+          },
+          "why": "Read and add pages in your Notion workspace, with your own access or a connection's."
+        }
+      },
+      "category": "productivity",
+      "deployable": false,
+      "package": "notion",
+      "summary": "Pages and databases of a Notion workspace",
+      "title": "Notion",
+      "url": "https://www.notion.com"
+    },
     "openai": {
       "auth": {
         "openai": {
@@ -937,6 +1443,63 @@
       "summary": "Use your organization's OpenAI API account",
       "title": "OpenAI",
       "url": "https://platform.openai.com"
+    },
+    "posthog": {
+      "auth": {
+        "posthog-eu": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://eu.posthog.com/settings/user-api-keys",
+            "scopes": "Choose the scopes your agents need, and include User: Read so Ryra can check the key. Your PostHog address shows the cloud you are in."
+          },
+          "environment": {
+            "POSTHOG_PERSONAL_API_KEY": "api_key"
+          },
+          "label": "PostHog EU Cloud",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {api_key}"
+            },
+            "present": [
+              "/uuid"
+            ],
+            "url": "https://eu.posthog.com/api/users/@me/"
+          },
+          "why": "Let your agents read and change your PostHog projects as you, through the API at https://eu.posthog.com."
+        },
+        "posthog-us": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://us.posthog.com/settings/user-api-keys",
+            "scopes": "Choose the scopes your agents need, and include User: Read so Ryra can check the key. Your PostHog address shows the cloud you are in."
+          },
+          "environment": {
+            "POSTHOG_PERSONAL_API_KEY": "api_key"
+          },
+          "label": "PostHog US Cloud",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {api_key}"
+            },
+            "present": [
+              "/uuid"
+            ],
+            "url": "https://us.posthog.com/api/users/@me/"
+          },
+          "why": "Let your agents read and change your PostHog projects as you, through the API at https://us.posthog.com."
+        }
+      },
+      "category": "development",
+      "deployable": false,
+      "summary": "Product analytics, feature flags and experiments, for your agents to use as you",
+      "title": "PostHog",
+      "url": "https://posthog.com"
     },
     "resend": {
       "auth": {
@@ -968,6 +1531,102 @@
       "summary": "Connect your organization's email and domain management",
       "title": "Resend",
       "url": "https://resend.com"
+    },
+    "rocketreach": {
+      "auth": {
+        "rocketreach": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://rocketreach.co/account?section=nav_gen_api",
+            "scopes": "The key is under My API Key on the API account page and reaches the whole account and its credits."
+          },
+          "environment": {
+            "ROCKETREACH_API_KEY": "api_key"
+          },
+          "label": "RocketReach",
+          "verify": {
+            "headers": {
+              "Api-Key": "{api_key}"
+            },
+            "present": [
+              "/id"
+            ],
+            "url": "https://api.rocketreach.co/api/v2/account/"
+          },
+          "why": "Look up people and companies as your account. Each lookup spends your RocketReach credits; connecting spends none."
+        }
+      },
+      "category": "sales",
+      "deployable": false,
+      "summary": "Find people's and companies' contact details with your RocketReach credits",
+      "title": "RocketReach",
+      "url": "https://rocketreach.co"
+    },
+    "supabase": {
+      "adapters": {
+        "supabase": {
+          "command": [
+            "ryra-adapter-supabase"
+          ],
+          "connection": "supabase",
+          "examples": {
+            "supabase-projects": {
+              "base": "from:\n  supabase.projects: {}\nviews:\n  - type: table\n    name: Projects\n    order: [status, organization, region, postgres, created]\n    sort:\n      - property: created\n        direction: DESC\n",
+              "summary": "Every project your account reaches, with its region and whether it is healthy",
+              "title": "Supabase projects"
+            }
+          },
+          "label": "Supabase",
+          "views": {
+            "projects": {
+              "finds": true,
+              "label": "Projects",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "supabase": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://supabase.com/dashboard/account/tokens",
+            "scopes": "A personal access token acts as you in every organization you belong to."
+          },
+          "environment": {
+            "SUPABASE_ACCESS_TOKEN": "token"
+          },
+          "label": "Supabase",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/gotrue_id"
+            ],
+            "url": "https://api.supabase.com/v1/profile"
+          },
+          "why": "Manage the projects of your Supabase account through its Management API, as yourself. This reaches projects and their settings, not the rows of their databases."
+        }
+      },
+      "category": "development",
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "package": "supabase",
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "The Supabase CLI, and the projects of your Supabase account",
+      "title": "Supabase",
+      "url": "https://supabase.com"
     },
     "tailscale": {
       "auth": {
@@ -1003,6 +1662,259 @@
       "summary": "Connect machines to your private network",
       "title": "Tailscale",
       "url": "https://tailscale.com"
+    },
+    "todoist": {
+      "adapters": {
+        "todoist": {
+          "command": [
+            "ryra-adapter-todoist"
+          ],
+          "connection": "todoist",
+          "examples": {
+            "todoist-project-board": {
+              "base": "from:\n  todoist.tasks:\n    project: ''\nviews:\n  - type: kanban\n    name: By section\n    groupBy:\n      property: section\n    order: [priority, labels, due]\n",
+              "summary": "A project's open tasks on a board, a column for each of its sections",
+              "title": "Todoist project board"
+            },
+            "todoist-today": {
+              "base": "from:\n  todoist.tasks:\n    filter: today | overdue\nviews:\n  - type: list\n    name: Today\n    order: [priority, project, labels, due]\n    sort:\n      - property: priority\n        direction: ASC\n",
+              "summary": "Your tasks due today and overdue, the most urgent first",
+              "title": "Todoist today"
+            }
+          },
+          "label": "Todoist",
+          "views": {
+            "projects": {
+              "finds": true,
+              "label": "Projects",
+              "parameters": {}
+            },
+            "tasks": {
+              "adds": [
+                "labels",
+                "priority",
+                "due",
+                "section"
+              ],
+              "choices": {
+                "project": "projects"
+              },
+              "filters": {
+                "priority": [
+                  "is"
+                ]
+              },
+              "finds": true,
+              "label": "Tasks",
+              "parameters": {
+                "filter": "a Todoist filter they meet, such as today | overdue",
+                "project": "the project they are in, every project where none is given"
+              }
+            }
+          }
+        }
+      },
+      "auth": {
+        "todoist": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://app.todoist.com/app/settings/integrations/developer",
+            "scopes": "Copy the API token. It reaches every project of your account."
+          },
+          "environment": {
+            "TODOIST_API_TOKEN": "token"
+          },
+          "label": "Todoist",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/id",
+              "/email"
+            ],
+            "url": "https://api.todoist.com/api/v1/user"
+          },
+          "why": "Read and add tasks in your projects."
+        }
+      },
+      "category": "productivity",
+      "deployable": false,
+      "package": "todoist",
+      "summary": "Your Todoist tasks and projects, as boards and lists",
+      "title": "Todoist",
+      "url": "https://todoist.com"
+    },
+    "trello": {
+      "adapters": {
+        "trello": {
+          "command": [
+            "ryra-adapter-trello"
+          ],
+          "connection": "trello",
+          "examples": {
+            "trello-board": {
+              "base": "from:\n  trello.cards:\n    board: ''\nviews:\n  - type: kanban\n    name: Board\n    groupBy:\n      property: list\n    order: [labels, members, due]\n",
+              "summary": "A board's open cards in its own lists",
+              "title": "Trello board"
+            },
+            "trello-due": {
+              "base": "from:\n  trello.cards:\n    board: ''\nfilters: 'done != true'\nviews:\n  - type: list\n    name: Due\n    order: [done, list, members, due]\n    sort:\n      - property: due\n        direction: ASC\n",
+              "summary": "A board's cards not yet done, the soonest due first",
+              "title": "Trello cards by due date"
+            }
+          },
+          "label": "Trello",
+          "views": {
+            "boards": {
+              "finds": true,
+              "label": "Boards",
+              "parameters": {}
+            },
+            "cards": {
+              "adds": [
+                "list",
+                "labels",
+                "due"
+              ],
+              "choices": {
+                "board": "boards"
+              },
+              "label": "Cards of a board",
+              "parameters": {
+                "board": "the board"
+              },
+              "required": [
+                "board"
+              ]
+            }
+          }
+        }
+      },
+      "auth": {
+        "trello": {
+          "connect": {
+            "fields": [
+              "key",
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://trello.com/power-ups/admin",
+            "scopes": "Make a Power-Up for your workspace and copy the API key from its API key tab, then follow the Token link beside it and allow access to make a token."
+          },
+          "environment": {
+            "TRELLO_API_KEY": "key",
+            "TRELLO_TOKEN": "token"
+          },
+          "label": "Trello",
+          "verify": {
+            "headers": {
+              "Authorization": "OAuth oauth_consumer_key=\"{key}\", oauth_token=\"{token}\""
+            },
+            "present": [
+              "/id"
+            ],
+            "url": "https://api.trello.com/1/members/me?fields=id,username"
+          },
+          "why": "Read your boards and add cards to them."
+        }
+      },
+      "category": "productivity",
+      "deployable": false,
+      "package": "trello",
+      "summary": "Your Trello boards and their cards",
+      "title": "Trello",
+      "url": "https://trello.com"
+    },
+    "vercel": {
+      "adapters": {
+        "vercel": {
+          "command": [
+            "ryra-adapter-vercel"
+          ],
+          "connection": "vercel",
+          "examples": {
+            "vercel-deployments": {
+              "base": "from:\n  vercel.deployments:\n    project: ''\nviews:\n  - type: list\n    name: Deployments\n    order: [state, target, branch, creator, created]\n    sort:\n      - property: created\n        direction: DESC\n",
+              "summary": "A project's deployments, the newest first",
+              "title": "Vercel deployments"
+            },
+            "vercel-deployments-by-state": {
+              "base": "from:\n  vercel.deployments:\n    project: ''\nviews:\n  - type: kanban\n    name: By state\n    groupBy:\n      property: state\n    order: [target, branch, creator, created]\n",
+              "summary": "A project's deployments on a board, from queued and building to ready or failed",
+              "title": "Vercel deployments by state"
+            },
+            "vercel-projects": {
+              "base": "from:\n  vercel.projects: {}\nviews:\n  - type: table\n    name: Projects\n    order: [state, framework, repository, production, updated]\n    sort:\n      - property: updated\n        direction: DESC\n",
+              "summary": "Your projects with the state of each one's latest deployment",
+              "title": "Vercel projects"
+            }
+          },
+          "label": "Vercel",
+          "views": {
+            "deployments": {
+              "choices": {
+                "project": "projects"
+              },
+              "filters": {
+                "state": [
+                  "is"
+                ]
+              },
+              "label": "Deployments",
+              "parameters": {
+                "project": "the project, by name",
+                "team": "the team's slug, or the token's own scope when left empty"
+              },
+              "required": [
+                "project"
+              ]
+            },
+            "projects": {
+              "finds": true,
+              "label": "Projects",
+              "parameters": {
+                "team": "the team's slug, or the token's own scope when left empty"
+              }
+            }
+          }
+        }
+      },
+      "auth": {
+        "vercel": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://vercel.com/account/tokens",
+            "scopes": "Choose the scope holding your projects: your own account or one team. A token can do everything its owner can there, so give it an expiry."
+          },
+          "environment": {
+            "VERCEL_TOKEN": "token"
+          },
+          "label": "Vercel",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/user/id"
+            ],
+            "url": "https://api.vercel.com/v2/user"
+          },
+          "why": "Read your deployments and projects, and let your agents use the Vercel API as you."
+        }
+      },
+      "category": "development",
+      "deployable": false,
+      "package": "vercel",
+      "summary": "Deployments and projects of your Vercel account or team",
+      "title": "Vercel",
+      "url": "https://vercel.com"
     },
     "vexa": {
       "category": "productivity",
