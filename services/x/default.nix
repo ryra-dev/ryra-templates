@@ -3,7 +3,7 @@
     title = "X";
     summary = "Search and read public posts on X (Twitter)";
     description = builtins.readFile ./README.md;
-    category = "tools";
+    category = "communication";
     url = "https://x.com";
     auth.x = {
       label = "X";

@@ -18,7 +18,7 @@
       carries = { at = ".codex/auth.json"; what = "your own Codex sign-in"; };
     };
     summary = "OpenAI's agent, signed in as whoever is using it";
-    category = "tools";
+    category = "ai";
     url = "https://developers.openai.com/codex/cli";
 
     optionRoot = [ ];

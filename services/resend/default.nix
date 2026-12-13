@@ -3,7 +3,7 @@
   meta = {
     title = "Resend";
     summary = "Connect your organization's email and domain management";
-    category = "email";
+    category = "communication";
     url = "https://resend.com";
     auth.resend = {
       label = "Resend";

@@ -3,7 +3,7 @@
     title = "Authelia";
     summary = "Optional shared sign-in and user directory";
     description = builtins.readFile ./README.md;
-    category = "productivity";
+    category = "network";
     url = "https://www.authelia.com";
     optionRoot = [ "ryra" "authelia" ];
     needs = [ "secrets" "backup" ];
