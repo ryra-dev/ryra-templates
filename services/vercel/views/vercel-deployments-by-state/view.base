@@ -1,0 +1,9 @@
+from:
+  vercel.deployments:
+    project: ''
+views:
+  - type: kanban
+    name: By state
+    groupBy:
+      property: state
+    order: [target, branch, creator, created]

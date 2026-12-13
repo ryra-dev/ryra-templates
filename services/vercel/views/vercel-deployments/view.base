@@ -1,0 +1,10 @@
+from:
+  vercel.deployments:
+    project: ''
+views:
+  - type: list
+    name: Deployments
+    order: [state, target, branch, creator, created]
+    sort:
+      - property: created
+        direction: DESC

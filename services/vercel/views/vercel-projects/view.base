@@ -1,0 +1,9 @@
+from:
+  vercel.projects: {}
+views:
+  - type: table
+    name: Projects
+    order: [state, framework, repository, production, updated]
+    sort:
+      - property: updated
+        direction: DESC
