@@ -1,0 +1,8 @@
+from:
+  hubspot.deals: {}
+views:
+  - type: kanban
+    name: Pipeline
+    groupBy:
+      property: stage
+    order: [amount, close, owner]

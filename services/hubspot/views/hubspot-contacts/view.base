@@ -1,0 +1,9 @@
+from:
+  hubspot.contacts: {}
+views:
+  - type: table
+    name: Contacts
+    order: [email, company, lifecycle, owner, updated]
+    sort:
+      - property: updated
+        direction: DESC
