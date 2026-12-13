@@ -10,9 +10,11 @@ const status = (answer: Answered): answer is { status: number; body: unknown } =
 
 // One request to a service's adapter as Ryra sends it, with a provider that answers from
 // `provider`. Gives what the adapter answered and every request the provider saw, in order.
+// Every environment value is a credential the answer must not hold, but for those named in
+// `shown`: a site or a shop's address, which a row's link is right to carry.
 export async function run(
   service: string, request: object, environment: Record<string, string>,
-  provider: (asked: Asked) => Answered,
+  provider: (asked: Asked) => Answered, shown: string[] = [],
 ): Promise<{ result: any; asked: Asked[] }> {
   const asked: Asked[] = [];
   const server = Bun.serve({
@@ -37,8 +39,8 @@ export async function run(
     child.stdin.end();
     const [out, err, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
     if (code !== 0 || err !== "") throw new Error(`adapter ${service} ended ${code}: ${err}`);
-    for (const secret of Object.values(environment)) {
-      if (out.includes(secret)) throw new Error(`adapter ${service} answered with a credential`);
+    for (const [name, secret] of Object.entries(environment)) {
+      if (!shown.includes(name) && out.includes(secret)) throw new Error(`adapter ${service} answered with a credential`);
     }
     return { result: JSON.parse(out).result, asked };
   } finally { await server.stop(true); }
