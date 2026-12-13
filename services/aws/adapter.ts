@@ -1,4 +1,4 @@
-import { AdapterError, credential, serve, stamp, type Column, type Row } from "../../adapters/src/index.ts";
+import { AdapterError, credential, serve, stamp, type Column, type FailureCode, type Row } from "../../adapters/src/index.ts";
 import { bytes, get } from "../../adapters/src/http.ts";
 
 const PAGE = 100;
@@ -72,13 +72,28 @@ const under = (element: Element | undefined, name: string) => element?.under.fin
 const items = (element: Element | undefined, name: string) => (under(element, name)?.under ?? []).filter((one) => one.name === "item");
 const text = (element: Element | undefined, name: string) => under(element, name)?.text || null;
 
+// What a 401 or 403 of EC2's is, from the code in its answer and not its status: it gives a key
+// it knows, signed with a wrong secret, the same 403 as a read that key may not make. Only
+// UnauthorizedOperation says the key is good and the read is what was refused, and Ryra takes
+// `denied` for credentials that work, so every other refusal is of the credentials.
+// https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html
+async function refusal(response: Response): Promise<FailureCode | undefined> {
+  if (response.status !== 401 && response.status !== 403) return undefined;
+  let code: string | null = null;
+  try {
+    const answer = under(parsed((await bytes(response, 64 * 1024)).toString("utf8")), "Response");
+    code = text(under(under(answer, "Errors"), "Error"), "Code");
+  } catch { /* An answer that is not EC2's names no code. */ }
+  return code === "UnauthorizedOperation" ? "denied" : "unauthorized";
+}
+
 await serve({
   "rows.list": async ({ view, parameters, next }) => {
     const region = parameters.region ?? "";
     if (view !== "instances" || !/^[a-z]{2,4}(-[a-z]+){1,3}-\d{1,2}$/.test(region)) throw new AdapterError("invalid_request");
     const query = `Action=DescribeInstances&MaxResults=${PAGE}${next === null ? "" : `&NextToken=${escaped(next)}`}&Version=2016-11-15`;
     const url = new URL(`https://ec2.${region}.amazonaws.com/?${query}`);
-    const response = await get(url, await signed(url, region));
+    const response = await get(url, await signed(url, region), refusal);
     if (!response.ok) { await response.body?.cancel(); throw new AdapterError("invalid_response"); }
     const answer = under(parsed((await bytes(response, 16 * 1024 * 1024)).toString("utf8")), "DescribeInstancesResponse");
     if (!answer) throw new AdapterError("invalid_response");

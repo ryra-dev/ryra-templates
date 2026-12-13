@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AdapterError } from "./index.ts";
+import { AdapterError, type FailureCode } from "./index.ts";
 
 export async function bytes(response: Response, limit: number): Promise<Buffer> {
   if (Number(response.headers.get("content-length")) > limit) throw new AdapterError("too_large");
@@ -25,7 +25,10 @@ export type Access = string | Record<string, string>;
 const access = (given?: Access): Record<string, string> =>
   given === undefined ? {} : typeof given === "string" ? { Authorization: `Bearer ${given}` } : given;
 
-export async function get(url: URL, token?: Access): Promise<Response> {
+// `named` says what a refusal is where its status does not, from what the provider wrote in it:
+// the failure, or nothing to leave it to the status. It is handed only an answer that will not be
+// asked for again.
+export async function get(url: URL, token?: Access, named?: (refusal: Response) => Promise<FailureCode | undefined>): Promise<Response> {
   const deadline = Date.now() + 30000;
   for (let attempt = 0; ; attempt++) {
     let response: Response | undefined;
@@ -41,8 +44,10 @@ export async function get(url: URL, token?: Access): Promise<Response> {
     const after = response?.headers.get("retry-after");
     const stated = after ? (/^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()) : NaN;
     const delay = Number.isNaN(stated) ? 250 * 2 ** attempt : Math.max(0, stated);
-    await response?.body?.cancel();
-    if (!retry || attempt >= 3 || Date.now() + delay >= deadline) throw new AdapterError(code);
+    const last = !retry || attempt >= 3 || Date.now() + delay >= deadline;
+    const said = last && response && named ? await named(response) : undefined;
+    if (!response?.bodyUsed) await response?.body?.cancel();
+    if (last) throw new AdapterError(said ?? code);
     await new Promise((resolve) => setTimeout(resolve, delay));
   }
 }

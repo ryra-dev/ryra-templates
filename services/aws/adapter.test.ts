@@ -250,7 +250,40 @@ test("a region that is not one, or an answer that is not EC2's, shows nothing ra
   const cut = await run("aws", { ...request, parameters: { region: "eu-west-1" } }, environment,
     () => new Response(sample.slice(0, sample.indexOf("</instancesSet>"))));
   expect(cut.result).toEqual({ operation: "error", code: "invalid_response" });
-  const denied = await run("aws", { ...request, parameters: { region: "eu-west-1" } }, environment,
-    () => new Response(null, { status: 403 }));
-  expect(denied.result).toEqual({ operation: "error", code: "denied" });
+});
+
+// EC2 answers a refused request as its reference writes one, a code and a message:
+// https://docs.aws.amazon.com/AWSEC2/latest/APIReference/errors-overview.html
+// The codes and what is said of each are those of its common client errors there, but for
+// SignatureDoesNotMatch, which AWS gives a key it knows whose secret is wrong, with the same
+// 403 as a read the key may not make.
+const refusal = (status: number, code: string, message: string) => () => new Response(
+  `<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+    <Errors>
+         <Error>
+           <Code>${code}</Code>
+           <Message>${message}</Message>
+         </Error>
+    </Errors>
+    <RequestID>ea966190-f9aa-478e-9ede-example</RequestID>
+</Response>`, { status, headers: { "Content-Type": "text/xml;charset=UTF-8" } });
+
+test("a refusal is of the credentials unless EC2 says it knows them and refused the read", async () => {
+  const answered = async (provider: () => Response) =>
+    (await run("aws", { operation: "rows.list", view: "instances", parameters: { region: "eu-west-1" }, next: null }, environment, provider)).result;
+  for (const [status, code, message] of [
+    [401, "AuthFailure", "The provided credentials could not be validated."],
+    [403, "SignatureDoesNotMatch", "The request signature we calculated does not match the signature you provided."],
+    [403, "InvalidClientTokenId", "The X.509 certificate or credentials provided do not exist in our records."],
+    [403, "IncompleteSignature", "The request signature does not conform to AWS standards."],
+    [403, "MissingAuthenticationToken", "The request must contain valid credentials."],
+    [403, "Blocked", "Your account is currently blocked."],
+  ] as const) {
+    expect(await answered(refusal(status, code, message))).toEqual({ operation: "error", code: "unauthorized" });
+  }
+  expect(await answered(refusal(403, "UnauthorizedOperation", "You are not authorized to perform this operation.")))
+    .toEqual({ operation: "error", code: "denied" });
+  // Nothing EC2 wrote, so nothing says the credentials are known.
+  expect(await answered(() => new Response(null, { status: 403 }))).toEqual({ operation: "error", code: "unauthorized" });
 });
