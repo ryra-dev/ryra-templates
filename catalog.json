@@ -72,6 +72,91 @@
       "title": "Apollo",
       "url": "https://www.apollo.io"
     },
+    "apple": {
+      "adapters": {
+        "apple": {
+          "command": [
+            "ryra-adapter-apple"
+          ],
+          "connection": "apple",
+          "label": "Apple Developer",
+          "views": {
+            "apps": {
+              "label": "Apps in App Store Connect",
+              "parameters": {}
+            },
+            "bundle-ids": {
+              "adds": [
+                "name",
+                "platform"
+              ],
+              "label": "Bundle IDs",
+              "parameters": {}
+            },
+            "capabilities": {
+              "adds": [],
+              "choices": {
+                "bundle": "bundle-ids"
+              },
+              "label": "Capabilities of a bundle ID",
+              "parameters": {
+                "bundle": "the bundle ID, by its identifier, such as com.example.app"
+              },
+              "required": [
+                "bundle"
+              ]
+            },
+            "certificates": {
+              "label": "Signing certificates",
+              "parameters": {}
+            },
+            "profiles": {
+              "adds": [
+                "type",
+                "bundle",
+                "certificates"
+              ],
+              "label": "Provisioning profiles",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "apple": {
+          "connect": {
+            "fields": [
+              "issuer_id",
+              "key_id",
+              "private_key"
+            ],
+            "kind": "token",
+            "page": "https://appstoreconnect.apple.com/access/integrations/api",
+            "scopes": "1. Under Team Keys, generate a key for Ryra. App Manager covers apps, bundle IDs and profiles; Developer is enough to look.\n2. Save the Issuer ID shown above the keys and the new key's Key ID below.\n3. Download the key, which Apple offers once, and paste the whole contents of the .p8 file below.\n"
+          },
+          "environment": {
+            "APP_STORE_CONNECT_API_KEY_ISSUER_ID": "issuer_id",
+            "APP_STORE_CONNECT_API_KEY_KEY": "private_key",
+            "APP_STORE_CONNECT_API_KEY_KEY_ID": "key_id"
+          },
+          "label": "Apple Developer",
+          "organization_owned": true,
+          "verify": {
+            "adapter": "apple",
+            "view": "bundle-ids"
+          },
+          "why": "Let your agents and tools manage your team's apps, bundle IDs and signing with an App Store Connect API key."
+        }
+      },
+      "deployable": false,
+      "package": "apple",
+      "summary": "Your team's apps, bundle IDs, certificates and provisioning profiles",
+      "tags": [
+        "development"
+      ],
+      "title": "Apple Developer",
+      "url": "https://developer.apple.com"
+    },
     "atlassian": {
       "adapters": {
         "jira": {
@@ -1226,6 +1311,69 @@
       ],
       "title": "Google Workspace",
       "url": "https://workspace.google.com"
+    },
+    "google-play": {
+      "adapters": {
+        "google-play": {
+          "command": [
+            "ryra-adapter-google-play"
+          ],
+          "connection": "google-play",
+          "label": "Google Play",
+          "views": {
+            "listings": {
+              "adds": [
+                "name",
+                "short",
+                "full"
+              ],
+              "label": "Store listing of an app, by language",
+              "parameters": {
+                "package": "the app, by its package name, such as com.example.app"
+              },
+              "required": [
+                "package"
+              ]
+            },
+            "releases": {
+              "label": "Releases of an app, by track",
+              "parameters": {
+                "package": "the app, by its package name, such as com.example.app"
+              },
+              "required": [
+                "package"
+              ]
+            }
+          }
+        }
+      },
+      "auth": {
+        "google-play": {
+          "connect": {
+            "fields": [
+              "service_account_key"
+            ],
+            "kind": "token",
+            "page": "https://console.cloud.google.com/iam-admin/serviceaccounts",
+            "scopes": "1. In Google Cloud, enable the Google Play Android Developer API and create a service account for Ryra. It needs no roles there.\n2. Under Keys, add a key of type JSON. Google downloads it as a file.\n3. In Play Console, under Users and permissions, invite the service account's email address and give it only the apps and permissions its work needs, such as releasing to testing tracks and managing the store presence.\n4. Paste the whole contents of the key file below, then delete the file.\n"
+          },
+          "environment": {
+            "ANDROID_PUBLISHER_CREDENTIALS": "service_account_key",
+            "SUPPLY_JSON_KEY_DATA": "service_account_key"
+          },
+          "label": "Google Play",
+          "organization_owned": true,
+          "why": "Let your agents and tools read and publish your apps on Google Play as a service account of your organization."
+        }
+      },
+      "deployable": false,
+      "package": "google-play",
+      "summary": "Your apps on Google Play: their releases and store listings",
+      "tags": [
+        "development"
+      ],
+      "title": "Google Play",
+      "url": "https://play.google.com/console"
     },
     "grafana": {
       "deployable": true,

@@ -1,7 +1,7 @@
 import { createServer, type ServerResponse } from "node:http";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { AdapterError, FailureCode, z } from "./index.ts";
-import { bytes } from "./http.ts";
+import { bytes, httpsHost } from "./http.ts";
 
 export const AuthInput = z.strictObject({ version: z.literal(1), request: z.discriminatedUnion("operation", [
   z.strictObject({ operation: z.literal("auth.login"), configuration: z.record(z.string(), z.string()) }),
@@ -170,4 +170,46 @@ export async function authorize(
     server.close();
     server.closeIdleConnections();
   }
+}
+
+// What is read of the key file Google downloads for a service account.
+const ServiceAccountKey = z.object({
+  type: z.literal("service_account"),
+  client_email: z.string().min(1),
+  private_key: z.string().min(1),
+  private_key_id: z.string().optional(),
+  token_uri: z.string(),
+});
+const ServiceAccountToken = z.object({ access_token: z.string().min(1), token_type: z.string() });
+
+const base64url = (value: string | ArrayBuffer) =>
+  Buffer.from(typeof value === "string" ? value : new Uint8Array(value)).toString("base64url");
+
+// An access token for a Google service account, from the key file Google downloads for it: an
+// assertion signed with its key, exchanged where the key says, which has to be Google.
+export async function serviceAccount(file: string, scopes: string): Promise<string> {
+  const read = ServiceAccountKey.safeParse((() => { try { return JSON.parse(file); } catch { return null; } })());
+  if (!read.success) throw new AdapterError("unauthorized");
+  const key = read.data;
+  if (!httpsHost(key.token_uri, (host) => host === "oauth2.googleapis.com" || host === "accounts.google.com")) {
+    throw new AdapterError("unauthorized");
+  }
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = [
+    { alg: "RS256", typ: "JWT", kid: key.private_key_id },
+    { iss: key.client_email, scope: scopes, aud: key.token_uri, iat: now, exp: now + 3600 },
+  ].map((part) => base64url(JSON.stringify(part))).join(".");
+  let signature: ArrayBuffer;
+  try {
+    const signer = await crypto.subtle.importKey(
+      "pkcs8", Buffer.from(key.private_key.replace(/-----[A-Z ]+-----|\s/g, ""), "base64"),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"],
+    );
+    signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", signer, new TextEncoder().encode(unsigned));
+  } catch { throw new AdapterError("unauthorized"); }
+  const granted = await post(key.token_uri, new URLSearchParams({
+    grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${base64url(signature)}`,
+  }), ServiceAccountToken);
+  if (granted.token_type.toLowerCase() !== "bearer") throw new AdapterError("invalid_response");
+  return granted.access_token;
 }

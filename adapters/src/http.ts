@@ -74,7 +74,7 @@ export async function send<T extends z.ZodType>(url: URL, token: Access, body: o
   } catch { throw new AdapterError("unavailable"); }
   if (!response.ok) {
     await response.body?.cancel();
-    const code = ({ 401: "unauthorized", 403: "denied", 404: "not_found", 410: "denied", 422: "invalid_request", 429: "rate_limited" } as const)[response.status as 401 | 403 | 404 | 410 | 422 | 429];
+    const code = ({ 401: "unauthorized", 403: "denied", 404: "not_found", 409: "invalid_request", 410: "denied", 422: "invalid_request", 429: "rate_limited" } as const)[response.status as 401 | 403 | 404 | 409 | 410 | 422 | 429];
     throw new AdapterError(code ?? "unavailable");
   }
   const value = schema.safeParse(JSON.parse((await bytes(response, 2 * 1024 * 1024)).toString("utf8")));
