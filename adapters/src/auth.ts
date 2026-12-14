@@ -88,7 +88,7 @@ type Callback = { code: string; verifier: string; redirect: string };
 const escape = (value: string) => value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] ?? ""));
 
 export async function authorize(
-  url: URL,
+  url: URL | ((redirect: string) => Promise<URL>),
   complete: (callback: Callback) => Promise<Authorization | Selection>,
   options: { port?: number; host?: "localhost" | "127.0.0.1"; path?: string } = {},
 ): Promise<Authorization> {
@@ -158,6 +158,7 @@ export async function authorize(
     const address = server.address();
     if (!address || typeof address === "string") throw new AdapterError("unavailable");
     redirect = `http://${options.host ?? "127.0.0.1"}:${address.port}${path}`;
+    if (typeof url === "function") url = await url(redirect);
     url.searchParams.set("redirect_uri", redirect);
     url.searchParams.set("state", state);
     url.searchParams.set("code_challenge", createHash("sha256").update(verifier).digest("base64url"));
@@ -170,6 +171,53 @@ export async function authorize(
     server.close();
     server.closeIdleConnections();
   }
+}
+
+const Registered = z.object({ client_id: z.string().min(1) });
+const Granted = z.object({
+  access_token: z.string().min(1), token_type: z.string().optional(),
+  expires_in: z.number().int().positive().optional(), refresh_token: z.string().min(1).optional(),
+});
+const Kept = z.object({ client_id: z.string().min(1), refresh_token: z.string().min(1) });
+
+// The sign-in of a provider where a client registers itself (RFC 7591), so no publisher has to
+// have registered one. Each sign-in registers a client for the exact address it listens on:
+// providers differ on whether a loopback port may vary from the registered one. `check` is an
+// authenticated read that throws when the provider does not take the token.
+export function selfRegistered(provider: {
+  register: string; authorize: string; token: string; field: string; scope?: string;
+  check: (access: string) => Promise<unknown>;
+}): AuthHandlers {
+  async function exchange(client_id: string, form: Record<string, string>, held?: string): Promise<Authorization> {
+    const granted = await post(provider.token, new URLSearchParams({ client_id, ...form }), Granted);
+    if (granted.token_type && granted.token_type.toLowerCase() !== "bearer") throw new AdapterError("invalid_response");
+    await provider.check(granted.access_token);
+    const refresh_token = granted.refresh_token ?? held;
+    return {
+      fields: { [provider.field]: granted.access_token },
+      state: refresh_token ? { client_id, refresh_token } : { client_id },
+      expires_at: granted.expires_in ? Math.floor(Date.now() / 1000) + granted.expires_in : null,
+    };
+  }
+  return {
+    async login() {
+      let client_id = "";
+      return authorize(async (redirect) => {
+        ({ client_id } = await post(provider.register, {
+          client_name: "Ryra", redirect_uris: [redirect], grant_types: ["authorization_code", "refresh_token"],
+          response_types: ["code"], token_endpoint_auth_method: "none", ...(provider.scope ? { scope: provider.scope } : {}),
+        }, Registered));
+        const url = new URL(provider.authorize);
+        url.search = new URLSearchParams({ client_id, response_type: "code", ...(provider.scope ? { scope: provider.scope } : {}) }).toString();
+        return url;
+      }, ({ code, verifier, redirect }) => exchange(client_id, { grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: redirect }), { path: "/callback" });
+    },
+    async refresh(value) {
+      const kept = Kept.safeParse(value);
+      if (!kept.success) throw new AdapterError("unauthorized");
+      return exchange(kept.data.client_id, { grant_type: "refresh_token", refresh_token: kept.data.refresh_token }, kept.data.refresh_token);
+    },
+  };
 }
 
 // What is read of the key file Google downloads for a service account.

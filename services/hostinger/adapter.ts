@@ -1,4 +1,5 @@
 import { AdapterError, credential, serve, stamp, z, type Column, type Row } from "../../adapters/src/index.ts";
+import { selfRegistered, serveAuth } from "../../adapters/src/auth.ts";
 import { json } from "../../adapters/src/http.ts";
 
 const API = "https://developers.hostinger.com";
@@ -48,7 +49,14 @@ const read = <T extends z.ZodType>(path: string, item: T) =>
 
 // Hostinger answers each list whole. A machine names its data centre by number, so the centres
 // are read beside the machines for the city each one is in.
-await serve({
+const signIn = selfRegistered({
+  register: "https://auth.hostinger.com/api/external/v1/oauth-server/register",
+  authorize: "https://auth.hostinger.com/api/external/v1/oauth-server/authorize",
+  token: "https://auth.hostinger.com/api/external/v1/oauth-server/token", field: "token",
+  check: (access) => json(new URL("/api/vps/v1/data-centers", API), access, z.array(z.unknown())),
+});
+
+await (process.argv[2] === "auth" ? serveAuth(signIn) : serve({
   "rows.list": async ({ view, next }) => {
     if (next !== null) throw new AdapterError("invalid_request");
     if (view === "servers") {
@@ -83,4 +91,4 @@ await serve({
     }
     throw new AdapterError("invalid_request");
   },
-});
+}));

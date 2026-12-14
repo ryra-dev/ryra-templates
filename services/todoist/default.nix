@@ -44,6 +44,7 @@
         headers.Authorization = "Bearer {token}";
         present = [ "/id" "/email" ];
       };
+      driver.command = [ "ryra-adapter-todoist" "auth" ];
       environment.TODOIST_API_TOKEN = "token";
     };
   };

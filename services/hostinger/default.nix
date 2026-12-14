@@ -37,6 +37,7 @@
         headers.Authorization = "Bearer {token}";
         present = [ "/0/id" ];
       };
+      driver.command = [ "ryra-adapter-hostinger" "auth" ];
       environment.HOSTINGER_API_TOKEN = "token";
     };
   };

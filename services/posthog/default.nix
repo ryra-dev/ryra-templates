@@ -15,10 +15,12 @@ let
       headers.Authorization = "Bearer {api_key}";
       present = [ "/uuid" ];
     };
+    driver.command = [ "ryra-adapter-posthog" region ];
     environment.POSTHOG_PERSONAL_API_KEY = "api_key";
   };
 in
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "posthog"; };
   meta = {
     title = "PostHog";
     summary = "Product analytics, feature flags and experiments, for your agents to use as you";

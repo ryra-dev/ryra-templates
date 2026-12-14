@@ -5,9 +5,11 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 
 fn call(root: &Path, preload: &Path, service: &str, request: &str) -> String {
+    // A service may be followed by the argument its adapter takes, as in `todoist auth`.
+    let (service, argument) = service.split_once(' ').map_or((service, None), |(service, argument)| (service, Some(argument)));
     let mut child = Command::new("bun")
         .args(["--no-install", "--preload"])
-        .arg(preload).arg(root.join(format!("services/{service}/adapter.ts")))
+        .arg(preload).arg(root.join(format!("services/{service}/adapter.ts"))).args(argument)
         .env("GOOGLE_ACCESS_TOKEN", "private-test-token")
         .env("MICROSOFT_ACCESS_TOKEN", "private-test-token")
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
@@ -101,11 +103,11 @@ process.stdout.write = (chunk, ...args) => {{
             assert!(!url.starts_with("https://attacker.example"));
             if url.ends_with("/oauth/register") {
                 assert!(!bearer);
-                assert!(body.contains("http://127.0.0.1/"));
+                assert!(body.contains("http://127.0.0.1"));
                 response(&mut stream, "200 OK", "", r#"{"client_id":"11111111-2222-4333-8444-555555555555"}"#);
                 continue;
             }
-            if url.contains("/oauth/token") || url.contains("/oauth2/token") {
+            if url.contains("/oauth/token") || url.contains("/oauth2/token") || url.ends_with("/oauth/access_token") {
                 assert!(!bearer);
                 assert!(body.contains("client_id="));
                 let scope = if url.contains("resend.com") { "full_access" } else { "zone:read offline_access" };
@@ -115,6 +117,11 @@ process.stdout.write = (chunk, ...args) => {{
             if url.contains("api.resend.com/domains") {
                 assert!(bearer);
                 response(&mut stream, "200 OK", "", r#"{"data":[]}"#);
+                continue;
+            }
+            if url == "https://api.todoist.com/api/v1/user" {
+                assert!(bearer);
+                response(&mut stream, "200 OK", "", r#"{"id":"1"}"#);
                 continue;
             }
             if url.contains("api.cloudflare.com/client/v4/accounts") {
@@ -170,6 +177,7 @@ process.stdout.write = (chunk, ...args) => {{
     for (service, configuration, read) in [
         ("resend", "{}", "https://api.resend.com/domains?limit=1"),
         ("cloudflare", r#"{"client_id":"publisher","scopes":"zone:read"}"#, "https://api.cloudflare.com/client/v4/accounts?per_page=50&page=1"),
+        ("todoist auth", "{}", "https://api.todoist.com/api/v1/user"),
     ] {
         let before = seen.lock().expect("seen").len();
         let result = call(&root, &path, service, &format!(r#"{{"version":1,"request":{{"operation":"auth.login","configuration":{configuration}}}}}"#));

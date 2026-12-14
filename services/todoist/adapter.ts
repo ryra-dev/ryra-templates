@@ -1,4 +1,5 @@
 import { AdapterError, credential, serve, z, type Column, type Condition, type Row } from "../../adapters/src/index.ts";
+import { selfRegistered, serveAuth } from "../../adapters/src/auth.ts";
 import { json, send } from "../../adapters/src/http.ts";
 
 const API = "https://api.todoist.com/api/v1";
@@ -142,7 +143,13 @@ async function projects(words: string | undefined, next: string | null) {
   return { operation: "rows.list" as const, columns, rows, next: read.next_cursor };
 }
 
-await serve({
+const signIn = selfRegistered({
+  register: "https://api.todoist.com/oauth/register", authorize: "https://app.todoist.com/oauth/authorize",
+  token: "https://api.todoist.com/oauth/access_token", field: "token", scope: "data:read_write",
+  check: (access) => json(new URL(`${API}/user`), access, z.object({ id: z.string() })),
+});
+
+await (process.argv[2] === "auth" ? serveAuth(signIn) : serve({
   "rows.list": async ({ view, parameters, where, words, next }) => {
     if (view === "projects") return projects(words, next);
     if (view !== "tasks") throw new AdapterError("invalid_request");
@@ -178,4 +185,4 @@ await serve({
     const sectionName = new Map(section_id && typeof section === "string" ? [[section_id, section]] : []);
     return { operation: "rows.add", row: taskRow(task, projectName, sectionName) };
   },
-});
+}));

@@ -104,6 +104,8 @@ fields. `expires_at` is Unix seconds, or `null` for credentials without expiry.
 Verify identity and permissions with a real authenticated read before returning.
 Refresh must preserve that identity and refuse broader permissions.
 
+Where the provider lets a client register itself (RFC 7591), `selfRegistered` is the
+whole sign-in and no publisher registration is needed: `services/todoist/adapter.ts`.
 `authorize` runs a loopback callback with PKCE and state checks and opens one
 browser URL. `openBrowser` also supports hosted authorization or a device flow's
 complete verification URL. A flow requiring a separate user code must provide

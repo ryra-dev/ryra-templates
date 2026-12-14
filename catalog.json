@@ -1648,6 +1648,12 @@
             "page": "https://hpanel.hostinger.com/profile/api",
             "scopes": "A token can do everything its owner can in the account, purchases included, so give it an expiry."
           },
+          "driver": {
+            "command": [
+              "ryra-adapter-hostinger",
+              "auth"
+            ]
+          },
           "environment": {
             "HOSTINGER_API_TOKEN": "token"
           },
@@ -2479,6 +2485,12 @@
             "page": "https://eu.posthog.com/settings/user-api-keys",
             "scopes": "Choose the scopes your agents need, and include User: Read so Ryra can check the key. Your PostHog address shows the cloud you are in."
           },
+          "driver": {
+            "command": [
+              "ryra-adapter-posthog",
+              "eu"
+            ]
+          },
           "environment": {
             "POSTHOG_PERSONAL_API_KEY": "api_key"
           },
@@ -2503,6 +2515,12 @@
             "page": "https://us.posthog.com/settings/user-api-keys",
             "scopes": "Choose the scopes your agents need, and include User: Read so Ryra can check the key. Your PostHog address shows the cloud you are in."
           },
+          "driver": {
+            "command": [
+              "ryra-adapter-posthog",
+              "us"
+            ]
+          },
           "environment": {
             "POSTHOG_PERSONAL_API_KEY": "api_key"
           },
@@ -2520,6 +2538,7 @@
         }
       },
       "deployable": false,
+      "package": "posthog",
       "summary": "Product analytics, feature flags and experiments, for your agents to use as you",
       "tags": [
         "development"
@@ -2888,6 +2907,12 @@
             "kind": "token",
             "page": "https://app.todoist.com/app/settings/integrations/developer",
             "scopes": "Copy the API token. It reaches every project of your account."
+          },
+          "driver": {
+            "command": [
+              "ryra-adapter-todoist",
+              "auth"
+            ]
           },
           "environment": {
             "TODOIST_API_TOKEN": "token"
