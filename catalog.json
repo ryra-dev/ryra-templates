@@ -1358,6 +1358,43 @@
       "title": "Google Workspace",
       "url": "https://workspace.google.com"
     },
+    "google-maps": {
+      "auth": {
+        "google-maps": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://console.cloud.google.com/google/maps-apis/credentials",
+            "scopes": "Create an API key in a Google Cloud project with billing, and enable Places API (New) there along with what else you want asked, such as Routes API and Geocoding API. Restrict the key to those APIs."
+          },
+          "environment": {
+            "GOOGLE_MAPS_API_KEY": "api_key"
+          },
+          "label": "Google Maps",
+          "organization_owned": true,
+          "verify": {
+            "headers": {
+              "X-Goog-Api-Key": "{api_key}",
+              "X-Goog-FieldMask": "id"
+            },
+            "present": [
+              "/id"
+            ],
+            "url": "https://places.googleapis.com/v1/places/ChIJj61dQgK6j4AR4GeTYWZsKWw"
+          },
+          "why": "Look up places, addresses and routes with your Google Maps Platform key. Google bills its project for what is asked beyond the free monthly use."
+        }
+      },
+      "deployable": false,
+      "summary": "Find places, addresses, routes and travel times with Google Maps",
+      "tags": [
+        "productivity"
+      ],
+      "title": "Google Maps",
+      "url": "https://mapsplatform.google.com"
+    },
     "google-play": {
       "adapters": {
         "google-play": {
