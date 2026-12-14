@@ -1355,7 +1355,7 @@
             ],
             "kind": "token",
             "page": "https://console.cloud.google.com/iam-admin/serviceaccounts",
-            "scopes": "1. In Google Cloud, enable the Google Play Android Developer API and create a service account for Ryra. It needs no roles there.\n2. Under Keys, add a key of type JSON. Google downloads it as a file.\n3. In Play Console, under Users and permissions, invite the service account's email address and give it only the apps and permissions its work needs, such as releasing to testing tracks and managing the store presence.\n4. Paste the whole contents of the key file below, then delete the file.\n"
+            "scopes": "1. In Google Cloud, enable the Google Play Android Developer API and create a service account for Ryra. It needs no roles there.\n2. Under Keys, add a key of type JSON. Google downloads it as a file. If Google answers that service account key creation is disabled, an organization policy blocks it: under IAM, with the organization selected, grant yourself the role Organization Policy Administrator, then under Organization Policies open iam.managed.disableServiceAccountKeyCreation with this project selected, override the parent's policy with a rule whose enforcement is off, and add the key again.\n3. In Play Console, under Users and permissions, invite the service account's email address and give it only the apps and permissions its work needs, such as releasing to testing tracks and managing the store presence.\n4. Paste the whole contents of the key file below, then delete the file.\n"
           },
           "environment": {
             "ANDROID_PUBLISHER_CREDENTIALS": "service_account_key",
