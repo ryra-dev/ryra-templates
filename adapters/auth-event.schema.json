@@ -97,16 +97,24 @@
               "const": "error"
             },
             "code": {
-              "type": "string",
-              "enum": [
-                "unauthorized",
-                "denied",
-                "not_found",
-                "rate_limited",
-                "invalid_request",
-                "invalid_response",
-                "too_large",
-                "unavailable"
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "unauthorized",
+                    "denied",
+                    "not_found",
+                    "rate_limited",
+                    "invalid_request",
+                    "invalid_response",
+                    "too_large",
+                    "unavailable"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "const": "busy"
+                }
               ]
             }
           },

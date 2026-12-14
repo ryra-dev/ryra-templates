@@ -3,9 +3,9 @@ import { authorize, post, required, serveAuth, type Authorization } from "../../
 import { bytes, get, httpsHost, send } from "../../adapters/src/http.ts";
 
 const API = "https://api.dropboxapi.com/";
-// Dropbox takes only a redirect address registered with the app, so the sign-in listens on this
-// one port rather than any free one.
-const PORT = 53134;
+// Dropbox takes only a redirect address registered with the app, so the sign-in listens on one
+// port rather than any free one: the port Cloudflare's does, with its own path.
+const RETURN = { port: 8977, host: "localhost", path: "/oauth/dropbox/callback" } as const;
 
 const Entry = z.discriminatedUnion(".tag", [
   z.object({ ".tag": z.literal("file"), id: z.string(), name: z.string(), path_display: z.string().optional(), size: z.number().int().nonnegative(), is_downloadable: z.boolean().optional() }),
@@ -119,7 +119,7 @@ async function signIn(): Promise<void> {
         if (!tokens.refresh_token) throw new AdapterError("unauthorized");
         const who = await account(tokens.access_token);
         return connected(tokens, who.email, { client_id, scopes, refresh_token: tokens.refresh_token, account_id: who.account_id });
-      }, { port: PORT, host: "localhost" });
+      }, RETURN);
     },
     async refresh(state) {
       const saved = Saved.safeParse(state);

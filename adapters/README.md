@@ -115,6 +115,8 @@ and how initial private credentials are obtained; private values never go in Nix
 
 Authentication uses one stdin request and newline-delimited JSON events on
 stdout: optional `open` and `progress`, then `connected` or `error`, then exit.
+An `error` of `busy` says the address the sign-in returns to is taken, which only
+a sign-in on a registered port can meet.
 `progress("waiting")` and `progress("verifying")` update the login status;
 `authorize` sends these around its callback and account selection automatically.
 Ryra requires a

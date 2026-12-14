@@ -16,7 +16,7 @@ export const AuthEvent = z.strictObject({ version: z.literal(1), event: z.discri
   z.strictObject({ kind: z.literal("progress"), stage: z.enum(["waiting", "verifying"]) }),
   z.strictObject({ kind: z.literal("open"), url: z.url() }),
   Authorization.extend({ kind: z.literal("connected") }),
-  z.strictObject({ kind: z.literal("error"), code: FailureCode }),
+  z.strictObject({ kind: z.literal("error"), code: z.union([FailureCode, z.literal("busy")]) }),
 ]) });
 export type AuthInput = z.infer<typeof AuthInput>;
 export type AuthEvent = z.infer<typeof AuthEvent>;
@@ -24,6 +24,10 @@ export type AuthHandlers = {
   login: (configuration: Record<string, string>) => Promise<Authorization>;
   refresh: (state: z.infer<ReturnType<typeof z.json>>) => Promise<Authorization>;
 };
+
+// The address a sign-in returns to is taken, by another sign-in or another program. Only a
+// sign-in whose provider wants one registered port can meet it.
+class Busy extends Error {}
 
 function emit(event: z.infer<typeof AuthEvent>["event"]): void {
   process.stdout.write(JSON.stringify(AuthEvent.parse({ version: 1, event })) + "\n");
@@ -57,7 +61,7 @@ export async function serveAuth(handlers: AuthHandlers): Promise<void> {
       ? await handlers.login(request.configuration) : await handlers.refresh(request.state);
     emit({ kind: "connected", ...Authorization.parse(result) });
   } catch (error) {
-    emit({ kind: "error", code: error instanceof AdapterError ? error.code : "invalid_response" });
+    emit({ kind: "error", code: error instanceof Busy ? "busy" : error instanceof AdapterError ? error.code : "invalid_response" });
   }
 }
 
@@ -154,7 +158,10 @@ export async function authorize(
   });
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(options.port ?? 0, "127.0.0.1", resolve); });
+    await new Promise<void>((resolve, reject) => {
+      server.once("error", (error: NodeJS.ErrnoException) => reject(error.code === "EADDRINUSE" ? new Busy() : error));
+      server.listen(options.port ?? 0, "127.0.0.1", resolve);
+    });
     const address = server.address();
     if (!address || typeof address === "string") throw new AdapterError("unavailable");
     redirect = `http://${options.host ?? "127.0.0.1"}:${address.port}${path}`;
