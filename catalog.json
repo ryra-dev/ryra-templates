@@ -87,8 +87,7 @@
             },
             "bundle-ids": {
               "adds": [
-                "name",
-                "platform"
+                "name"
               ],
               "label": "Bundle IDs",
               "parameters": {}

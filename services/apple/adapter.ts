@@ -180,7 +180,8 @@ await serve({
       if (!/^[A-Za-z0-9.-]{1,155}$/.test(title)) throw new AdapterError("invalid_request");
       const name = typeof values.name === "string" && values.name.trim() ? values.name.trim() : title.replaceAll(".", " ");
       const made = await send(new URL(`${API}/v1/bundleIds`), await token(), { data: {
-        type: "bundleIds", attributes: { identifier: title, name, platform: values.platform == null ? "IOS" : coded(values.platform) },
+        // Apple asks for a platform and registers every identifier as universal whatever it is.
+        type: "bundleIds", attributes: { identifier: title, name, platform: "IOS" },
       } }, z.object({ data: BundleId }));
       return { operation: "rows.add", row: bundleRow(made.data) };
     }

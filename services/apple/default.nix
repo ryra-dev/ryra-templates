@@ -16,9 +16,8 @@
       views.bundle-ids = {
         label = "Bundle IDs";
         parameters = { };
-        # A new one is registered under the identifier given as its title, for iOS unless
-        # `platform` says mac os or universal.
-        adds = [ "name" "platform" ];
+        # A new one is registered under the identifier given as its title.
+        adds = [ "name" ];
       };
       views.capabilities = {
         label = "Capabilities of a bundle ID";
