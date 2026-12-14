@@ -13,8 +13,8 @@ let
         <filename>$out/share/backgrounds/ryra/horizon-light.svg</filename>
         <filename-dark>$out/share/backgrounds/ryra/horizon-light.svg</filename-dark>
         <options>zoom</options>
-        <pcolor>#18181a</pcolor>
-        <scolor>#18181a</scolor>
+        <pcolor>#121213</pcolor>
+        <scolor>#121213</scolor>
       </wallpaper>
     </wallpapers>
     EOF
