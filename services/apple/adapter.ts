@@ -154,7 +154,8 @@ await serve({
     }
     if (view === "capabilities") {
       const bundle = next === null ? await bundleOf(parameters.bundle) : null;
-      const listed = await page(listing(`/v1/bundleIds/${encodeURIComponent(bundle?.id ?? "")}/bundleIdCapabilities`), next, Capability);
+      // Apple refuses `limit` on this one list, and answers it whole.
+      const listed = await page(new URL(`${API}/v1/bundleIds/${encodeURIComponent(bundle?.id ?? "")}/bundleIdCapabilities`), next, Capability);
       return answer(capabilityColumns, listed.data.map(capabilityRow), listed);
     }
     if (view === "certificates") {

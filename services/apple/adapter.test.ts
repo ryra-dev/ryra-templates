@@ -83,6 +83,14 @@ test("a capability is turned on for the bundle ID with exactly that identifier",
     relationships: { bundleId: { data: { type: "bundleIds", id: "7RQ6VB2DKS" } } },
   } });
   expect(added.result.row).toEqual({ id: "7RQ6VB2DKS_PUSH_NOTIFICATIONS", title: "push notifications", link: null, values: {} });
+
+  // Listed without `limit`, which Apple answers this one relationship's list with a 400 for.
+  const listed = await run("apple", { operation: "rows.list", view: "capabilities", parameters: { bundle: "com.example.app" }, next: null }, key(),
+    ({ url }) => url.pathname === "/v1/bundleIds" ? { data: [bundle("7RQ6VB2DKS", "com.example.app", "Example")] }
+      : { data: [{ type: "bundleIdCapabilities", id: "7RQ6VB2DKS_IN_APP_PURCHASE", attributes: { settings: null, capabilityType: "IN_APP_PURCHASE" } }] },
+    shown);
+  expect(listed.asked[1]?.url.href).toBe("https://api.appstoreconnect.apple.com/v1/bundleIds/7RQ6VB2DKS/bundleIdCapabilities");
+  expect(listed.result.rows.map((row: { title: string }) => row.title)).toEqual(["in app purchase"]);
 });
 
 test("a profile is made for a bundle ID and its certificates, and one Apple refuses says so", async () => {
