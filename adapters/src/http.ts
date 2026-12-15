@@ -63,13 +63,13 @@ export async function json<T extends z.ZodType>(url: URL, token: Access, schema:
 
 // One write, never retried: a request that reached the provider and lost its answer may have
 // made what it asked for, and asking again would make it twice.
-export async function send<T extends z.ZodType>(url: URL, token: Access, body: object, schema: T): Promise<z.output<T>> {
+async function write(url: URL, token: Access, method: string, body?: object): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, {
-      method: "POST", redirect: "manual", signal: AbortSignal.timeout(30000),
-      headers: { ...access(token), Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      method, redirect: "manual", signal: AbortSignal.timeout(30000),
+      headers: { ...access(token), Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch { throw new AdapterError("unavailable"); }
   if (!response.ok) {
@@ -77,9 +77,21 @@ export async function send<T extends z.ZodType>(url: URL, token: Access, body: o
     const code = ({ 400: "invalid_request", 401: "unauthorized", 403: "denied", 404: "not_found", 409: "invalid_request", 410: "denied", 422: "invalid_request", 429: "rate_limited" } as const)[response.status as 400 | 401 | 403 | 404 | 409 | 410 | 422 | 429];
     throw new AdapterError(code ?? "unavailable");
   }
+  return response;
+}
+
+// [`write`], answered with JSON that `schema` reads.
+export async function send<T extends z.ZodType>(url: URL, token: Access, body: object, schema: T, method = "POST"): Promise<z.output<T>> {
+  const response = await write(url, token, method, body);
   const value = schema.safeParse(JSON.parse((await bytes(response, 2 * 1024 * 1024)).toString("utf8")));
   if (!value.success) throw new AdapterError("invalid_response");
   return value.data;
+}
+
+// [`write`], whose answer says nothing beyond that it was done, as a delete's.
+export async function sent(url: URL, token: Access, method: string, body?: object): Promise<void> {
+  const response = await write(url, token, method, body);
+  await response.body?.cancel();
 }
 
 export function continuation(expected: URL, value: string): URL {

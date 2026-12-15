@@ -60,4 +60,27 @@ test("a pipeline's deals are on a board by stage in its order, and a new deal st
     properties: { dealname: "Acme renewal", pipeline: "default", dealstage: "qualifiedtobuy" }, associations: [],
   });
   expect(added.result.row.values.stage).toBe("Qualified to buy");
+
+  const removed = await run("hubspot", {
+    operation: "rows.remove", view: "deals", parameters: {}, id: "512",
+  }, environment, () => new Response(null, { status: 204 }));
+  expect(removed.asked[0]?.method).toBe("DELETE");
+  expect(removed.asked[0]?.url.pathname).toBe("/crm/objects/2026-03/0-3/512");
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+
+  const changed = await run("hubspot", {
+    operation: "rows.change", view: "deals", parameters: {}, id: "512", key: "stage", value: "Closed won",
+  }, environment, (asked) => asked.method === "PATCH"
+    ? { id: "512", properties: { dealstage: "closedwon" }, updatedAt: "2026-01-04T03:04:05Z" }
+    : asked.url.pathname.endsWith("/0-3/512") ? { ...deal, properties: { ...deal.properties, dealstage: "closedwon" } }
+      : provider(asked));
+  const patched = changed.asked.find((one) => one.method === "PATCH");
+  expect(patched?.url.pathname).toBe("/crm/objects/2026-03/0-3/512");
+  expect(patched?.body).toEqual({ properties: { dealstage: "closedwon" } });
+  expect(changed.result.row).toMatchObject({ title: "Acme renewal", values: { stage: "Closed won" } });
+  const refused = await run("hubspot", {
+    operation: "rows.change", view: "deals", parameters: {}, id: "512", key: "amount", value: 5,
+  }, environment, provider);
+  expect(refused.asked).toEqual([]);
+  expect(refused.result).toEqual({ operation: "error", code: "invalid_request" });
 });

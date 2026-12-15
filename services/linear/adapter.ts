@@ -25,6 +25,11 @@ function data<T>(read: { data?: T | null; errors?: { extensions?: { code?: strin
   return read.data;
 }
 
+// A POST, which Linear takes without the preflight header and which is never retried.
+async function mutate<T extends z.ZodType>(text: string, variables: object, shape: T): Promise<z.output<T>> {
+  return data(await send(new URL(API), { Authorization: credential("LINEAR_API_KEY") }, { query: text, variables }, answer(shape)));
+}
+
 async function query<T extends z.ZodType>(text: string, variables: object, shape: T): Promise<z.output<T>> {
   const url = new URL(API);
   url.searchParams.set("query", text);
@@ -225,12 +230,35 @@ await serve({
       ...(priority ? { priority: priorityNumber(priority) } : {}),
       ...(due ? { dueDate: due } : {}),
     };
-    const made = await send(new URL(API), { Authorization: credential("LINEAR_API_KEY") }, {
-      query: `mutation Create($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { ${FIELDS} } } }`,
-      variables: { input },
-    }, answer(z.object({ issueCreate: z.object({ success: z.boolean(), issue: Issue.nullable() }) })));
-    const issue = data(made).issueCreate.issue;
+    const made = await mutate(`mutation Create($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { ${FIELDS} } } }`,
+      { input }, z.object({ issueCreate: z.object({ success: z.boolean(), issue: Issue.nullable() }) }));
+    const issue = made.issueCreate.issue;
     if (!issue) throw new AdapterError("invalid_response");
     return { operation: "rows.add", row: row(issue) };
   },
+  "rows.remove": async ({ view, id }) => {
+    const issue = issueId(view, id);
+    const done = await mutate(`mutation Delete($id: String!) { issueDelete(id: $id) { success } }`, { id: issue },
+      z.object({ issueDelete: z.object({ success: z.boolean() }) }));
+    if (!done.issueDelete.success) throw new AdapterError("invalid_response");
+    return { operation: "rows.remove" };
+  },
+  // To a status of the issue's own team, by its name.
+  "rows.change": async ({ view, id, key, value }) => {
+    const issue = issueId(view, id);
+    if (key !== "state" || typeof value !== "string") throw new AdapterError("invalid_request");
+    const found = await query(`query States($id: String!) { issue(id: $id) { team { states(first: 100) { nodes { id name type position } } } } }`,
+      { id: issue }, z.object({ issue: z.object({ team: z.object({ states: nodes(State) }) }) }));
+    const stateId = found.issue.team.states.nodes.find((one) => one.name === value)?.id;
+    if (!stateId) throw new AdapterError("invalid_request");
+    const changed = await mutate(`mutation Update($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { ${FIELDS} } } }`,
+      { id: issue, input: { stateId } }, z.object({ issueUpdate: z.object({ success: z.boolean(), issue: Issue.nullable() }) }));
+    if (!changed.issueUpdate.issue) throw new AdapterError("invalid_response");
+    return { operation: "rows.change", row: row(changed.issueUpdate.issue) };
+  },
 });
+
+function issueId(view: string, id: string): string {
+  if (view !== "issues" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) throw new AdapterError("invalid_request");
+  return id;
+}

@@ -57,4 +57,26 @@ test("a team's issues are narrowed by Linear in its workflow's order, and a new 
     input: { teamId: team.id, title: "Crash on start", labelIds: ["l-bug"], stateId: "s-todo", priority: 1 },
   });
   expect(added.result.row.values.state).toBe("Todo");
+
+  const removed = await run("linear", {
+    operation: "rows.remove", view: "issues", parameters: { team: "ENG" }, id: issue.id,
+  }, environment, () => ({ data: { issueDelete: { success: true } } }));
+  expect(removed.asked[0]?.method).toBe("POST");
+  expect((removed.asked[0]?.body as { query: string }).query).toContain("issueDelete(id: $id)");
+  expect((removed.asked[0]?.body as { variables: unknown }).variables).toEqual({ id: issue.id });
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+
+  const changed = await run("linear", {
+    operation: "rows.change", view: "issues", parameters: { team: "ENG" }, id: issue.id, key: "state", value: "Done",
+  }, environment, ({ method }) => method === "GET"
+    ? { data: { issue: { team: { states: team.states } } } }
+    : { data: { issueUpdate: { success: true, issue: { ...issue, state: { name: "Done" } } } } });
+  expect(variables(changed.asked[0])).toEqual({ id: issue.id });
+  expect((changed.asked[1]?.body as { variables: unknown }).variables).toEqual({ id: issue.id, input: { stateId: "s-done" } });
+  expect(changed.result.row.values.state).toBe("Done");
+  const refused = await run("linear", {
+    operation: "rows.change", view: "issues", parameters: { team: "ENG" }, id: issue.id, key: "priority", value: "High",
+  }, environment, () => ({}));
+  expect(refused.asked).toEqual([]);
+  expect(refused.result).toEqual({ operation: "error", code: "invalid_request" });
 });

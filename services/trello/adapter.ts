@@ -152,4 +152,26 @@ await serve({
     const card = await send(url, access(), {}, Card);
     return { operation: "rows.add", row: row(card) };
   },
+  "rows.remove": async ({ view, id }) => {
+    const url = cardUrl(view, id);
+    url.searchParams.set("closed", "true");
+    await send(url, access(), {}, Card, "PUT");
+    return { operation: "rows.remove" };
+  },
+  // To the bottom of the board's list by that name.
+  "rows.change": async ({ view, parameters, id, key, value }) => {
+    const url = cardUrl(view, id);
+    if (key !== "list" || typeof value !== "string") throw new AdapterError("invalid_request");
+    const { ordered, row } = await parts(await boardNamed(parameters.board));
+    const into = ordered.find((one) => one.name === value);
+    if (!into) throw new AdapterError("invalid_request");
+    url.searchParams.set("idList", into.id);
+    url.searchParams.set("pos", "bottom");
+    return { operation: "rows.change", row: row(await send(url, access(), {}, Card, "PUT")) };
+  },
 });
+
+function cardUrl(view: string, id: string): URL {
+  if (view !== "cards" || !Id.safeParse(id).success) throw new AdapterError("invalid_request");
+  return new URL(`${API}/cards/${id}`);
+}

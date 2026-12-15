@@ -1,5 +1,5 @@
 import { AdapterError, credential, serve, z, type Column, type Row } from "../../adapters/src/index.ts";
-import { json, send } from "../../adapters/src/http.ts";
+import { json, send, sent } from "../../adapters/src/http.ts";
 
 // 2026-12-01 answers only a page's title in a list unless every property is named, so this
 // version, which answers them all, is pinned.
@@ -279,4 +279,26 @@ await serve({
     const page = "properties" in made ? made : await json(new URL(`${API}/pages/${made.id}`), access(), Page);
     return { operation: "rows.add", row: rowOf(page, shown) };
   },
+  "rows.remove": async ({ view, id }) => {
+    await sent(pageUrl(view, id), access(), "PATCH", { in_trash: true });
+    return { operation: "rows.remove" };
+  },
+  // The select or status a board is grouped by, by the option's name.
+  "rows.change": async ({ view, parameters, id, key, value }) => {
+    const url = pageUrl(view, id);
+    if (key !== "status" || typeof value !== "string") throw new AdapterError("invalid_request");
+    const shown = columnsOf(await sourceOf(view, parameters));
+    const one = shown.find((each) => each.column.key === key);
+    const kind = one?.property.type;
+    if (!one || (kind !== "select" && kind !== "status")) throw new AdapterError("invalid_request");
+    const changed = await send(url, access(), { properties: { [one.property.id]: { [kind]: { name: value } } } },
+      z.union([Page, Partial]), "PATCH");
+    const page = "properties" in changed ? changed : await json(url, access(), Page);
+    return { operation: "rows.change", row: rowOf(page, shown) };
+  },
 });
+
+function pageUrl(view: string, id: string): URL {
+  if (view !== "pages" || !ID.test(id)) throw new AdapterError("invalid_request");
+  return new URL(`${API}/pages/${id}`);
+}

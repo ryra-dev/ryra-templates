@@ -86,4 +86,26 @@ test("a database named in a view lists its pages with its own columns, and takes
     properties: { title: { title: [{ text: { content: "Write the report" } }] }, "Bx%3D": { status: { name: "In progress" } } },
   });
   expect(added.result.row.id).toBe(page.id);
+
+  const removed = await run("notion", {
+    operation: "rows.remove", view: "pages", parameters: { database: source.id }, id: page.id,
+  }, environment, () => ({ ...page, in_trash: true }));
+  expect(removed.asked[0]?.method).toBe("PATCH");
+  expect(removed.asked[0]?.url.pathname).toBe(`/v1/pages/${page.id}`);
+  expect(removed.asked[0]?.body).toEqual({ in_trash: true });
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+
+  const done = { ...page, properties: { ...page.properties, Status: { id: "Bx%3D", type: "status", status: { id: "done", name: "Done", color: "green" } } } };
+  const changed = await run("notion", {
+    operation: "rows.change", view: "pages", parameters: { database: source.id }, id: page.id, key: "status", value: "Done",
+  }, environment, ({ method }) => method === "PATCH" ? done : source);
+  expect(changed.asked[1]?.method).toBe("PATCH");
+  expect(changed.asked[1]?.url.pathname).toBe(`/v1/pages/${page.id}`);
+  expect(changed.asked[1]?.body).toEqual({ properties: { "Bx%3D": { status: { name: "Done" } } } });
+  expect(changed.result.row.values.status).toBe("Done");
+  const refused = await run("notion", {
+    operation: "rows.change", view: "pages", parameters: { database: source.id }, id: page.id, key: "tags", value: ["a"],
+  }, environment, () => source);
+  expect(refused.asked).toEqual([]);
+  expect(refused.result).toEqual({ operation: "error", code: "invalid_request" });
 });

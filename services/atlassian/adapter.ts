@@ -1,5 +1,5 @@
 import { AdapterError, credential, serve, z, type Column, type Condition, type Row } from "../../adapters/src/index.ts";
-import { json, send } from "../../adapters/src/http.ts";
+import { json, send, sent } from "../../adapters/src/http.ts";
 
 // The site is the account's own address, so it is the one thing a request's host comes from, and
 // only an Atlassian cloud site is taken.
@@ -47,6 +47,7 @@ const IssueTypes = z.object({
   key: z.string(),
   issueTypes: z.array(z.object({ id: z.string(), name: z.string(), subtask: z.boolean(), hierarchyLevel: z.number().int().optional() })),
 });
+const Transitions = z.object({ transitions: z.array(z.object({ id: z.string(), to: Named })) });
 
 const PAGE = 100;
 const PROJECT_PAGE = 50;
@@ -194,4 +195,27 @@ await serve({
     url.searchParams.set("fields", FIELDS);
     return { operation: "rows.add", row: rowOf(await json(url, access(), Issue)) };
   },
+  // Jira refuses to delete an issue with subtasks unless told to delete them too, which is
+  // left as its refusal.
+  "rows.remove": async ({ view, id }) => {
+    await sent(issueApi(view, id, ""), access(), "DELETE");
+    return { operation: "rows.remove" };
+  },
+  // Through the transition of the issue's workflow that ends at the status by that name.
+  "rows.change": async ({ view, id, key, value }) => {
+    const transitions = issueApi(view, id, "/transitions");
+    if (key !== "status" || typeof value !== "string") throw new AdapterError("invalid_request");
+    const offered = await json(transitions, access(), Transitions);
+    const transition = offered.transitions.find((one) => one.to.name === value);
+    if (!transition) throw new AdapterError("invalid_request");
+    await sent(transitions, access(), "POST", { transition: { id: transition.id } });
+    const url = issueApi(view, id, "");
+    url.searchParams.set("fields", FIELDS);
+    return { operation: "rows.change", row: rowOf(await json(url, access(), Issue)) };
+  },
 });
+
+function issueApi(view: string, id: string, rest: string): URL {
+  if (view !== "issues" || !/^\d{1,20}$/.test(id)) throw new AdapterError("invalid_request");
+  return api(`issue/${id}${rest}`);
+}

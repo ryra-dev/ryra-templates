@@ -15,6 +15,9 @@
         required = [ "team" ];
         choices.team = "teams";
         adds = [ "state" "priority" "labels" "due" ];
+        # Linear's delete moves an issue to its trash, where it can be restored.
+        removes = "trash";
+        changes = [ "state" ];
         filters = let range = [ "greater" "at_least" "less" "at_most" ]; in {
           state = [ "is" ];
           assignee = [ "is" ];
@@ -38,7 +41,7 @@
     };
     auth.linear = {
       label = "Linear";
-      why = "Read and create issues in your teams.";
+      why = "Read, create, move and trash issues in your teams.";
       connect = {
         kind = "token";
         page = "https://linear.app/settings/account/security";

@@ -60,6 +60,31 @@ test("a project's issues are found by JQL with the view's conditions, and a new 
   });
   expect(added.result.row.id).toBe("10002");
 
+  const removed = await run("atlassian", {
+    operation: "rows.remove", view: "issues", parameters: { project: "EX" }, id: "10002",
+  }, environment, () => new Response(null, { status: 204 }));
+  expect(removed.asked[0]?.method).toBe("DELETE");
+  expect(removed.asked[0]?.url.href).toBe(`${self}/issue/10002`);
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+
+  const transitions = { transitions: [
+    { id: "21", name: "Start", to: { id: "10000", name: "In Progress" } },
+    { id: "31", name: "Close", to: { id: "5", name: "Closed" } },
+  ] };
+  const changing = (value: string) => run("atlassian", {
+    operation: "rows.change", view: "issues", parameters: { project: "EX" }, id: "10002", key: "status", value,
+  }, environment, ({ url, method }) => method === "POST" ? new Response(null, { status: 204 })
+    : url.pathname.endsWith("/transitions") ? transitions
+      : { ...issue, fields: { ...issue.fields, status: { name: "Closed" } } });
+  const changed = await changing("Closed");
+  expect(changed.asked[1]?.method).toBe("POST");
+  expect(changed.asked[1]?.url.href).toBe(`${self}/issue/10002/transitions`);
+  expect(changed.asked[1]?.body).toEqual({ transition: { id: "31" } });
+  expect(changed.result.row.values.status).toBe("Closed");
+  const nowhere = await changing("Open");
+  expect(nowhere.asked.map((one) => one.method)).toEqual(["GET"]);
+  expect(nowhere.result).toEqual({ operation: "error", code: "invalid_request" });
+
   const elsewhere = await run("atlassian", {
     operation: "rows.list", view: "projects", parameters: {}, next: null,
   }, { ...environment, ATLASSIAN_SITE: "acme.example.com" }, provider);

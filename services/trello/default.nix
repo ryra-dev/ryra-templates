@@ -15,6 +15,8 @@
         required = [ "board" ];
         choices.board = "boards";
         adds = [ "list" "labels" "due" ];
+        removes = "archive";
+        changes = [ "list" ];
       };
       views.boards = {
         label = "Boards";
@@ -28,7 +30,7 @@
     };
     auth.trello = {
       label = "Trello";
-      why = "Read your boards and add cards to them.";
+      why = "Read your boards, and add, move and archive cards on them.";
       connect = {
         kind = "token";
         page = "https://trello.com/power-ups/admin";

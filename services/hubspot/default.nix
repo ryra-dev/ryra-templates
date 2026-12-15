@@ -14,6 +14,9 @@
         parameters.pipeline = "the deal pipeline, by its name, or the first where none is given";
         # A new deal, at the stage of the board's column it was added under.
         adds = [ "stage" ];
+        # HubSpot's delete moves a deal to its recycling bin, where it can be restored.
+        removes = "trash";
+        changes = [ "stage" ];
         filters.stage = [ "is" ];
         finds = true;
       };
@@ -29,7 +32,7 @@
     };
     auth.hubspot = {
       label = "HubSpot";
-      why = "Read deals and contacts and create deals in your HubSpot account.";
+      why = "Read deals and contacts, and create, move and trash deals in your HubSpot account.";
       connect = {
         kind = "token";
         page = "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys";

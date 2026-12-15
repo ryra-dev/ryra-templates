@@ -77,8 +77,9 @@ async function repositories(words: string | undefined, next: string | null) {
   return { operation: "rows.list" as const, columns: repositoryColumns, rows, next: more ? String(page + 1) : null };
 }
 
+// An issue by its number, which is what GitHub's REST API changes one by.
 const row = (issue: Issue): Row => ({
-  id: issue.node_id,
+  id: String(issue.number),
   title: issue.title,
   link: issue.html_url,
   values: {
@@ -160,4 +161,22 @@ await serve({
     const issue = await send(url, credential("GH_TOKEN"), { title, labels }, Issue);
     return { operation: "rows.add", row: row(issue) };
   },
+  // GitHub deletes an issue only for a repository's admins, so one taken out is closed as not
+  // planned, which anybody who opened it can do and undo.
+  "rows.remove": async ({ view, parameters, id }) => {
+    await send(issueUrl(repositoryOf(view, parameters), id), credential("GH_TOKEN"),
+      { state: "closed", state_reason: "not_planned" }, Issue, "PATCH");
+    return { operation: "rows.remove" };
+  },
+  "rows.change": async ({ view, parameters, id, key, value }) => {
+    if (key !== "state" || (value !== "open" && value !== "closed")) throw new AdapterError("invalid_request");
+    const issue = await send(issueUrl(repositoryOf(view, parameters), id), credential("GH_TOKEN"),
+      { state: value }, Issue, "PATCH");
+    return { operation: "rows.change", row: row(issue) };
+  },
 });
+
+function issueUrl(repository: string, id: string): URL {
+  if (!/^[1-9]\d{0,9}$/.test(id)) throw new AdapterError("invalid_request");
+  return new URL(`https://api.github.com/repos/${repository}/issues/${id}`);
+}

@@ -1,5 +1,5 @@
 import { AdapterError, credential, serve, stamp, z, type Column, type Row } from "../../adapters/src/index.ts";
-import { httpsHost, json, send } from "../../adapters/src/http.ts";
+import { httpsHost, json, send, sent } from "../../adapters/src/http.ts";
 
 type Given = Row["values"][string];
 
@@ -210,5 +210,11 @@ await serve({
       return { operation: "rows.add", row: { ...row, values: { ...row.values, bundle: bundle.attributes.identifier, certificates } } };
     }
     throw new AdapterError("invalid_request");
+  },
+  "rows.remove": async ({ view, id }) => {
+    const path = new Map([["bundle-ids", "bundleIds"], ["capabilities", "bundleIdCapabilities"], ["profiles", "profiles"]]).get(view);
+    if (!path || !/^[A-Za-z0-9_]{1,128}$/.test(id)) throw new AdapterError("invalid_request");
+    await sent(new URL(`${API}/v1/${path}/${id}`), await token(), "DELETE");
+    return { operation: "rows.remove" };
   },
 });

@@ -56,4 +56,24 @@ test("a project's tasks are found through the filter language, and a new one lan
     priority: 4, due_date: "2025-02-12",
   });
   expect(added.result.row.values).toMatchObject({ section: "Groceries", priority: "p1" });
+
+  const removed = await run("todoist", {
+    operation: "rows.remove", view: "tasks", parameters: { project: "Launch" }, id: task.id,
+  }, environment, () => new Response(null, { status: 204 }));
+  expect(removed.asked[0]?.method).toBe("DELETE");
+  expect(removed.asked[0]?.url.pathname).toBe(`/api/v1/tasks/${task.id}`);
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+
+  const changed = await run("todoist", {
+    operation: "rows.change", view: "tasks", parameters: { project: "Launch" }, id: elsewhere.id, key: "section", value: "Groceries",
+  }, environment, (asked) => asked.url.pathname.endsWith("/move") ? { ...task, id: elsewhere.id } : provider(asked));
+  expect(changed.asked.at(-1)?.method).toBe("POST");
+  expect(changed.asked.at(-1)?.url.pathname).toBe(`/api/v1/tasks/${elsewhere.id}/move`);
+  expect(changed.asked.at(-1)?.body).toEqual({ section_id: section.id });
+  expect(changed.result.row.values.section).toBe("Groceries");
+  const refused = await run("todoist", {
+    operation: "rows.change", view: "tasks", parameters: { project: "Launch" }, id: task.id, key: "priority", value: "p2",
+  }, environment, provider);
+  expect(refused.asked).toEqual([]);
+  expect(refused.result).toEqual({ operation: "error", code: "invalid_request" });
 });

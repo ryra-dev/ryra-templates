@@ -17,6 +17,8 @@
         };
         choices.project = "projects";
         adds = [ "labels" "priority" "due" "section" ];
+        removes = "delete";
+        changes = [ "section" ];
         filters.priority = [ "is" ];
         finds = true;
       };
@@ -32,7 +34,7 @@
     };
     auth.todoist = {
       label = "Todoist";
-      why = "Read and add tasks in your projects.";
+      why = "Read, add, move and delete tasks in your projects.";
       connect = {
         kind = "token";
         page = "https://app.todoist.com/app/settings/integrations/developer";

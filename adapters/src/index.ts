@@ -38,6 +38,17 @@ export const Request = z.discriminatedUnion("operation", [
     operation: z.literal("rows.add"), view: name, parameters: z.record(name, z.string().max(1024)),
     title: z.string().min(1).max(4096), values: z.record(name, Value),
   }),
+  // A row of that view taken out of it, as the view declares it removes: deleted, moved to the
+  // system's trash, archived or closed.
+  z.strictObject({
+    operation: z.literal("rows.remove"), view: name, parameters: z.record(name, z.string().max(1024)),
+    id: z.string().min(1).max(2048),
+  }),
+  // One value of a row of that view changed, under a column the view declares it changes.
+  z.strictObject({
+    operation: z.literal("rows.change"), view: name, parameters: z.record(name, z.string().max(1024)),
+    id: z.string().min(1).max(2048), key: name, value: Value,
+  }),
 ]);
 export const Input = z.strictObject({ version: z.literal(1), request: Request });
 const sourceUrl = z.union([z.literal(""), z.url().refine((value) => {
@@ -82,6 +93,9 @@ export const Output = z.discriminatedUnion("operation", [
     total: z.number().int().nonnegative().optional(),
   }),
   z.strictObject({ operation: z.literal("rows.add"), row: Row }),
+  z.strictObject({ operation: z.literal("rows.remove") }),
+  // The row as the change left it.
+  z.strictObject({ operation: z.literal("rows.change"), row: Row }),
   z.strictObject({ operation: z.literal("error"), code: FailureCode }),
 ]);
 export const Response = z.strictObject({ version: z.literal(1), result: Output });
@@ -155,6 +169,18 @@ export async function serve(handlers: Handlers): Promise<void> {
         break;
       }
       case "rows.add": {
+        const handler = handlers[request.operation];
+        if (!handler) throw new AdapterError("invalid_request");
+        result = await handler(request);
+        break;
+      }
+      case "rows.remove": {
+        const handler = handlers[request.operation];
+        if (!handler) throw new AdapterError("invalid_request");
+        result = await handler(request);
+        break;
+      }
+      case "rows.change": {
         const handler = handlers[request.operation];
         if (!handler) throw new AdapterError("invalid_request");
         result = await handler(request);

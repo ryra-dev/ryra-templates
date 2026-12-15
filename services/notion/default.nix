@@ -18,6 +18,9 @@
         # A new page with its title, in the status or select column of a board grouped by one
         # named Status.
         adds = [ "status" ];
+        # Notion keeps a page it trashes for a while, where it can be restored.
+        removes = "trash";
+        changes = [ "status" ];
         # Words found in the pages' titles by Notion itself.
         finds = true;
       };
@@ -33,7 +36,7 @@
     };
     auth.notion = {
       label = "Notion";
-      why = "Read and add pages in your Notion workspace, with your own access or a connection's.";
+      why = "Read, add, move and trash pages in your Notion workspace, with your own access or a connection's.";
       connect = {
         kind = "token";
         page = "https://www.notion.so/developers/tokens";

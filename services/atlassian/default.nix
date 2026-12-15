@@ -19,6 +19,9 @@
         choices.project = "projects";
         # A new issue with its summary; Jira's workflow gives it its first status.
         adds = [ ];
+        removes = "delete";
+        # Moved by the workflow's transition to that status, where one goes there.
+        changes = [ "status" ];
         filters = let range = [ "greater" "at_least" "less" "at_most" ]; in {
           status = [ "is" ];
           type = [ "is" ];
@@ -45,7 +48,7 @@
     # fixed address to verify against.
     auth.atlassian = {
       label = "Atlassian";
-      why = "Read and create Jira issues and read Confluence as yourself on your Atlassian site.";
+      why = "Read, create, move and delete Jira issues and read Confluence as yourself on your Atlassian site.";
       connect = {
         kind = "token";
         page = "https://id.atlassian.com/manage-profile/security/api-tokens";

@@ -39,6 +39,10 @@
         choices.repository = "repositories";
         # A new issue, with labels where they are given.
         adds = [ "labels" ];
+        # Taken out by closing it as not planned: deleting one takes a repository's admin.
+        removes = "close";
+        # Dragged between open and closed on a board.
+        changes = [ "state" ];
         # What GitHub's search narrows by itself, so a view's filter covers every issue, and its
         # filter field searches GitHub.
         filters = let range = [ "greater" "at_least" "less" "at_most" ]; in {

@@ -1,6 +1,6 @@
 import { AdapterError, credential, serve, z, type Column, type Condition, type Row } from "../../adapters/src/index.ts";
 import { selfRegistered, serveAuth } from "../../adapters/src/auth.ts";
-import { json, send } from "../../adapters/src/http.ts";
+import { json, send, sent } from "../../adapters/src/http.ts";
 
 const API = "https://api.todoist.com/api/v1";
 const PAGE = 200;
@@ -185,4 +185,27 @@ await (process.argv[2] === "auth" ? serveAuth(signIn) : serve({
     const sectionName = new Map(section_id && typeof section === "string" ? [[section_id, section]] : []);
     return { operation: "rows.add", row: taskRow(task, projectName, sectionName) };
   },
+  "rows.remove": async ({ view, id }) => {
+    await sent(taskUrl(view, id), token(), "DELETE");
+    return { operation: "rows.remove" };
+  },
+  // To the section by that name in the view's project, which a board of one project is grouped by.
+  "rows.change": async ({ view, parameters, id, key, value }) => {
+    const url = taskUrl(view, id, "/move");
+    if (key !== "section" || typeof value !== "string" || !parameters.project) throw new AdapterError("invalid_request");
+    const projects = await every("/projects", {}, Project);
+    const project = projectNamed(projects, parameters.project);
+    const sections = await every("/sections", { project_id: project.id }, Section);
+    const section = sections.find((one) => one.name === value);
+    if (!section) throw new AdapterError("invalid_request");
+    const task = await send(url, token(), { section_id: section.id }, Task);
+    const projectName = new Map(projects.map((one) => [one.id, one.name]));
+    const sectionName = new Map(sections.map((one) => [one.id, one.name]));
+    return { operation: "rows.change", row: taskRow(task, projectName, sectionName) };
+  },
 }));
+
+function taskUrl(view: string, id: string, rest = ""): URL {
+  if (view !== "tasks" || !/^[0-9A-Za-z_-]{1,64}$/.test(id)) throw new AdapterError("invalid_request");
+  return new URL(`${API}/tasks/${id}${rest}`);
+}

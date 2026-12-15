@@ -1,5 +1,5 @@
 import { AdapterError, credential, serve, z, type Column, type Condition, type Row } from "../../adapters/src/index.ts";
-import { json, send } from "../../adapters/src/http.ts";
+import { json, send, sent } from "../../adapters/src/http.ts";
 
 const API = "https://api.hubapi.com";
 const VERSION = "2026-03";
@@ -203,4 +203,26 @@ await serve({
     const [names, link] = await Promise.all([owners(), opener("0-3")]);
     return { operation: "rows.add", row: dealRow(made, pipeline, names, link) };
   },
+  "rows.remove": async ({ view, id }) => {
+    await sent(dealUrl(view, id), token(), "DELETE");
+    return { operation: "rows.remove" };
+  },
+  // To the stage of the view's pipeline by its label. HubSpot answers an update with only the
+  // properties it set and its own, so the deal is read again for its row.
+  "rows.change": async ({ view, parameters, id, key, value }) => {
+    const url = dealUrl(view, id);
+    if (key !== "stage" || typeof value !== "string") throw new AdapterError("invalid_request");
+    const pipeline = await pipelineOf(parameters);
+    const stage = stagesOf(pipeline).find((one) => one.label === value);
+    if (!stage) throw new AdapterError("invalid_request");
+    await sent(url, token(), "PATCH", { properties: { dealstage: stage.id } });
+    url.searchParams.set("properties", DEAL_PROPERTIES.join(","));
+    const [deal, names, link] = await Promise.all([json(url, token(), Item), owners(), opener("0-3")]);
+    return { operation: "rows.change", row: dealRow(deal, pipeline, names, link) };
+  },
 });
+
+function dealUrl(view: string, id: string): URL {
+  if (view !== "deals" || !/^\d{1,20}$/.test(id)) throw new AdapterError("invalid_request");
+  return new URL(`${API}/crm/objects/${VERSION}/0-3/${id}`);
+}

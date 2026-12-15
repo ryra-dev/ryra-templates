@@ -48,4 +48,25 @@ test("a board's cards are in its lists' order, and a new card goes to its first 
   expect(made?.headers.get("authorization")).toBe('OAuth oauth_consumer_key="private-test-key", oauth_token="private-test-token"');
   for (const one of [...listed.asked, ...added.asked]) expect(one.url.search).not.toContain("private-test");
   expect(added.result.row.values.list).toBe("To do");
+
+  const removed = await run("trello", {
+    operation: "rows.remove", view: "cards", parameters: { board: "Trello Platform Changes" }, id: card.id,
+  }, environment, () => ({ ...card, closed: true }));
+  expect(removed.asked[0]?.method).toBe("PUT");
+  expect(removed.asked[0]?.url.pathname).toBe(`/1/cards/${card.id}`);
+  expect(Object.fromEntries(removed.asked[0]!.url.searchParams)).toEqual({ closed: "true" });
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+
+  const changed = await run("trello", {
+    operation: "rows.change", view: "cards", parameters: { board: "Trello Platform Changes" }, id: card.id, key: "list", value: "Done",
+  }, environment, (asked) => asked.method === "PUT" ? { ...card, idList: lists[0]!.id } : provider(asked));
+  const moved = changed.asked.find((one) => one.method === "PUT");
+  expect(moved?.url.pathname).toBe(`/1/cards/${card.id}`);
+  expect(Object.fromEntries(moved!.url.searchParams)).toEqual({ idList: lists[0]!.id, pos: "bottom" });
+  expect(changed.result.row.values.list).toBe("Done");
+  const refused = await run("trello", {
+    operation: "rows.change", view: "cards", parameters: { board: "Trello Platform Changes" }, id: card.id, key: "due", value: "2026-01-01",
+  }, environment, provider);
+  expect(refused.asked).toEqual([]);
+  expect(refused.result).toEqual({ operation: "error", code: "invalid_request" });
 });

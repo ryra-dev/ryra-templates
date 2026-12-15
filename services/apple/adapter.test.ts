@@ -93,7 +93,7 @@ test("a capability is turned on for the bundle ID with exactly that identifier",
   expect(listed.result.rows.map((row: { title: string }) => row.title)).toEqual(["in app purchase"]);
 });
 
-test("a profile is made for a bundle ID and its certificates, and one Apple refuses says so", async () => {
+test("a profile is made for a bundle ID and its certificates, one Apple refuses says so, and one is deleted", async () => {
   // ProfileCreateRequest and ProfileResponse:
   // https://developer.apple.com/documentation/appstoreconnectapi/profilecreaterequest
   const request = {
@@ -121,4 +121,15 @@ test("a profile is made for a bundle ID and its certificates, and one Apple refu
   // A name already taken is a conflict, which is the request's fault and not Apple being away.
   const refused = await run("apple", request, key(), ({ method }) => method === "GET" ? found : { status: 409, body: { errors: [] } }, shown);
   expect(refused.result).toEqual({ operation: "error", code: "invalid_request" });
+
+  const removed = await run("apple", { operation: "rows.remove", view: "profiles", parameters: {}, id: "9XTL4B7Q2C" }, key(),
+    () => new Response(null, { status: 204 }), shown);
+  expect(removed.asked[0]?.method).toBe("DELETE");
+  expect(removed.asked[0]?.url.href).toBe("https://api.appstoreconnect.apple.com/v1/profiles/9XTL4B7Q2C");
+  expect(removed.result).toEqual({ operation: "rows.remove" });
+  // A certificate is revoked rather than deleted, which this view does not offer.
+  const kept = await run("apple", { operation: "rows.remove", view: "certificates", parameters: {}, id: "3KD7Q2M9XA" }, key(),
+    () => new Response(null, { status: 204 }), shown);
+  expect(kept.asked).toEqual([]);
+  expect(kept.result).toEqual({ operation: "error", code: "invalid_request" });
 });

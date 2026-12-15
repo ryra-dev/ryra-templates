@@ -18,6 +18,7 @@
         parameters = { };
         # A new one is registered under the identifier given as its title.
         adds = [ "name" ];
+        removes = "delete";
       };
       views.capabilities = {
         label = "Capabilities of a bundle ID";
@@ -26,6 +27,7 @@
         choices.bundle = "bundle-ids";
         # Turned on by its name as its title, such as push notifications.
         adds = [ ];
+        removes = "delete";
       };
       views.certificates = {
         label = "Signing certificates";
@@ -37,6 +39,7 @@
         # A new one takes a `type` such as ios app store or mac app direct (Developer ID), the
         # identifier of its bundle ID and the IDs of its certificates.
         adds = [ "type" "bundle" "certificates" ];
+        removes = "delete";
       };
     };
     auth.apple = {
