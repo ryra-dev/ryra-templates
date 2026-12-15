@@ -694,6 +694,34 @@
       "title": "Codex",
       "url": "https://developers.openai.com/codex/cli"
     },
+    "domeneshop": {
+      "auth": {
+        "domeneshop": {
+          "connect": {
+            "fields": [
+              "token",
+              "secret"
+            ],
+            "kind": "token",
+            "page": "https://www.domeneshop.no/admin?view=api",
+            "scopes": "A token and its secret reach every domain of the account, DNS records included. Domeneshop offers no narrower one."
+          },
+          "environment": {
+            "DOMENESHOP_API_SECRET": "secret",
+            "DOMENESHOP_API_TOKEN": "token"
+          },
+          "label": "Domeneshop",
+          "why": "Read your domains and invoices and change DNS records as you. Domeneshop is a registrar in Norway."
+        }
+      },
+      "deployable": false,
+      "summary": "Domains and DNS records at the Norwegian registrar, and its invoices",
+      "tags": [
+        "network"
+      ],
+      "title": "Domeneshop",
+      "url": "https://domene.shop"
+    },
     "dropbox": {
       "adapters": {
         "dropbox-files": {
@@ -2904,6 +2932,32 @@
       ],
       "title": "Slack",
       "url": "https://slack.com"
+    },
+    "stripe": {
+      "auth": {
+        "stripe": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://dashboard.stripe.com/apikeys",
+            "scopes": "Create a restricted key and give it Read on what an agent should see, and Write only where it should change something. A secret key reaches the whole account, refunds and payouts included."
+          },
+          "environment": {
+            "STRIPE_API_KEY": "api_key"
+          },
+          "label": "Stripe",
+          "why": "Read your payments, customers and payouts, and change what the key you make allows."
+        }
+      },
+      "deployable": false,
+      "summary": "Payments, customers, subscriptions, invoices and payouts of your Stripe account",
+      "tags": [
+        "finance"
+      ],
+      "title": "Stripe",
+      "url": "https://stripe.com"
     },
     "supabase": {
       "adapters": {
