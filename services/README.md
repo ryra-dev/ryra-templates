@@ -10,7 +10,7 @@ For Gmail access through a saved connection, see the [Google guide](google/READM
 
 An entry's `meta.tags` lists what somebody finds it under in Ryra's lists, which a row of
 tags narrows. Ryra's own entries use `ai`, `cloud`, `communication`, `design`,
-`development`, `health`, `network`, `productivity` and `sales`. Give an entry a second tag
+`development`, `finance`, `health`, `network`, `productivity` and `sales`. Give an entry a second tag
 only where somebody would look for it there too, as Cloudflare is under `network` and
 `cloud`. Another repository may write its own words, which Ryra shows capitalised.
 

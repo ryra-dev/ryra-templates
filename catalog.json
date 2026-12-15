@@ -759,6 +759,41 @@
       "title": "Dropbox",
       "url": "https://www.dropbox.com"
     },
+    "fiken": {
+      "auth": {
+        "fiken": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://fiken.no",
+            "scopes": "The key is under Rediger konto, API, Personlige API-nøkler, and reaches every company you do. Fiken charges each company 99 kr a month for API access, ordered under Innstillinger, Moduler."
+          },
+          "environment": {
+            "FIKEN_API_KEY": "api_key"
+          },
+          "label": "Fiken",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {api_key}"
+            },
+            "present": [
+              "/email"
+            ],
+            "url": "https://api.fiken.no/api/v2/user"
+          },
+          "why": "Read and keep your Fiken accounts as you. Fiken is for businesses in Norway."
+        }
+      },
+      "deployable": false,
+      "summary": "Accounting for small Norwegian businesses: invoices, purchases, contacts and the ledger",
+      "tags": [
+        "finance"
+      ],
+      "title": "Fiken",
+      "url": "https://fiken.no"
+    },
     "firebase": {
       "adapters": {
         "firebase": {
@@ -805,6 +840,41 @@
       ],
       "title": "Firebase",
       "url": "https://firebase.google.com"
+    },
+    "folio": {
+      "auth": {
+        "folio": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://app.folio.no/til/api-tilgang",
+            "scopes": "A key reaches the whole company's account."
+          },
+          "environment": {
+            "FOLIO_API_KEY": "api_key"
+          },
+          "label": "Folio",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {api_key}"
+            },
+            "present": [
+              "/accounts"
+            ],
+            "url": "https://api.folio.no/v2/accounts"
+          },
+          "why": "Read your company's accounts and transactions, attach receipts and prepare payments. Folio is for companies in Norway, and a payment is sent only once you sign it with BankID."
+        }
+      },
+      "deployable": false,
+      "summary": "The Norwegian business account: balances, transactions, receipts and payments",
+      "tags": [
+        "finance"
+      ],
+      "title": "Folio",
+      "url": "https://folio.no"
     },
     "forgejo": {
       "deployable": true,
