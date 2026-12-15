@@ -62,3 +62,8 @@ Read access does not allow changes. Request `--permission gmail=write` only when
 needed; before sending mail, show the recipients and final message and obtain
 explicit user confirmation. Calendar and Drive have separate permission choices
 shown by `integrations ls`.
+
+Drive here is the whole of it, to read or to change. A person who wants to share
+only certain files connects `google-chosen-files` instead and picks them on
+Google's page: Google allows that picker only when nothing else is asked for, so
+it is a connection of its own, with the same `GOOGLE_ACCESS_TOKEN`.
