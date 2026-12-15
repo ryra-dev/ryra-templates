@@ -1178,6 +1178,17 @@
             }
           }
         },
+        "google-chosen-files": {
+          "command": [
+            "ryra-adapter-google"
+          ],
+          "connection": "google-chosen-files",
+          "files": {
+            "hint": "Browse the Drive files you chose when connecting. Connect again to choose others. Google Docs, Sheets and Slides are exported as Word, Excel and PowerPoint files.",
+            "start": "root"
+          },
+          "label": "Google Drive, chosen files"
+        },
         "google-files": {
           "command": [
             "ryra-adapter-google"
@@ -1187,7 +1198,6 @@
             "hint": "Browse Drive with this account's granted access. Google Docs, Sheets and Slides are exported as Word, Excel and PowerPoint files.",
             "permission": {
               "choices": [
-                "selected-files",
                 "read",
                 "write"
               ],
@@ -1230,17 +1240,6 @@
                       "scopes": []
                     },
                     {
-                      "id": "selected-files",
-                      "label": "Selected files",
-                      "parameters": {
-                        "allow_multiple": "true",
-                        "trigger_onepick": "true"
-                      },
-                      "scopes": [
-                        "https://www.googleapis.com/auth/drive.file"
-                      ]
-                    },
-                    {
                       "id": "read",
                       "label": "Read files",
                       "scopes": [
@@ -1255,7 +1254,7 @@
                       ]
                     }
                   ],
-                  "default": "selected-files",
+                  "default": "off",
                   "id": "drive",
                   "label": "Google Drive"
                 },
@@ -1346,6 +1345,61 @@
             }
           },
           "why": "Connect your Gmail, Calendar and Drive with the access you choose."
+        },
+        "google-chosen-files": {
+          "connect": {
+            "kind": "oauth2",
+            "profile": {
+              "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+              "client_id": "",
+              "client_secret": null,
+              "identity": {
+                "label": [
+                  "/user/emailAddress"
+                ],
+                "subject": "/user/permissionId",
+                "url": "https://www.googleapis.com/drive/v3/about?fields=user(permissionId,emailAddress)"
+              },
+              "parameters": {
+                "access_type": "offline",
+                "allow_multiple": "true",
+                "include_granted_scopes": "false",
+                "prompt": "consent select_account",
+                "trigger_onepick": "true"
+              },
+              "scope_aliases": {
+                "https://www.googleapis.com/auth/userinfo.email": "email"
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/drive.file"
+              ],
+              "token": "https://oauth2.googleapis.com/token"
+            }
+          },
+          "environment": {
+            "GOOGLE_ACCESS_TOKEN": "access_token",
+            "GOOGLE_ACCOUNT_EMAIL": "account"
+          },
+          "label": "Google Drive, chosen files",
+          "settings": {
+            "/connect/profile/client_id": {
+              "env": "RYRA_GOOGLE_CLIENT_ID",
+              "file": {
+                "config": "ryra/publisher/google-desktop.json",
+                "env": "RYRA_GOOGLE_CLIENT_FILE",
+                "pointer": "/installed/client_id"
+              }
+            },
+            "/connect/profile/client_secret": {
+              "env": "RYRA_GOOGLE_CLIENT_SECRET",
+              "file": {
+                "config": "ryra/publisher/google-desktop.json",
+                "env": "RYRA_GOOGLE_CLIENT_FILE",
+                "pointer": "/installed/client_secret"
+              }
+            }
+          },
+          "why": "Choose the Drive files to share, and nothing else in the account."
         }
       },
       "deployable": false,

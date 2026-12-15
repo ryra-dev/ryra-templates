@@ -40,8 +40,17 @@ in
         connection = "google";
         files = {
           start = "root";
-          permission = { id = "drive"; choices = [ "selected-files" "read" "write" ]; };
+          permission = { id = "drive"; choices = [ "read" "write" ]; };
           hint = "Browse Drive with this account's granted access. Google Docs, Sheets and Slides are exported as Word, Excel and PowerPoint files.";
+        };
+      };
+      google-chosen-files = {
+        label = "Google Drive, chosen files";
+        command = [ "ryra-adapter-google" ];
+        connection = "google-chosen-files";
+        files = {
+          start = "root";
+          hint = "Browse the Drive files you chose when connecting. Connect again to choose others. Google Docs, Sheets and Slides are exported as Word, Excel and PowerPoint files.";
         };
       };
       # Views are on adapters of their own, with no `files`: a Ryra older than views refuses the
@@ -86,10 +95,9 @@ in
             scopes = [ "openid" "email" ];
             permissions = [
               {
-                id = "drive"; label = "Google Drive"; default = "selected-files";
+                id = "drive"; label = "Google Drive"; default = "off";
                 choices = [
                   { id = "off"; label = "No access"; scopes = [ ]; }
-                  { id = "selected-files"; label = "Selected files"; scopes = [ "https://www.googleapis.com/auth/drive.file" ]; parameters = { trigger_onepick = "true"; allow_multiple = "true"; }; }
                   { id = "read"; label = "Read files"; scopes = [ "https://www.googleapis.com/auth/drive.readonly" ]; }
                   { id = "write"; label = "Read and change files"; scopes = [ "https://www.googleapis.com/auth/drive" ]; }
                 ];
@@ -111,6 +119,28 @@ in
                 ];
               }
             ];
+          };
+        };
+      };
+      # Google shows its file picker in the consent page only where drive.file is the one scope
+      # asked for, and refuses it beside any other with "The provided scope combination cannot be
+      # used together", openid and email included by its wording. So chosen files are a
+      # connection of their own, and the account is read from Drive rather than from userinfo.
+      google-chosen-files = {
+        label = "Google Drive, chosen files";
+        why = "Choose the Drive files to share, and nothing else in the account.";
+        settings = registration;
+        environment = { GOOGLE_ACCESS_TOKEN = "access_token"; GOOGLE_ACCOUNT_EMAIL = "account"; };
+        connect = {
+          kind = "oauth2";
+          profile = profile // {
+            identity = {
+              url = "https://www.googleapis.com/drive/v3/about?fields=user(permissionId,emailAddress)";
+              subject = "/user/permissionId";
+              label = [ "/user/emailAddress" ];
+            };
+            parameters = { access_type = "offline"; prompt = "consent select_account"; include_granted_scopes = "false"; trigger_onepick = "true"; allow_multiple = "true"; };
+            scopes = [ "https://www.googleapis.com/auth/drive.file" ];
           };
         };
       };
