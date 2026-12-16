@@ -15,6 +15,10 @@
         parameters = { };
         filters.stage = [ "is" ];
         finds = true;
+        # Beside notes the contacts are read whole and matched by email. Apollo's search takes
+        # one string of keywords and no list of addresses, so asking by address would be a
+        # search for each, against the few hundred an hour a team is allowed.
+        matches.key = "email";
       };
       examples = builtins.mapAttrs (name: _:
         builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))

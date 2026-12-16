@@ -74,7 +74,7 @@ test("a page of a search's messages is read one by one, and Gmail's limit on req
   expect(read?.headers.get("authorization")).toBe("Bearer private-test-token");
   expect(listed.result.rows).toEqual([{
     id: message.id, title: "Invoice 42", link: "https://mail.google.com/mail/?authuser=ada%40example.com#all/19b17c2f4a3e5d5f",
-    values: { from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true },
+    values: { from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true, direction: "received" },
   }]);
   expect(listed.result.next).toBe("09876543210987654321");
   expect(listed.result.total).toBeUndefined();
@@ -83,4 +83,43 @@ test("a page of a search's messages is read one by one, and Gmail's limit on req
     ({ url }) => url.pathname === "/gmail/v1/users/me/messages" ? list : limited);
   expect(spent.asked[0]?.url.searchParams.get("pageToken")).toBe("09876543210987654321");
   expect(spent.result).toEqual({ operation: "error", code: "rate_limited" });
+});
+
+test("a view of people is answered the newest message to or from each address it asks for, whoever wrote it", async () => {
+  const environment = { GOOGLE_ACCESS_TOKEN: "private-test-token", GOOGLE_ACCOUNT_EMAIL: "ada@example.com" };
+  const sent = {
+    id: "19b2a1d0c3b4e5f6", threadId: "19b2a1d0c3b4e5f6", labelIds: ["SENT"], internalDate: "1797336000000",
+    payload: { headers: [{ name: "From", value: "Ada Lovelace <ada@example.com>" }, { name: "Subject", value: "Re: Kernel" }] },
+  };
+  // What Gmail lists for a search of one: the message, or nothing where it finds none.
+  const found: Record<string, object> = {
+    "{from:grace@example.org to:grace@example.org} in:anywhere": { messages: [{ id: message.id, threadId: message.threadId }], resultSizeEstimate: 1 },
+    "{from:Linus@Example.net to:Linus@Example.net} in:anywhere": { messages: [{ id: sent.id, threadId: sent.threadId }], resultSizeEstimate: 1 },
+    "{from:nobody@example.com to:nobody@example.com} in:anywhere": { resultSizeEstimate: 0 },
+  };
+  const request = {
+    operation: "rows.list", view: "messages", parameters: { search: "in:anywhere" },
+    matching: ["grace@example.org", "Linus@Example.net", "nobody@example.com", "is:starred"], next: null,
+  };
+  const asked = await run("google", request, environment, ({ url }) =>
+    url.pathname === "/gmail/v1/users/me/messages" ? found[url.searchParams.get("q") ?? ""] ?? missing
+      : url.pathname.endsWith(sent.id) ? sent : url.pathname.endsWith(message.id) ? message : missing, ["GOOGLE_ACCOUNT_EMAIL"]);
+  // One search of one for each address, and none for what is not an address.
+  const searches = asked.asked.filter((one) => one.url.pathname === "/gmail/v1/users/me/messages");
+  expect(searches.map((one) => one.url.searchParams.get("q")).sort()).toEqual(Object.keys(found).sort());
+  expect(searches.every((one) => one.url.searchParams.get("maxResults") === "1")).toBe(true);
+  expect(asked.asked.length).toBe(5);
+  // Each row says which address it is for, as it was asked, and who wrote it, the newest first.
+  expect(asked.result.rows.map((row: { title: string; values: object }) => ({ title: row.title, ...row.values }))).toEqual([
+    { title: "Re: Kernel", from: "Ada Lovelace", received: "2026-12-15T12:00:00Z", unread: false, direction: "sent", address: "Linus@Example.net" },
+    { title: "Invoice 42", from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true, direction: "received", address: "grace@example.org" },
+  ]);
+  expect(asked.result.columns.map((column: { key: string }) => column.key)).toContain("address");
+  expect(asked.result.next).toBeNull();
+
+  // Past Gmail's limit at the first address already, which is not a permission it lacks.
+  const spent = await run("google", request, environment, () => limited);
+  expect(spent.result).toEqual({ operation: "error", code: "rate_limited" });
+  const refusal = await run("google", request, environment, () => refused);
+  expect(refusal.result).toEqual({ operation: "error", code: "denied" });
 });

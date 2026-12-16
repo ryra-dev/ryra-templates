@@ -204,6 +204,16 @@
               "type": "string",
               "maxLength": 1024
             },
+            "matching": {
+              "default": [],
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
             "next": {
               "anyOf": [
                 {
@@ -221,6 +231,7 @@
             "view",
             "parameters",
             "where",
+            "matching",
             "next"
           ],
           "additionalProperties": false

@@ -1,4 +1,4 @@
-import { z, AdapterError, credential, MAX_DOWNLOAD, serve, type Column, type Condition, type File, type FileId, type Handlers, type Row } from "../../adapters/src/index.ts";
+import { z, AdapterError, credential, MAX_DOWNLOAD, serve, type Column, type Condition, type FailureCode, type File, type FileId, type Handlers, type Row } from "../../adapters/src/index.ts";
 import { bytes, get, httpsHost, json } from "../../adapters/src/http.ts";
 
 const token = () => credential("GOOGLE_ACCESS_TOKEN");
@@ -135,6 +135,8 @@ const messageColumns: Column[] = [
   { key: "from", label: "From", kind: "text" },
   { key: "received", label: "Received", kind: "date" },
   { key: "unread", label: "Unread", kind: "checkbox" },
+  // Whether the account wrote it or was written to.
+  { key: "direction", label: "Direction", kind: { choice: ["received", "sent"] } },
 ];
 // Gmail lists messages by id alone, and reading one for its sender and subject costs 20 of the
 // 6000 units a person has each minute. So a page is fifty messages, read ten at a time, and a
@@ -143,43 +145,48 @@ const messageColumns: Column[] = [
 const PAGE = 50;
 const TOGETHER = 10;
 
+// Gmail answers a request past its limit as it does one it gave no permission for, with a 403,
+// and says which in the reason it writes.
+const Refusal = z.object({ error: z.object({ errors: z.array(z.object({ reason: z.string().optional() })).optional() }) });
+async function pastLimit(refusal: Response): Promise<FailureCode | undefined> {
+  if (refusal.status !== 403) return undefined;
+  const said = Refusal.safeParse(await refusal.json().catch(() => undefined));
+  return said.success && said.data.error.errors?.some((one) => /LimitExceeded$/.test(one.reason ?? "")) ? "rate_limited" : undefined;
+}
+
 // Who a From header names: the name before the address where it gives one, or the address.
 function sender(header: string): string | null {
   const named = /^\s*"?([^"<]*?)"?\s*<([^>]*)>\s*$/.exec(header);
   return (named ? named[1] || named[2] : header.trim())?.slice(0, 65536) || null;
 }
 
-async function messages(parameters: Record<string, string>, where: Condition[], next: string | null) {
+const Listed = z.object({
+  messages: z.array(z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) })).optional(),
+  nextPageToken: z.string().optional(),
+});
+
+async function messages(parameters: Record<string, string>, where: Condition[], matching: string[], next: string | null) {
   if (next !== null && !/^[A-Za-z0-9_-]{1,512}$/.test(next)) throw new AdapterError("invalid_request");
   const narrowed = where.map(({ key, test, value, not }) => {
     if (key !== "unread" || test !== "is" || (value !== "true" && value !== "false")) throw new AdapterError("invalid_request");
     return (value === "true") !== not ? "is:unread" : "-is:unread";
   });
   const mail = "https://gmail.googleapis.com/gmail/v1/users/me/";
-  const list = new URL("messages", mail);
-  list.searchParams.set("maxResults", String(PAGE));
-  if (next !== null) list.searchParams.set("pageToken", next);
   const q = [parameters.search?.trim(), ...narrowed].filter(Boolean).join(" ");
-  if (q) list.searchParams.set("q", q);
-  const listed = await json(list, token(), z.object({
-    messages: z.array(z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) })).optional(),
-    nextPageToken: z.string().optional(),
-  }));
   const account = encodeURIComponent(credential("GOOGLE_ACCOUNT_EMAIL"));
   const read = async (id: string): Promise<Row | null> => {
     const url = new URL(`messages/${id}`, mail);
     url.search = new URLSearchParams({ format: "metadata", fields: "id,threadId,labelIds,internalDate,payload/headers" }).toString();
     for (const name of ["From", "Subject"]) url.searchParams.append("metadataHeaders", name);
     let one: z.infer<typeof Message>;
-    try { one = await json(url, token(), Message); } catch (error) {
+    try { one = await json(url, token(), Message, undefined, pastLimit); } catch (error) {
       // Gone since it was listed.
       if (error instanceof AdapterError && error.code === "not_found") return null;
-      // Gmail allowed the list a moment ago under the same permission, so a message it refuses
-      // now is past its limit on requests, which it answers as it does a permission not given.
-      throw error instanceof AdapterError && error.code === "denied" ? new AdapterError("rate_limited") : error;
+      throw error;
     }
     const header = (name: string) => one.payload?.headers?.find((each) => each.name.toLowerCase() === name)?.value;
     const received = new Date(one.internalDate ? Number(one.internalDate) : NaN);
+    const labels = one.labelIds ?? [];
     return {
       id: one.id,
       title: (header("subject")?.trim() || "(no subject)").slice(0, 4096),
@@ -188,24 +195,54 @@ async function messages(parameters: Record<string, string>, where: Condition[], 
       values: {
         from: sender(header("from") ?? ""),
         received: Number.isNaN(received.getTime()) ? null : received.toISOString().replace(/\.\d{3}Z$/, "Z"),
-        unread: (one.labelIds ?? []).includes("UNREAD"),
+        unread: labels.includes("UNREAD"),
+        direction: labels.includes("SENT") ? "sent" : "received",
       },
     };
   };
-  const rows: Row[] = [];
-  const ids = (listed.messages ?? []).map((one) => one.id);
-  for (let at = 0; at < ids.length; at += TOGETHER) {
-    const some = await Promise.all(ids.slice(at, at + TOGETHER).map(read));
-    rows.push(...some.filter((row) => row !== null));
+  // Ten at a time, each a request or two of Gmail.
+  const each = async <T>(of: T[], one: (given: T) => Promise<Row | null>): Promise<Row[]> => {
+    const rows: Row[] = [];
+    for (let at = 0; at < of.length; at += TOGETHER) {
+      const some = await Promise.all(of.slice(at, at + TOGETHER).map(one));
+      rows.push(...some.filter((row) => row !== null));
+    }
+    return rows;
+  };
+  if (matching.length > 0) {
+    // What a view of people asks: the newest message to or from each address. Reading all
+    // mail to find them would be a request for every message, and this is a list of one and a
+    // read of it, 25 units an address, so the fifty a request may hold stay inside a minute.
+    if (next !== null) throw new AdapterError("invalid_request");
+    const newest = async (address: string): Promise<Row | null> => {
+      // Only an address is searched for: Gmail would read anything else as a search of its own.
+      if (!/^[^\s"'(){}<>,;:\\@]+@[^\s"'(){}<>,;:\\@]+$/.test(address)) return null;
+      const list = new URL("messages", mail);
+      list.searchParams.set("maxResults", "1");
+      list.searchParams.set("q", [`{from:${address} to:${address}}`, q].filter(Boolean).join(" "));
+      const id = (await json(list, token(), Listed, undefined, pastLimit)).messages?.[0]?.id;
+      const row = id ? await read(id) : null;
+      return row && { ...row, values: { ...row.values, address } };
+    };
+    const rows = await each(matching, newest);
+    rows.sort((a, b) => String(b.values.received ?? "").localeCompare(String(a.values.received ?? "")));
+    const columns: Column[] = [...messageColumns, { key: "address", label: "Address", kind: "text" }];
+    return { operation: "rows.list" as const, columns, rows, next: null };
   }
+  const list = new URL("messages", mail);
+  list.searchParams.set("maxResults", String(PAGE));
+  if (next !== null) list.searchParams.set("pageToken", next);
+  if (q) list.searchParams.set("q", q);
+  const listed = await json(list, token(), Listed, undefined, pastLimit);
+  const rows = await each((listed.messages ?? []).map((one) => one.id), read);
   return { operation: "rows.list" as const, columns: messageColumns, rows, next: listed.nextPageToken ?? null };
 }
 
 const handlers: Handlers = {
-  "rows.list": async ({ view, parameters, where, words, next }) => {
+  "rows.list": async ({ view, parameters, where, words, matching, next }) => {
     if (view === "events") return events(parameters, where, words, next);
     if (view !== "messages") throw new AdapterError("invalid_request");
-    return messages(parameters, where, next);
+    return messages(parameters, where, matching, next);
   },
   "files.list": async ({ location, next }) => {
     let q: string;

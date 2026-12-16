@@ -28,6 +28,11 @@ whatever its column is called, `deadline` for when it must be done by, `done`,
 appears on the first supported view at its date.
 Marking the note done stops its reminders.
 
+A template can read an integration beside its notes, as `people` reads Gmail and Apollo by
+each note's `email`: a `joins` entry names the integration's view and the property to match
+on, and its columns are written `NAME.column`. Those columns stay empty until the integration
+is connected, so its sample cannot draw them and it has no preview.
+
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.
 Take it on a morning early in a month, with `{{today}}` as that day: a month

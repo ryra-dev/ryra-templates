@@ -78,6 +78,9 @@ in
           label = "Messages, the newest first";
           parameters.search = "what Gmail searches for among them, such as in:inbox from:ada";
           filters.unread = [ "is" ];
+          # Beside notes it is handed their addresses, and answers the newest message to or
+          # from each, since reading all mail to match it would be a request for every message.
+          matches = { key = "address"; asked = true; };
         };
         examples.gmail-unread = example "gmail-unread";
       };
