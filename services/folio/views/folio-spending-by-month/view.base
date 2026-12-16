@@ -1,0 +1,22 @@
+from:
+  folio.transactions:
+    direction: out
+formulas:
+  month: date.slice(0, 7)
+properties:
+  formula.month:
+    displayName: Month
+views:
+  - type: table
+    name: By month
+    order: [date, counterparty, amount, category]
+    groupBy:
+      property: formula.month
+      direction: DESC
+  - type: table
+    name: By category
+    filters: 'date >= today() - "1M"'
+    order: [date, counterparty, amount]
+    groupBy:
+      property: category
+      direction: ASC
