@@ -16,7 +16,7 @@ Each folder is one template:
 `view.json` may also give an `order`: Ryra lists those with one first, lowest
 first, and the rest by name.
 
-Each template lists the notes in the folder its view is in,
+Each template but `crm` lists the notes in the folder its view is in,
 `file.inFolder(this.file.folder)`, so a note made by quick add, by an agent or
 in another app is on it without anything written in it. Inside an Obsidian
 vault a view would otherwise read the whole vault.
@@ -28,15 +28,22 @@ whatever its column is called, `deadline` for when it must be done by, `done`,
 appears on the first supported view at its date.
 Marking the note done stops its reminders.
 
-A template can read an integration beside its notes, as `people` reads Gmail and Apollo by
-each note's `email`: a `joins` entry names the integration's view and the property to match
-on, and its columns are written `NAME.column`. Those columns stay empty until the integration
-is connected, so its sample cannot draw them and it has no preview.
+`crm` is a folder of tables, each a folder of notes: `Companies`, `People`, `Deals` and `Log`.
+Its `view.base` is the view file at the top of that folder, and its `sample` is the rest of the
+folder as a person has it: the notes, a guide in `README.md`, and two view files the notes
+show inside themselves. A note places a view file in itself with one line, as Obsidian embeds a
+base: `![[Timeline.base]]`, or `![[Related.base#Deals]]` for one view of a file. `this` is then
+that note, so the same line in every person's note lists what has passed with that person.
+Such a view cannot say where its own file is, so the views of `crm` name a folder by how its
+path ends, `file.folder.endsWith("Deals")`, and the folder reads the same wherever it is kept.
 
-A note can hold a view of its own, in a fence tagged `base`, and `this` is then that note. Each
-sample of `people` holds one: under `sources`, the mail to and from the note's `email`, the
-meetings that address is in and the notes that link to the person, in one list by date. A view
-file is one for all its notes, so what goes in a person's note is the fence, as it stands.
+A template can read an integration beside its notes, as `crm` reads Gmail by a person's
+`email` and by the `email` of a deal's contact: a `joins` entry names the integration's view
+and what to match on, and its columns are written `NAME.column`. Those columns stay empty
+until the integration is connected, so the preview is drawn without them. Under `sources` a
+list has the rows of several places in one run by date, as the timeline of `crm` has the mail
+to and from an address, the meetings it is in and the notes that link to the note the list is
+shown in. `joins` and `sources` are Ryra's own: Obsidian reads everything else in the file.
 
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.

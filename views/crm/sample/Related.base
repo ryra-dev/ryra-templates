@@ -1,0 +1,19 @@
+filters: file.hasLink(this.file.path)
+properties:
+  role:
+    displayName: Role
+  email:
+    displayName: Email
+  stage:
+    displayName: Stage
+  value:
+    displayName: Value
+views:
+  - type: table
+    name: People
+    filters: file.folder.endsWith("People")
+    order: [file.name, role, email]
+  - type: table
+    name: Deals
+    filters: file.folder.endsWith("Deals")
+    order: [file.name, stage, value]
