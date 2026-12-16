@@ -33,6 +33,11 @@ each note's `email`: a `joins` entry names the integration's view and the proper
 on, and its columns are written `NAME.column`. Those columns stay empty until the integration
 is connected, so its sample cannot draw them and it has no preview.
 
+A note can hold a view of its own, in a fence tagged `base`, and `this` is then that note. Each
+sample of `people` holds one: under `sources`, the mail to and from the note's `email`, the
+meetings that address is in and the notes that link to the person, in one list by date. A view
+file is one for all its notes, so what goes in a person's note is the fence, as it stands.
+
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.
 Take it on a morning early in a month, with `{{today}}` as that day: a month
