@@ -4,5 +4,5 @@ contact: "[[Ada Lind]]"
 stage: Proposal
 value: 240000
 next: Send the contract
-when: {{today+2}}
+when: 2026-12-18
 ---

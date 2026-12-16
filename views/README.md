@@ -31,7 +31,8 @@ Marking the note done stops its reminders.
 `crm` is a folder of tables, each a folder of notes: `Companies`, `People`, `Deals` and `Log`.
 Its `view.base` is the view file at the top of that folder, and its `sample` is the rest of the
 folder as a person has it: the notes, a guide in `README.md`, and two view files the notes
-show inside themselves. A note places a view file in itself with one line, as Obsidian embeds a
+show inside themselves. Its dates are written out, so the folder reads when it is copied as it
+stands. A note places a view file in itself with one line, as Obsidian embeds a
 base: `![[Timeline.base]]`, or `![[Related.base#Deals]]` for one view of a file. `this` is then
 that note, so the same line in every person's note lists what has passed with that person.
 Such a view cannot say where its own file is, so the views of `crm` name a folder by how its
