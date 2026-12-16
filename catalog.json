@@ -1262,6 +1262,39 @@
           "label": "Gmail",
           "views": {
             "messages": {
+              "actions": {
+                "write": {
+                  "act": "Send",
+                  "does": "Sends a mail from your Gmail address",
+                  "done": "Mail sent",
+                  "fields": [
+                    {
+                      "key": "to",
+                      "kind": "text",
+                      "label": "To"
+                    },
+                    {
+                      "key": "subject",
+                      "kind": "text",
+                      "label": "Subject"
+                    },
+                    {
+                      "key": "body",
+                      "kind": "text",
+                      "label": "Message",
+                      "long": true
+                    }
+                  ],
+                  "label": "Write to",
+                  "matched": "to",
+                  "permission": {
+                    "choices": [
+                      "write"
+                    ],
+                    "id": "gmail"
+                  }
+                }
+              },
               "filters": {
                 "unread": [
                   "is"

@@ -1,5 +1,5 @@
 import { z, AdapterError, credential, MAX_DOWNLOAD, serve, type Column, type Condition, type FailureCode, type File, type FileId, type Handlers, type Row } from "../../adapters/src/index.ts";
-import { bytes, get, httpsHost, json } from "../../adapters/src/http.ts";
+import { acted, bytes, get, httpsHost, json } from "../../adapters/src/http.ts";
 
 const token = () => credential("GOOGLE_ACCESS_TOKEN");
 const base = "https://www.googleapis.com/drive/v3/";
@@ -238,7 +238,53 @@ async function messages(parameters: Record<string, string>, where: Condition[], 
   return { operation: "rows.list" as const, columns: messageColumns, rows, next: listed.nextPageToken ?? null };
 }
 
+// What a header carries of words that are not plain ASCII: RFC 2047 encoded words, each short
+// enough for a line of its own.
+function encoded(words: string): string {
+  if (/^[\x20-\x7e]*$/.test(words)) return words;
+  const parts: string[] = [];
+  let part = "";
+  for (const letter of words) {
+    if (Buffer.byteLength(part + letter, "utf8") > 45) { parts.push(part); part = ""; }
+    part += letter;
+  }
+  if (part) parts.push(part);
+  return parts.map((one) => `=?UTF-8?B?${Buffer.from(one, "utf8").toString("base64")}?=`).join("\r\n ");
+}
+
+const address = /^[^\s"'(){}<>,;:\\@]+@[^\s"'(){}<>,;:\\@]+$/;
+const Sent = z.object({ id: z.string(), threadId: z.string() });
+
+// One mail from the account, sent once. Gmail names who it is from, which is the account's own
+// address. Its answer lost, the mail may have gone, so that is `unconfirmed` and never a retry.
+async function write(values: Record<string, unknown>) {
+  const given = (key: string): string => {
+    const value = values[key];
+    if (typeof value !== "string" || !value.trim()) throw new AdapterError("invalid_request");
+    return value;
+  };
+  const to = given("to").split(",").map((one) => one.trim()).filter(Boolean);
+  const subject = given("subject").trim();
+  // A line break in a header would begin another header.
+  if (to.length === 0 || to.length > 50 || !to.every((one) => address.test(one)) || /[\r\n]/.test(subject)) throw new AdapterError("invalid_request");
+  const body = Buffer.from(given("body").replace(/\r?\n/g, "\r\n"), "utf8").toString("base64").replace(/.{76}/g, "$&\r\n");
+  const mail = [
+    `To: ${to.join(", ")}`, `Subject: ${encoded(subject)}`,
+    "MIME-Version: 1.0", 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64",
+    "", body,
+  ].join("\r\n");
+  // Read before anything is sent: nothing that can fail stands between the send and its answer.
+  const account = encodeURIComponent(credential("GOOGLE_ACCOUNT_EMAIL"));
+  const sent = await acted(new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages/send"), token(), { raw: Buffer.from(mail, "utf8").toString("base64url") }, Sent);
+  if (!sent) return { operation: "rows.act" as const, outcome: "unconfirmed" as const, link: null };
+  return { operation: "rows.act" as const, outcome: "done" as const, link: `https://mail.google.com/mail/?authuser=${account}#all/${encodeURIComponent(sent.threadId)}` };
+}
+
 const handlers: Handlers = {
+  "rows.act": async ({ view, action, values }) => {
+    if (view !== "messages" || action !== "write") throw new AdapterError("invalid_request");
+    return write(values);
+  },
   "rows.list": async ({ view, parameters, where, words, matching, next }) => {
     if (view === "events") return events(parameters, where, words, next);
     if (view !== "messages") throw new AdapterError("invalid_request");

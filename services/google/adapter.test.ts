@@ -123,3 +123,42 @@ test("a view of people is answered the newest message to or from each address it
   const refusal = await run("google", request, environment, () => refused);
   expect(refusal.result).toEqual({ operation: "error", code: "denied" });
 });
+
+test("a mail is sent once as it was written, and Gmail's answer lost is not a mail that failed", async () => {
+  const environment = { GOOGLE_ACCESS_TOKEN: "private-test-token", GOOGLE_ACCOUNT_EMAIL: "ada@example.com" };
+  const request = {
+    operation: "rows.act", view: "messages", parameters: {}, action: "write", id: null,
+    values: { to: "grace@example.org", subject: "Møte på torsdag", body: "Hei Grace,\n\nPasser torsdag?\n" },
+  };
+  // What Gmail answers a send with: the message it made.
+  const made = { id: "19b2f0a1c2d3e4f5", threadId: "19b2f0a1c2d3e4f5", labelIds: ["SENT"] };
+  const sent = await run("google", request, environment, () => made, ["GOOGLE_ACCOUNT_EMAIL"]);
+  expect(sent.asked.length).toBe(1);
+  const asked = sent.asked[0]!;
+  expect([asked.method, asked.url.href]).toEqual(["POST", "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"]);
+  expect(asked.headers.get("authorization")).toBe("Bearer private-test-token");
+  const mail = Buffer.from((asked.body as { raw: string }).raw, "base64url").toString("utf8");
+  const [head, text] = mail.split("\r\n\r\n") as [string, string];
+  expect(head.split("\r\n")).toEqual([
+    "To: grace@example.org", `Subject: =?UTF-8?B?${Buffer.from("Møte på torsdag").toString("base64")}?=`,
+    "MIME-Version: 1.0", 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64",
+  ]);
+  expect(Buffer.from(text, "base64").toString("utf8")).toBe("Hei Grace,\r\n\r\nPasser torsdag?\r\n");
+  expect(sent.result).toEqual({
+    operation: "rows.act", outcome: "done",
+    link: "https://mail.google.com/mail/?authuser=ada%40example.com#all/19b2f0a1c2d3e4f5",
+  });
+
+  // Gmail failed while it held the mail: it may have gone, so it is not sent again and is no error.
+  const lost = await run("google", request, environment, () => ({ status: 502, body: {} }));
+  expect(lost.asked.length).toBe(1);
+  expect(lost.result).toEqual({ operation: "rows.act", outcome: "unconfirmed", link: null });
+
+  // A sign-in that may only read, and a header that would begin another: nothing is sent.
+  const denied = await run("google", request, environment, () => refused);
+  expect(denied.result).toEqual({ operation: "error", code: "denied" });
+  const split = await run("google", { ...request, values: { ...request.values, subject: "Hei\r\nBcc: eve@example.net" } }, environment, () => made);
+  expect([split.asked.length, split.result]).toEqual([0, { operation: "error", code: "invalid_request" }]);
+  const nobody = await run("google", { ...request, values: { ...request.values, to: "grace@example.org, <eve>" } }, environment, () => made);
+  expect([nobody.asked.length, nobody.result]).toEqual([0, { operation: "error", code: "invalid_request" }]);
+});

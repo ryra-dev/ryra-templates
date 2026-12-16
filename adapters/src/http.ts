@@ -91,6 +91,37 @@ export async function send<T extends z.ZodType>(url: URL, token: Access, body: o
   return value.data;
 }
 
+// What a provider answered an action a person confirmed, or `undefined` where the request was
+// sent and no answer to it can be read: it timed out, the connection dropped, or the provider
+// failed while holding it. Then it may have been done, which the adapter answers as
+// `unconfirmed`. Never retried. A refusal the provider wrote, and a request that never left
+// this machine, are thrown as the failures they are: nothing was done.
+export async function acted<T extends z.ZodType>(url: URL, token: Access, body: object, schema: T): Promise<z.output<T> | undefined> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST", redirect: "manual", signal: AbortSignal.timeout(30000),
+      headers: { ...access(token), Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    // No connection was made, so nothing was handed over.
+    const code = (error as { code?: unknown } | null)?.code;
+    if (["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH"].includes(String(code))) throw new AdapterError("unavailable");
+    return undefined;
+  }
+  if (!response.ok) {
+    await response.body?.cancel();
+    const code = ({ 400: "invalid_request", 401: "unauthorized", 403: "denied", 404: "not_found", 409: "invalid_request", 422: "invalid_request", 429: "rate_limited" } as const)[response.status as 400 | 401 | 403 | 404 | 409 | 422 | 429];
+    if (code) throw new AdapterError(code);
+    return undefined;
+  }
+  try {
+    const value = schema.safeParse(JSON.parse((await bytes(response, 2 * 1024 * 1024)).toString("utf8")));
+    return value.success ? value.data : undefined;
+  } catch { return undefined; }
+}
+
 // [`write`], whose answer says nothing beyond that it was done, as a delete's.
 export async function sent(url: URL, token: Access, method: string, body?: object): Promise<void> {
   const response = await write(url, token, method, body);

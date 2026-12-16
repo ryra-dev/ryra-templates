@@ -519,6 +519,39 @@
           "properties": {
             "operation": {
               "type": "string",
+              "const": "rows.act"
+            },
+            "outcome": {
+              "type": "string",
+              "enum": [
+                "done",
+                "unconfirmed"
+              ]
+            },
+            "link": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "operation",
+            "outcome",
+            "link"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
               "const": "error"
             },
             "code": {
