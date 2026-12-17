@@ -8,6 +8,8 @@ properties:
     displayName: Stage
   value:
     displayName: Value
+  date:
+    displayName: Date
 views:
   - type: table
     name: People
@@ -17,3 +19,10 @@ views:
     name: Deals
     filters: file.folder.endsWith("Deals")
     order: [file.name, stage, value]
+  - type: table
+    name: Log
+    filters: file.folder.endsWith("Log")
+    order: [file.name, date]
+    sort:
+      - property: date
+        direction: DESC

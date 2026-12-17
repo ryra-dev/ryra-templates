@@ -8,12 +8,64 @@ trap 'rm -f "$temporary" "$views" "$views.next" "$icons" "$icons.next"' EXIT
 # Views are not Nix, and machines evaluate `index`, so they join only the published catalog.
 # A preview is a binary file, which `nix eval` cannot read and Ryra does not fetch beside
 # catalog.json, so it goes in as base64.
+# One thing a view template brings beside its view, as a line of JSON: where it goes, what
+# kind of thing it is, and the file whose text it holds where it holds any.
+thing() {
+  if [ -n "${3:-}" ]; then
+    jq -cn --arg path "$1" --arg kind "$2" --rawfile text "$3" '{path: $path, kind: $kind, text: $text}'
+  else
+    jq -cn --arg path "$1" --arg kind "$2" '{path: $path, kind: $kind}'
+  fi
+}
+# What the template in the folder $1 brings: the files under with/, a folder for every
+# directory there and under sample/ and for every folder start/ names, what a new note of a
+# folder starts as, and the notes of sample/ as examples.
+brings() {
+  local directory="${1%/}" file path
+  if [ -d "$directory/with" ]; then
+    while IFS= read -r file; do
+      thing "${file#"$directory/with/"}" file "$file"
+    done < <(find "$directory/with" -type f | LC_ALL=C sort)
+  fi
+  {
+    for part in with sample; do
+      if [ -d "$directory/$part" ]; then
+        (cd "$directory/$part" && find . -mindepth 1 -type d | sed 's|^\./||')
+      fi
+    done
+    if [ -d "$directory/start" ]; then
+      (cd "$directory/start" && find . -type f -name '*.md' | sed 's|^\./||; s|\.md$||')
+    fi
+  } | LC_ALL=C sort -u | while IFS= read -r path; do
+    thing "$path" folder
+  done
+  if [ -d "$directory/start" ]; then
+    while IFS= read -r file; do
+      path="${file#"$directory/start/"}"
+      thing "${path%.md}" start "$file"
+    done < <(find "$directory/start" -type f -name '*.md' | LC_ALL=C sort)
+  fi
+  if [ -d "$directory/sample" ]; then
+    while IFS= read -r file; do
+      case "$file" in
+        *.md) thing "${file#"$directory/sample/"}" example "$file" ;;
+        *) echo "$file is not a note: what a template always brings goes under with/" >&2; return 1 ;;
+      esac
+    done < <(find "$directory/sample" -type f | LC_ALL=C sort)
+  fi
+}
 echo '{}' > "$views"
 for directory in views/*/; do
   name="$(basename "$directory")"
   [ -f "$directory/view.base" ] || continue
   entry="$(jq --arg directory "views/$name" --rawfile base "$directory/view.base" \
     '. + {directory: $directory, base: $base}' "$directory/view.json")"
+  # A template that is its view alone is made as it always was, and its sample is only what
+  # its preview is drawn from.
+  if [ -d "$directory/with" ] || [ -d "$directory/start" ]; then
+    brought="$(brings "$directory" | jq -cs .)"
+    entry="$(jq --argjson brings "$brought" '. + {brings: $brings}' <<< "$entry")"
+  fi
   if [ -f "$directory/preview.png" ]; then
     entry="$(jq --rawfile preview <(base64 < "$directory/preview.png" | tr -d '\n') \
       '. + {preview: $preview}' <<< "$entry")"

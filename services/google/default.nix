@@ -80,7 +80,8 @@ in
           filters.unread = [ "is" ];
           # Beside notes it is handed their addresses, and answers the newest message to or
           # from each, since reading all mail to match it would be a request for every message.
-          matches = { key = "address"; asked = true; };
+          # The list that finds it counts the messages too, as far as the 500 one list holds.
+          matches = { key = "address"; asked = true; counts = 500; };
           # Done only when a person was shown the mail and said yes. Reading mail is not
           # enough for it: Ryra says so, and offers to connect again, before anything is typed.
           actions.write = {
