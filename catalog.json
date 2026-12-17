@@ -899,17 +899,17 @@
           "connection": "folio",
           "examples": {
             "folio-accounts": {
-              "base": "from:\n  folio.accounts: {}\nviews:\n  - type: table\n    name: Accounts\n    order: [number, type, balance, changed]\n",
+              "base": "from:\n  folio.accounts: {}\nviews:\n  - type: table\n    name: Accounts\n    order: [type, balance]\n    summaries:\n      balance: Sum\n",
               "summary": "Your company's Folio accounts with what is on each",
               "title": "Folio accounts"
             },
             "folio-spending-by-month": {
-              "base": "from:\n  folio.transactions:\n    direction: out\nformulas:\n  month: date.slice(0, 7)\nproperties:\n  formula.month:\n    displayName: Month\nviews:\n  - type: table\n    name: By month\n    order: [date, counterparty, amount, category]\n    groupBy:\n      property: formula.month\n      direction: DESC\n  - type: table\n    name: By category\n    filters: 'date >= today() - \"1M\"'\n    order: [date, counterparty, amount]\n    groupBy:\n      property: category\n      direction: ASC\n",
-              "summary": "What went out of your company's Folio accounts, month by month for a year, and the last month by category",
+              "base": "from:\n  folio.transactions:\n    direction: out\nformulas:\n  month: date.format(\"YYYY-MM\")\nproperties:\n  formula.month:\n    displayName: Month\nviews:\n  - type: chart\n    name: By month\n    groupBy:\n      property: formula.month\n      direction: ASC\n    summaries:\n      amount: Sum\n  - type: table\n    name: This month\n    filters: formula.month == today().format(\"YYYY-MM\")\n    order: [date, amount]\n    groupBy:\n      property: category\n      direction: ASC\n    summaries:\n      amount: Sum\n",
+              "summary": "What went out of your company's Folio accounts each month for a year, as bars, and this month by category",
               "title": "Folio spending by month"
             },
             "folio-transactions": {
-              "base": "from:\n  folio.transactions: {}\nfilters: 'date >= today() - \"3M\"'\nviews:\n  - type: table\n    name: Latest\n    order: [date, counterparty, direction, amount, category, account, documented]\n    sort:\n      - property: date\n        direction: DESC\n  - type: list\n    name: To document\n    filters: documented != true\n    order: [date, counterparty, amount, purpose]\n    sort:\n      - property: date\n        direction: DESC\n",
+              "base": "from:\n  folio.transactions: {}\nfilters: 'date >= today() - \"3M\"'\nviews:\n  - type: table\n    name: Latest\n    order: [date, direction, amount, category]\n    sort:\n      - property: date\n        direction: DESC\n  - type: list\n    name: To document\n    filters: documented != true\n    order: [date, amount]\n    sort:\n      - property: date\n        direction: DESC\n",
               "summary": "The last three months on your company's Folio accounts, and which of them still lack their documentation",
               "title": "Folio transactions"
             }
@@ -935,7 +935,9 @@
               "label": "Transactions, the newest first, from the month a year back",
               "parameters": {
                 "account": "the account they are on, by its name or number, or every account where none is given",
-                "direction": "in for money that came in, out for money that went out, transfer for what moved between your own accounts, or all three where none is given"
+                "direction": "in for money that came in, out for money that went out, transfer for what moved between your own accounts, or all three where none is given",
+                "since": "the first day, as 2026-01-31, or the first of this month a year ago where none is given",
+                "until": "the last day, as 2026-12-31, or today where none is given"
               }
             }
           }
@@ -3604,6 +3606,12 @@
     }
   },
   "views": {
+    "budget": {
+      "title": "Budget",
+      "summary": "A budget as notes: what each line may cost a month, and the expenses against it this month and month by month",
+      "directory": "views/budget",
+      "base": "filters: file.inFolder(this.file.folder)\nformulas:\n  month: date.format(\"YYYY-MM\")\n  line: if(file(category).properties.monthly, category + \" (\" + file(category).properties.monthly + \")\", category)\nproperties:\n  amount:\n    displayName: Amount\n  monthly:\n    displayName: Monthly\n  formula.month:\n    displayName: Month\n  formula.line:\n    displayName: Line\nviews:\n  - type: table\n    name: This month\n    filters:\n      and:\n        - file.folder.endsWith(\"Expenses\")\n        - formula.month == today().format(\"YYYY-MM\")\n    order: [file.name, amount]\n    groupBy:\n      property: formula.line\n      direction: ASC\n    summaries:\n      amount: Sum\n  - type: chart\n    name: By month\n    filters: file.folder.endsWith(\"Expenses\")\n    order: [file.name, amount]\n    groupBy:\n      property: formula.month\n      direction: ASC\n    summaries:\n      amount: Sum\n  - type: table\n    name: Lines\n    filters: file.folder.endsWith(\"Lines\")\n    order: [file.name, monthly]\n    summaries:\n      monthly: Sum\n"
+    },
     "content-calendar": {
       "title": "Content calendar",
       "summary": "Plan posts on the day they go out, and follow each from idea to published",
