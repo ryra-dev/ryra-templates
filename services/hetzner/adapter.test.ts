@@ -43,3 +43,30 @@ test("servers are read fifty at a time with the project's token, and found by na
   expect(found.result.next).toBeNull();
   expect(found.result.total).toBeUndefined();
 });
+
+// A type as GET /server_types gives one in the same document, with its example values but for
+// the name, the price and what is being retired.
+const type = (id: number, name: string, monthly: string[], deprecation: object | null) => ({
+  id, name, description: name.toUpperCase(), cores: 2, memory: 4, disk: 80,
+  prices: monthly.map((net, at) => ({
+    location: ["fsn1", "hel1"][at], price_hourly: { net: "1.0000", gross: "1.1900" },
+    price_monthly: { net, gross: "1.1900" }, included_traffic: 654321, price_per_tb_traffic: { net: "1.0000", gross: "1.1900" },
+  })),
+  storage_type: "local", cpu_type: "shared", category: "Shared vCPU", architecture: "x86", deprecation,
+  locations: [{ id: 42, name: "fsn1", deprecation: null, recommended: false, available: true }],
+});
+
+test("a type says what it costs a month where it is cheapest, and one being retired is left out", async () => {
+  const listed = await run("hetzner", { operation: "rows.list", view: "server-types", parameters: {}, next: null },
+    { HCLOUD_TOKEN: "private-test-token" }, () => ({
+      server_types: [
+        type(1, "cpx22", ["6.4900", "5.9900"], null),
+        type(2, "cx22", ["3.2900"], { unavailable_after: "2023-09-01T00:00:00Z", announced: "2023-06-01T00:00:00Z" }),
+      ],
+      meta: { pagination: { page: 1, per_page: 50, previous_page: null, next_page: null, last_page: 1, total_entries: 2 } },
+    }));
+  expect(listed.asked[0]?.url.href).toBe("https://api.hetzner.cloud/v1/server_types?page=1&per_page=50");
+  expect(listed.result.rows).toEqual([
+    { id: "1", title: "cpx22", link: null, values: { price: 5.99, cores: 2, memory: 4, disk: 80, cpu: "shared", architecture: "x86", locations: ["fsn1", "hel1"] } },
+  ]);
+});

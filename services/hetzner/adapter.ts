@@ -28,18 +28,73 @@ const columns: Column[] = [
   { key: "created", label: "Created", kind: "date" },
 ];
 
+// A price is what the project pays a month before tax, where the type is cheapest.
+const Type = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  cores: z.number(),
+  memory: z.number(),
+  disk: z.number(),
+  cpu_type: z.string(),
+  architecture: z.string(),
+  deprecation: z.object({ unavailable_after: z.string() }).nullish(),
+  prices: z.array(z.object({ location: z.string(), price_monthly: z.object({ net: z.string() }) })),
+});
+const Types = z.object({
+  server_types: z.array(Type),
+  meta: z.object({ pagination: z.object({ next_page: z.number().int().nullable() }) }),
+});
+const typeColumns: Column[] = [
+  { key: "price", label: "Price a month", kind: "number" },
+  { key: "cores", label: "Cores", kind: "number" },
+  { key: "memory", label: "Memory, GB", kind: "number" },
+  { key: "disk", label: "Disk, GB", kind: "number" },
+  { key: "cpu", label: "CPU", kind: { choice: ["shared", "dedicated"] } },
+  { key: "architecture", label: "Architecture", kind: { choice: ["x86", "arm"] } },
+  { key: "locations", label: "Locations", kind: "list" },
+];
+
+// The types a server can be made as today: one Hetzner is retiring or sells nowhere is left out.
+function types(listed: z.infer<typeof Types>, wanted: string[]): Row[] {
+  return listed.server_types.flatMap((one): Row[] => {
+    const prices = one.prices.map((price) => Number(price.price_monthly.net)).filter(Number.isFinite);
+    if (one.deprecation || prices.length === 0) return [];
+    if (!wanted.every((word) => one.name.toLowerCase().includes(word))) return [];
+    return [{
+      id: String(one.id),
+      title: one.name,
+      link: null,
+      values: {
+        price: Math.min(...prices),
+        cores: one.cores,
+        memory: one.memory,
+        disk: one.disk,
+        cpu: one.cpu_type,
+        architecture: one.architecture,
+        locations: one.prices.map((price) => price.location),
+      },
+    }];
+  });
+}
+
 // Hetzner finds a server only by its whole name, so words keep those whose name or address holds
 // each one, and every page is read for them.
 await serve({
   "rows.list": async ({ view, words, next }) => {
-    if (view !== "servers") throw new AdapterError("invalid_request");
+    if (view !== "servers" && view !== "server-types") throw new AdapterError("invalid_request");
     const page = next === null ? 1 : Number(next);
     if (!Number.isInteger(page) || page < 1 || page > 100000) throw new AdapterError("invalid_request");
-    const url = new URL("https://api.hetzner.cloud/v1/servers");
+    const url = new URL(`https://api.hetzner.cloud/v1/${view === "servers" ? "servers" : "server_types"}`);
     url.searchParams.set("page", String(page));
     url.searchParams.set("per_page", String(PAGE));
-    const listed = await json(url, credential("HCLOUD_TOKEN"), Servers);
     const wanted = (words ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (view === "server-types") {
+      const listed = await json(url, credential("HCLOUD_TOKEN"), Types);
+      const { next_page } = listed.meta.pagination;
+      const more = next_page !== null && listed.server_types.length > 0;
+      return { operation: "rows.list", columns: typeColumns, rows: types(listed, wanted), next: more ? String(next_page) : null };
+    }
+    const listed = await json(url, credential("HCLOUD_TOKEN"), Servers);
     const rows = listed.servers
       .filter((one) => wanted.every((word) => `${one.name} ${one.public_net.ipv4?.ip ?? ""}`.toLowerCase().includes(word)))
       .map((one): Row => ({

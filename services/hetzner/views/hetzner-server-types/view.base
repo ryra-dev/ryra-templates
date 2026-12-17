@@ -1,0 +1,9 @@
+from:
+  hetzner.server-types: {}
+views:
+  - type: table
+    name: Server types
+    order: [price, cores, memory, disk, cpu, architecture, locations]
+    sort:
+      - property: price
+        direction: ASC
