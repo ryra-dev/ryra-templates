@@ -64,6 +64,9 @@ views:
     name: Companies
     filters: file.folder.endsWith("Companies")
     order: [file.name, status, domain, people.count, deals.count]
+    summaries:
+      people.count: Sum
+      deals.count: Sum
   - type: list
     name: Gone quiet
     filters:

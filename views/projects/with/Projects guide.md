@@ -10,6 +10,6 @@ A link is written `project: "[[Website relaunch]]"`. A new project starts with t
 ![[Project tasks.base]]
 ```
 
-Projects counts what is in Tasks: Open tasks is how many of a project's tasks are not Done, Next is the one scheduled first, and Done is how many are. Nothing is written to the project for it. By project says under its rows how many tasks name no project, with a button that shows them.
+Projects counts what is in Tasks: Open tasks is how many of a project's tasks are not Done, Next is the one scheduled first, and Done is how many are, with both counts summed under the table. Nothing is written to the project for it. By project says under its rows how many tasks name no project, with a button that shows them.
 
 No integration is read. To count each project's Linear issues beside its tasks, connect Linear, add a join named `linear` of `linear.issues` with your team on `file.name` to Projects, and `linear.count` to the columns of Projects: an issue is matched by the name of its project in Linear.

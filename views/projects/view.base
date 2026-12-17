@@ -39,6 +39,9 @@ views:
     sort:
       - property: deadline
         direction: ASC
+    summaries:
+      tasks.count: Sum
+      finished.count: Sum
   - type: kanban
     name: Board
     filters: file.folder.endsWith("Tasks") && status != "Done"

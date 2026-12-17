@@ -1,10 +1,10 @@
 A folder is a table, a note is a row and its properties are the columns. Open CRM for the Pipeline, the People by company, the Companies and the deals Gone quiet.
 
-- A company is a note in Companies: its `domain`, and a `status` of Prospect, Customer or Past. Companies counts its people and its open deals.
+- A company is a note in Companies: its `domain`, and a `status` of Prospect, Customer or Past. Companies counts its people and its open deals, and sums both under the table.
 - A person is a note in People: `company`, a link to the company's note, then `email` and `role`.
 - A deal is a note in Deals: `company` and `contact` as links, a `stage`, a `value`, what is `next`, and `scheduled`, the day that is due.
 - A call or a meeting is a note in Log: `contact` and `company` as links, the `deal` it was about where it was about one, its `date`, and what was said as its text. Mail and calendar are read for you, so write down only what they cannot know.
-- A deal moves when its card is dragged to another column of the Pipeline or its `stage` is changed: Lead, Talking, Proposal, Won or Lost.
+- A deal moves when its card is dragged to another column of the Pipeline or its `stage` is changed: Lead, Talking, Proposal, Won or Lost. Each column is headed by how many deals it has and what their `value` comes to.
 
 A link is written `company: "[[Loomstack]]"`. A new person, company or deal starts with the lines that show what belongs to it: a person's timeline and deals, a company's people, deals and timeline, and what the log says of a deal. A note made before the CRM was added gets them by hand:
 

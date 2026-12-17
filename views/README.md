@@ -67,7 +67,7 @@ until the integration is connected, so the preview is drawn without them. A join
 many rows it holds for a note, as `NAME.count`, and its `from` may be `notes` in place of an
 integration's view: the notes a filter leaves, matched by the property that links them to the
 note. That is how Companies counts its people and its open deals, and Projects its open tasks.
-A view's `summaries` are Obsidian's own, as Pipeline sums `value` for each stage. Under `sources` a
+A view's `summaries` are Obsidian's own: Pipeline sums `value` for each stage, and Companies sums its two counts. Under `sources` a
 list has the rows of several places in one run by date, as the timeline of `crm` has the mail
 to and from an address, the meetings it is in and the notes that link to the note the list is
 shown in. `joins` and `sources` are Ryra's own: Obsidian reads everything else in the file.
