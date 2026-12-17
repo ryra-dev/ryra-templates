@@ -52,6 +52,8 @@ Authentication IDs are unique across the index. Additional repositories have a
 namespace: `acme`'s `my-app` becomes `acme.my-app`. `connect.kind` supports `oauth2`
 (authorization code with PKCE and refresh), `token` (API keys or bearer tokens),
 and `local` (an executable login command and captured credential file).
+A token connection's `optional` names what may be given beside its `fields` and left
+out, as `voice-server`'s key is.
 OAuth profiles declare endpoints, an authenticated identity read and permission
 choices. Use `settings` for publisher registration values; user credentials never
 belong in metadata or the Nix store. Optional `driver` executables implement other

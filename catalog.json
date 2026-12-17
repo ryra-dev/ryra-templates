@@ -3511,6 +3511,32 @@
         "port": 806
       }
     },
+    "voice-server": {
+      "auth": {
+        "voice-server": {
+          "connect": {
+            "fields": [
+              "address"
+            ],
+            "kind": "token",
+            "optional": [
+              "key"
+            ],
+            "page": "https://github.com/huggingface/speech-to-speech",
+            "scopes": "Run a server that answers the OpenAI Realtime API over WebRTC, such as Hugging Face speech-to-speech.\nGive its address as this machine reaches it, like http://localhost:8765.\nGive a key only where the server asks for one.\n"
+          },
+          "label": "Voice server",
+          "why": "Talk with Ryra through a voice server you run yourself, with nothing sent to OpenAI."
+        }
+      },
+      "deployable": false,
+      "summary": "Talk with Ryra through a voice server you run yourself",
+      "tags": [
+        "ai"
+      ],
+      "title": "Voice server",
+      "url": "https://github.com/huggingface/speech-to-speech"
+    },
     "x": {
       "adapters": {
         "x": {
