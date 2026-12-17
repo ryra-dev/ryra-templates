@@ -20,7 +20,7 @@ thing() {
 # What the template in the folder $1 brings: the files under with/, a folder for every
 # directory there and under sample/ and for every folder start/ names, what a new note of a
 # folder starts as, and the notes of sample/ as examples.
-group() {
+brings() {
   local directory="${1%/}" file path
   if [ -d "$directory/with" ]; then
     while IFS= read -r file; do
@@ -63,8 +63,8 @@ for directory in views/*/; do
   # A template that is its view alone is made as it always was, and its sample is only what
   # its preview is drawn from.
   if [ -d "$directory/with" ] || [ -d "$directory/start" ]; then
-    brings="$(group "$directory" | jq -cs .)"
-    entry="$(jq --argjson group "$brings" '. + {group: $group}' <<< "$entry")"
+    brought="$(brings "$directory" | jq -cs .)"
+    entry="$(jq --argjson brings "$brought" '. + {brings: $brings}' <<< "$entry")"
   fi
   if [ -f "$directory/preview.png" ]; then
     entry="$(jq --rawfile preview <(base64 < "$directory/preview.png" | tr -d '\n') \
