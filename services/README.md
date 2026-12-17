@@ -13,7 +13,10 @@ tags narrows. Ryra's own entries use `ai`, `cloud`, `communication`, `design`,
 `development`, `finance`, `health`, `network`, `productivity`, `sales` and `servers`. Give an entry a
 second tag only where somebody would look for it there too, as Cloudflare is under `network` and
 `cloud`. `servers` is for a provider that holds servers: Ryra's setup offers to connect those, and
-shows the first of the entry's view templates that asks nothing once it is connected. Another repository may write its own words, which Ryra shows capitalised.
+shows the first of the entry's view templates that asks nothing once it is connected. An adapter
+view named `server-types` says the entry can make a server: each row is a type a new one can be
+made as, by its name, and its first view template is read in the order it sorts them, so sort it
+by price for the cheapest to come first. That view is never the one shown on connecting. Another repository may write its own words, which Ryra shows capitalised.
 
 ## Authentication
 
