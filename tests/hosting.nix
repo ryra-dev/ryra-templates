@@ -63,7 +63,7 @@ assert lib.hasInfix "exec-condition" c.services.restic.backups.linkding.backupCl
 assert c.systemd.services.grafana.serviceConfig.LoadCredential == [
   "admin:/run/secrets/grafana-adminpass" "key:/run/secrets/grafana-secret-key"
 ];
-assert c.services.restic.backups.nextcloud.repository == "rest:https://api.example.test/v1/orgs/test/backups/machine-nextcloud/";
+assert c.services.restic.backups.nextcloud.repository == "s3:https://s3.example.test/backups/nextcloud";
 assert c.services.restic.backups.nextcloud.environmentFile == "/run/secrets/backup-nextcloud";
 assert c.ryra.services.auth.provider.enable == builtins.hasAttr c.ryra.services.auth.provider.instance c.services.authelia.instances;
 assert c.services.nginx.virtualHosts."linkding.localhost".listen == [

@@ -7,7 +7,9 @@ let
   json = name: if builtins.pathExists (file name) then builtins.fromJSON (builtins.readFile (file name)) else { };
   web = json "web.json";
   auth = json "auth.json";
-  backups = json "backup.json";
+  # The apps whose backups are turned off, each as `null`. Where the others go is the machine's
+  # own settings to say.
+  off = json "backup.json";
 in
 rec {
   enabled = builtins.fromJSON (builtins.readFile (file "services.json"));
@@ -17,10 +19,8 @@ rec {
   arguments = {
     inherit registries;
     backupRepositoryFor = name:
-      if backups ? ${name} then (if backups.${name} == null then null else {
-        path = backups.${name}.repository;
-        inherit (backups.${name}) environmentFile;
-      }) else settings.backup.repositories.${name} or { path = "/srv/backups/${name}"; };
+      if (off.${name} or false) == null then null
+      else settings.backup.repositories.${name} or { path = "/srv/backups/${name}"; };
     services = builtins.listToAttrs (map (name: {
       inherit name;
       value = (settings.${name} or { }) // { web = (settings.${name}.web or { }) // (web.${name} or { }); }
