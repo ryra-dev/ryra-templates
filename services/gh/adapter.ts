@@ -20,7 +20,7 @@ const Issue = z.object({
 const Found = z.object({ total_count: z.number().int(), items: z.array(Issue) });
 
 const columns: Column[] = [
-  { key: "number", label: "Number", kind: "number" },
+  { key: "number", label: "Number", kind: "text" },
   { key: "state", label: "State", kind: { choice: ["open", "closed"] } },
   { key: "labels", label: "Labels", kind: "list" },
   { key: "assignees", label: "Assignees", kind: "list" },
