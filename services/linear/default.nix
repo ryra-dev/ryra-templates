@@ -28,6 +28,8 @@
           updated = range;
         };
         finds = true;
+        # Beside notes a team's issues are read whole and matched by the name of their project.
+        matches.key = "project";
       };
       views.teams = {
         label = "Teams";

@@ -78,6 +78,25 @@ in
           label = "Messages, the newest first";
           parameters.search = "what Gmail searches for among them, such as in:inbox from:ada";
           filters.unread = [ "is" ];
+          # Beside notes it is handed their addresses, and answers the newest message to or
+          # from each, since reading all mail to match it would be a request for every message.
+          # The list that finds it counts the messages too, as far as the 500 one list holds.
+          matches = { key = "address"; asked = true; counts = 500; };
+          # Done only when a person was shown the mail and said yes. Reading mail is not
+          # enough for it: Ryra says so, and offers to connect again, before anything is typed.
+          actions.write = {
+            label = "Write to";
+            does = "Sends a mail from your Gmail address";
+            act = "Send";
+            done = "Mail sent";
+            fields = [
+              { key = "to"; label = "To"; kind = "text"; }
+              { key = "subject"; label = "Subject"; kind = "text"; }
+              { key = "body"; label = "Message"; kind = "text"; long = true; }
+            ];
+            matched = "to";
+            permission = { id = "gmail"; choices = [ "write" ]; };
+          };
         };
         examples.gmail-unread = example "gmail-unread";
       };

@@ -31,6 +31,11 @@ export const Request = z.discriminatedUnion("operation", [
     where: z.array(Condition).max(32).default([]),
     // What a person typed to find rows by, for a view that declares it finds.
     words: z.string().max(1024).optional(),
+    // What a view of notes reads beside them: the values its notes hold of the column the view
+    // declares it `matches` on, only to a view that declares it is `asked`. Answer the rows of
+    // these values and no others, each holding under that column the value it is for, the
+    // newest first where one value has several. Ryra matches them whatever their case.
+    matching: z.array(z.string().min(1).max(1024)).max(50).default([]),
     next: z.string().max(8192).nullable(),
   }),
   // A new row in that view: its title, and values under the columns the view declares it adds.
@@ -49,12 +54,21 @@ export const Request = z.discriminatedUnion("operation", [
     operation: z.literal("rows.change"), view: name, parameters: z.record(name, z.string().max(1024)),
     id: z.string().min(1).max(2048), key: name, value: Value,
   }),
+  // One of the actions the view declares, done once, with a value under each of its fields.
+  // `id` is the row it is done for, where it is done from one of the view's own rows. It is
+  // sent only when a person was shown exactly these values and said yes, and never twice: do
+  // it once and do not try again.
+  z.strictObject({
+    operation: z.literal("rows.act"), view: name, parameters: z.record(name, z.string().max(1024)),
+    action: name, id: z.string().min(1).max(2048).nullable(), values: z.record(name, Value),
+  }),
 ]);
 export const Input = z.strictObject({ version: z.literal(1), request: Request });
-const sourceUrl = z.union([z.literal(""), z.url().refine((value) => {
+const page = z.url().refine((value) => {
   const url = new URL(value);
   return url.protocol === "https:" && !url.username && !url.password;
-})]);
+});
+const sourceUrl = z.union([z.literal(""), page]);
 export const File = z.strictObject({
   id: FileId,
   name: z.string().min(1).max(4096),
@@ -91,11 +105,19 @@ export const Output = z.discriminatedUnion("operation", [
     rows: z.array(Row).max(1000), next: z.string().max(8192).nullable(),
     // How many rows the view has in all, where the provider says.
     total: z.number().int().nonnegative().optional(),
+    // How many rows it holds for each value of `matching`, by the value as the request wrote
+    // it, from a view that declares `matches.counts`: counted as far as that many.
+    counts: z.record(z.string().min(1).max(1024), z.number().int().nonnegative()).optional(),
   }),
   z.strictObject({ operation: z.literal("rows.add"), row: Row }),
   z.strictObject({ operation: z.literal("rows.remove") }),
   // The row as the change left it.
   z.strictObject({ operation: z.literal("rows.change"), row: Row }),
+  // What became of an action. `done` once the provider answered that it was. `unconfirmed`
+  // where it was sent and no answer came back: it may have been done, so it is no error, and
+  // Ryra tells its person to look before doing it again. `link` is where what it made is, or
+  // null. An error says that nothing was done.
+  z.strictObject({ operation: z.literal("rows.act"), outcome: z.enum(["done", "unconfirmed"]), link: page.nullable() }),
   z.strictObject({ operation: z.literal("error"), code: FailureCode }),
 ]);
 export const Response = z.strictObject({ version: z.literal(1), result: Output });
@@ -181,6 +203,12 @@ export async function serve(handlers: Handlers): Promise<void> {
         break;
       }
       case "rows.change": {
+        const handler = handlers[request.operation];
+        if (!handler) throw new AdapterError("invalid_request");
+        result = await handler(request);
+        break;
+      }
+      case "rows.act": {
         const handler = handlers[request.operation];
         if (!handler) throw new AdapterError("invalid_request");
         result = await handler(request);

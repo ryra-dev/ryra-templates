@@ -74,7 +74,7 @@ test("a page of a search's messages is read one by one, and Gmail's limit on req
   expect(read?.headers.get("authorization")).toBe("Bearer private-test-token");
   expect(listed.result.rows).toEqual([{
     id: message.id, title: "Invoice 42", link: "https://mail.google.com/mail/?authuser=ada%40example.com#all/19b17c2f4a3e5d5f",
-    values: { from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true },
+    values: { from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true, direction: "received" },
   }]);
   expect(listed.result.next).toBe("09876543210987654321");
   expect(listed.result.total).toBeUndefined();
@@ -83,4 +83,87 @@ test("a page of a search's messages is read one by one, and Gmail's limit on req
     ({ url }) => url.pathname === "/gmail/v1/users/me/messages" ? list : limited);
   expect(spent.asked[0]?.url.searchParams.get("pageToken")).toBe("09876543210987654321");
   expect(spent.result).toEqual({ operation: "error", code: "rate_limited" });
+});
+
+test("a view of people is answered the newest message to or from each address it asks for, whoever wrote it", async () => {
+  const environment = { GOOGLE_ACCESS_TOKEN: "private-test-token", GOOGLE_ACCOUNT_EMAIL: "ada@example.com" };
+  const sent = {
+    id: "19b2a1d0c3b4e5f6", threadId: "19b2a1d0c3b4e5f6", labelIds: ["SENT"], internalDate: "1797336000000",
+    payload: { headers: [{ name: "From", value: "Ada Lovelace <ada@example.com>" }, { name: "Subject", value: "Re: Kernel" }] },
+  };
+  // What Gmail lists for a search with only the ids selected: the newest first, or nothing where
+  // it finds none.
+  const found: Record<string, object> = {
+    "{from:grace@example.org to:grace@example.org} in:anywhere": { messages: [{ id: message.id }, { id: "19b17c2f4a3e5d50" }, { id: "19b17c2f4a3e5d40" }] },
+    "{from:Linus@Example.net to:Linus@Example.net} in:anywhere": { messages: [{ id: sent.id }] },
+    "{from:nobody@example.com to:nobody@example.com} in:anywhere": {},
+  };
+  const request = {
+    operation: "rows.list", view: "messages", parameters: { search: "in:anywhere" },
+    matching: ["grace@example.org", "Linus@Example.net", "nobody@example.com", "is:starred"], next: null,
+  };
+  const asked = await run("google", request, environment, ({ url }) =>
+    url.pathname === "/gmail/v1/users/me/messages" ? found[url.searchParams.get("q") ?? ""] ?? missing
+      : url.pathname.endsWith(sent.id) ? sent : url.pathname.endsWith(message.id) ? message : missing, ["GOOGLE_ACCOUNT_EMAIL"]);
+  // One list for each address, of ids alone and as many as a list holds, and none for what is
+  // not an address. Only the newest of each is read.
+  const searches = asked.asked.filter((one) => one.url.pathname === "/gmail/v1/users/me/messages");
+  expect(searches.map((one) => one.url.searchParams.get("q")).sort()).toEqual(Object.keys(found).sort());
+  expect(searches.every((one) => one.url.searchParams.get("maxResults") === "500" && one.url.searchParams.get("fields") === "messages/id")).toBe(true);
+  expect(asked.asked.length).toBe(5);
+  // How many messages there are with each address is how many its list held, none included,
+  // and nothing is said of what was not searched for.
+  expect(asked.result.counts).toEqual({ "grace@example.org": 3, "Linus@Example.net": 1, "nobody@example.com": 0 });
+  // Each row says which address it is for, as it was asked, and who wrote it, the newest first.
+  expect(asked.result.rows.map((row: { title: string; values: object }) => ({ title: row.title, ...row.values }))).toEqual([
+    { title: "Re: Kernel", from: "Ada Lovelace", received: "2026-12-15T12:00:00Z", unread: false, direction: "sent", address: "Linus@Example.net" },
+    { title: "Invoice 42", from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true, direction: "received", address: "grace@example.org" },
+  ]);
+  expect(asked.result.columns.map((column: { key: string }) => column.key)).toContain("address");
+  expect(asked.result.next).toBeNull();
+
+  // Past Gmail's limit at the first address already, which is not a permission it lacks.
+  const spent = await run("google", request, environment, () => limited);
+  expect(spent.result).toEqual({ operation: "error", code: "rate_limited" });
+  const refusal = await run("google", request, environment, () => refused);
+  expect(refusal.result).toEqual({ operation: "error", code: "denied" });
+});
+
+test("a mail is sent once as it was written, and Gmail's answer lost is not a mail that failed", async () => {
+  const environment = { GOOGLE_ACCESS_TOKEN: "private-test-token", GOOGLE_ACCOUNT_EMAIL: "ada@example.com" };
+  const request = {
+    operation: "rows.act", view: "messages", parameters: {}, action: "write", id: null,
+    values: { to: "grace@example.org", subject: "Møte på torsdag", body: "Hei Grace,\n\nPasser torsdag?\n" },
+  };
+  // What Gmail answers a send with: the message it made.
+  const made = { id: "19b2f0a1c2d3e4f5", threadId: "19b2f0a1c2d3e4f5", labelIds: ["SENT"] };
+  const sent = await run("google", request, environment, () => made, ["GOOGLE_ACCOUNT_EMAIL"]);
+  expect(sent.asked.length).toBe(1);
+  const asked = sent.asked[0]!;
+  expect([asked.method, asked.url.href]).toEqual(["POST", "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"]);
+  expect(asked.headers.get("authorization")).toBe("Bearer private-test-token");
+  const mail = Buffer.from((asked.body as { raw: string }).raw, "base64url").toString("utf8");
+  const [head, text] = mail.split("\r\n\r\n") as [string, string];
+  expect(head.split("\r\n")).toEqual([
+    "To: grace@example.org", `Subject: =?UTF-8?B?${Buffer.from("Møte på torsdag").toString("base64")}?=`,
+    "MIME-Version: 1.0", 'Content-Type: text/plain; charset="UTF-8"', "Content-Transfer-Encoding: base64",
+  ]);
+  expect(Buffer.from(text, "base64").toString("utf8")).toBe("Hei Grace,\r\n\r\nPasser torsdag?\r\n");
+  expect(sent.result).toEqual({
+    operation: "rows.act", outcome: "done",
+    link: "https://mail.google.com/mail/?authuser=ada%40example.com#all/19b2f0a1c2d3e4f5",
+  });
+
+  // Gmail failed while it held the mail: it may have gone, so it is not sent again and is no error.
+  const lost = await run("google", request, environment, () => ({ status: 502, body: {} }));
+  expect(lost.asked.length).toBe(1);
+  expect(lost.result).toEqual({ operation: "rows.act", outcome: "unconfirmed", link: null });
+
+  // A sign-in that may only read, and a header that would begin another: nothing is sent.
+  const denied = await run("google", request, environment, () => refused);
+  expect(denied.result).toEqual({ operation: "error", code: "denied" });
+  const split = await run("google", { ...request, values: { ...request.values, subject: "Hei\r\nBcc: eve@example.net" } }, environment, () => made);
+  expect([split.asked.length, split.result]).toEqual([0, { operation: "error", code: "invalid_request" }]);
+  const nobody = await run("google", { ...request, values: { ...request.values, to: "grace@example.org, <eve>" } }, environment, () => made);
+  expect([nobody.asked.length, nobody.result]).toEqual([0, { operation: "error", code: "invalid_request" }]);
 });
