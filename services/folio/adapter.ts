@@ -67,12 +67,18 @@ const money = (value: string) => {
   return Number.isFinite(amount) ? amount : null;
 };
 
-// The days a view's filters on date leave, as Folio takes them: whole days, each end included.
-// So past a day is from the next and short of one is to the day before. With no first day it is
-// the first of this month a year ago, so a view by month has twelve whole months before this one.
-function period(where: Condition[]): { since: string; until?: string } {
-  let since: string | undefined;
-  let until: string | undefined;
+// The days to read, as Folio takes them: whole days, each end included. They are the ones the
+// view's parameters name, since and until, narrowed by its filters on date, where past a day is
+// from the next and short of one is to the day before. With no first day it is the first of
+// this month a year ago, so a view by month has twelve whole months before this one.
+function period(parameters: Record<string, string>, where: Condition[]): { since: string; until?: string } {
+  const named = (name: string) => {
+    const day = parameters[name]?.trim() ?? "";
+    if (day !== "" && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(Date.parse(day)))) throw new AdapterError("invalid_request");
+    return day === "" ? undefined : day;
+  };
+  let since = named("since");
+  let until = named("until");
   for (const { key, test, value, not } of where) {
     const time = Date.parse(DAY.exec(value)?.[0] ?? "");
     if (key !== "date" || test === "is" || test === "has" || Number.isNaN(time)) throw new AdapterError("invalid_request");
@@ -103,7 +109,7 @@ async function categories(ids: string[]): Promise<Map<string, Category>> {
 }
 
 async function transactions(parameters: Record<string, string>, where: Condition[], next: string | null) {
-  const { since, until } = period(where);
+  const { since, until } = period(parameters, where);
   const wanted = (parameters.direction ?? "").trim().toLowerCase();
   const narrowed = wanted === "" ? null : DIRECTIONS.find((one) => one.toLowerCase() === wanted);
   if (narrowed === undefined || (next !== null && !/^\d{4}-\d{2}-\d{2} .+$/.test(next))) throw new AdapterError("invalid_request");

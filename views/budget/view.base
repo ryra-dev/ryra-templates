@@ -1,0 +1,41 @@
+filters: file.inFolder(this.file.folder)
+formulas:
+  month: date.format("YYYY-MM")
+  line: if(file(category).properties.monthly, category + " (" + file(category).properties.monthly + ")", category)
+properties:
+  amount:
+    displayName: Amount
+  monthly:
+    displayName: Monthly
+  formula.month:
+    displayName: Month
+  formula.line:
+    displayName: Line
+views:
+  - type: table
+    name: This month
+    filters:
+      and:
+        - file.folder.endsWith("Expenses")
+        - formula.month == today().format("YYYY-MM")
+    order: [file.name, amount]
+    groupBy:
+      property: formula.line
+      direction: ASC
+    summaries:
+      amount: Sum
+  - type: chart
+    name: By month
+    filters: file.folder.endsWith("Expenses")
+    order: [file.name, amount]
+    groupBy:
+      property: formula.month
+      direction: ASC
+    summaries:
+      amount: Sum
+  - type: table
+    name: Lines
+    filters: file.folder.endsWith("Lines")
+    order: [file.name, monthly]
+    summaries:
+      monthly: Sum

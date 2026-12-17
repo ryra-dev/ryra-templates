@@ -64,9 +64,12 @@ test("transactions are asked for between the days the filters leave, and say whi
   } });
   expect(listed.result.total).toBe(5);
 
-  const out = await run("folio", { operation: "rows.list", view: "transactions", parameters: { direction: "out", account: "drift" }, next: null },
-    environment, provider(booked));
-  expect(out.asked[1]?.url.pathname).toBe("/v2/accounts/36060000000/transactions");
+  // The days a parameter names, which a filter narrows and never widens.
+  const out = await run("folio", {
+    operation: "rows.list", view: "transactions", parameters: { direction: "out", account: "drift", since: "2025-01-01", until: "2025-01-31" }, next: null,
+    where: [{ key: "date", test: "at_least", value: "2024-06-01" }, { key: "date", test: "less", value: "2025-01-16" }],
+  }, environment, provider(booked));
+  expect(out.asked.map(({ url }) => url.pathname + url.search)[1]).toBe("/v2/accounts/36060000000/transactions?startDate=2025-01-01&endDate=2025-01-15");
   expect(out.result.rows.map((row: any) => row.id)).toEqual(["e", "a"]);
   const missing = await run("folio", { operation: "rows.list", view: "transactions", parameters: { account: "Ferie" }, next: null },
     environment, provider(booked));
