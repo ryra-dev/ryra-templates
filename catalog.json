@@ -1797,6 +1797,11 @@
           ],
           "connection": "hetzner",
           "examples": {
+            "hetzner-server-types": {
+              "base": "from:\n  hetzner.server-types: {}\nviews:\n  - type: table\n    name: Server types\n    order: [price, cores, memory, disk, cpu, architecture, locations]\n    sort:\n      - property: price\n        direction: ASC\n",
+              "summary": "What a server at Hetzner can be and what each costs a month, cheapest first",
+              "title": "Hetzner server types"
+            },
             "hetzner-servers": {
               "base": "from:\n  hetzner.servers: {}\nviews:\n  - type: table\n    name: Servers\n    order: [status, type, location, ipv4, created]\n    sort:\n      - property: created\n        direction: DESC\n  - type: kanban\n    name: By status\n    groupBy:\n      property: status\n    order: [type, location, ipv4]\n",
               "summary": "The servers of your Hetzner Cloud project, with where each one is and whether it is running",
@@ -1805,6 +1810,11 @@
           },
           "label": "Hetzner",
           "views": {
+            "server-types": {
+              "finds": true,
+              "label": "Server types",
+              "parameters": {}
+            },
             "servers": {
               "finds": true,
               "label": "Servers",

@@ -15,6 +15,12 @@
         # Found by words in a server's name or address.
         finds = true;
       };
+      views.server-types = {
+        label = "Server types";
+        parameters = { };
+        # Found by words in a type's name.
+        finds = true;
+      };
       examples = builtins.mapAttrs (name: _:
         builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
         // { base = builtins.readFile (./views + "/${name}/view.base"); }
