@@ -3,6 +3,7 @@ joins:
     from:
       gmail.messages: {}
     on: if(email, email, contact.asFile().properties.email)
+    shared: true
   people:
     from:
       notes:

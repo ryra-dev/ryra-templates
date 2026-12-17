@@ -16,6 +16,8 @@ A link is written `company: "[[Loomstack]]"`. A new person, company or deal star
 
 A view says under its rows what it could not use: "3 notes have no company" where a person names none, with a button that shows those notes. Nothing guesses that another property was meant, so rename it in those notes.
 
-Plain text is what a note holds. A tag with a mark on it, such as when the last mail was and how many there have been, is read from Gmail or Google Calendar as you look and is written nowhere. Mails counts as far as 500. Gone quiet lists the open deals whose contact has had no mail for 14 days.
+Plain text is what a note holds. A tag with a mark on it, such as when the last mail was and how many there have been, is read from Gmail or Google Calendar as you look. Mails counts as far as 500. Gone quiet lists the open deals whose contact has had no mail for 14 days.
+
+A team that shares the CRM can share when the last mail with each person was and how many there have been, with a link to that mail which opens for whoever it is from, and nothing else of anybody's mail: no subject and no text. Each person is asked under a view, and one who says yes keeps that for the people here in the CRM, where a tag then says whose it is: "Yesterday, from Kari". A person added later is shared only once you say so, and Stop sharing takes yours out again. A person's timeline is their own mail and calendar and is never shared.
 
 Apollo is not read. To see each person's job title there beside their `role`, connect Apollo, add a join named `apollo` of `apollo.contacts` on `email` to CRM, and `apollo.job` to the columns of People.
