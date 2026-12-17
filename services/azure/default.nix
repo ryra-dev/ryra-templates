@@ -3,7 +3,7 @@
   meta = {
     title = "Azure";
     summary = "Your organization's Microsoft Azure subscription";
-    tags = [ "cloud" ];
+    tags = [ "cloud" "servers" ];
     url = "https://azure.microsoft.com";
     adapters.azure = {
       label = "Azure";

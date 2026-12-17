@@ -10,9 +10,10 @@ For Gmail access through a saved connection, see the [Google guide](google/READM
 
 An entry's `meta.tags` lists what somebody finds it under in Ryra's lists, which a row of
 tags narrows. Ryra's own entries use `ai`, `cloud`, `communication`, `design`,
-`development`, `finance`, `health`, `network`, `productivity` and `sales`. Give an entry a second tag
-only where somebody would look for it there too, as Cloudflare is under `network` and
-`cloud`. Another repository may write its own words, which Ryra shows capitalised.
+`development`, `finance`, `health`, `network`, `productivity`, `sales` and `servers`. Give an entry a
+second tag only where somebody would look for it there too, as Cloudflare is under `network` and
+`cloud`. `servers` is for a provider that holds servers: Ryra's setup offers to connect those, and
+shows the first of the entry's view templates that asks nothing once it is connected. Another repository may write its own words, which Ryra shows capitalised.
 
 ## Authentication
 

@@ -3,7 +3,7 @@
   meta = {
     title = "Hetzner";
     summary = "The servers of a Hetzner Cloud project";
-    tags = [ "cloud" ];
+    tags = [ "cloud" "servers" ];
     url = "https://www.hetzner.com/cloud";
     adapters.hetzner = {
       label = "Hetzner";

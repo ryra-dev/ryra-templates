@@ -3,7 +3,7 @@
   meta = {
     title = "Google Cloud";
     summary = "Your organization's Google Cloud projects";
-    tags = [ "cloud" ];
+    tags = [ "cloud" "servers" ];
     url = "https://cloud.google.com";
     adapters.gcp = {
       label = "Google Cloud";
