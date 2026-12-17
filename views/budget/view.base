@@ -1,17 +1,41 @@
 filters: file.inFolder(this.file.folder)
+joins:
+  spent:
+    from:
+      notes:
+        filters:
+          and:
+            - file.inFolder(this.file.folder)
+            - file.folder.endsWith("Expenses")
+            - formula.month == today().format("YYYY-MM")
+        key: category
+        sum: amount
 formulas:
   month: date.format("YYYY-MM")
   line: if(file(category).properties.monthly, category + " (" + file(category).properties.monthly + ")", category)
+  left: monthly - spent.sum
 properties:
   amount:
     displayName: Amount
   monthly:
     displayName: Monthly
+  spent.sum:
+    displayName: Spent
   formula.month:
     displayName: Month
   formula.line:
     displayName: Line
+  formula.left:
+    displayName: Left
 views:
+  - type: table
+    name: Lines
+    filters: file.folder.endsWith("Lines")
+    order: [file.name, monthly, spent.sum, formula.left]
+    summaries:
+      monthly: Sum
+      spent.sum: Sum
+      formula.left: Sum
   - type: table
     name: This month
     filters:
@@ -33,9 +57,3 @@ views:
       direction: ASC
     summaries:
       amount: Sum
-  - type: table
-    name: Lines
-    filters: file.folder.endsWith("Lines")
-    order: [file.name, monthly]
-    summaries:
-      monthly: Sum
