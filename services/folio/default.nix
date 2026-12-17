@@ -1,12 +1,37 @@
-# A connection only. An agent gets the key through `ryra integrations run` and calls Folio's
-# API itself: https://api.folio.no describes it. A key can prepare a payment and cannot send
-# one, since Folio has a person sign each payment with BankID.
+# Folio's API, https://api.folio.no, read with a key the company makes in the bank. A key can
+# prepare a payment and cannot send one, since Folio has a person sign each payment with BankID.
+# The adapter only reads: an agent that is to attach a receipt or prepare a payment gets the key
+# through `ryra integrations run` and calls the API itself.
 {
+  package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "folio"; };
   meta = {
     title = "Folio";
     summary = "The Norwegian business account: balances, transactions, receipts and payments";
     tags = [ "finance" ];
     url = "https://folio.no";
+    adapters.folio = {
+      label = "Folio";
+      command = [ "ryra-adapter-folio" ];
+      connection = "folio";
+      views.transactions = {
+        label = "Transactions, the newest first, from the month a year back";
+        parameters = {
+          account = "the account they are on, by its name or number, or every account where none is given";
+          direction = "in for money that came in, out for money that went out, transfer for what moved between your own accounts, or all three where none is given";
+        };
+        choices.account = "accounts";
+        # Folio reads between the days a view's filters on date leave.
+        filters.date = [ "greater" "at_least" "less" "at_most" ];
+      };
+      views.accounts = {
+        label = "Accounts, with their balances";
+        parameters = { };
+      };
+      examples = builtins.mapAttrs (name: _:
+        builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
+        // { base = builtins.readFile (./views + "/${name}/view.base"); }
+      ) (builtins.readDir ./views);
+    };
     auth.folio = {
       label = "Folio";
       why = "Read your company's accounts and transactions, attach receipts and prepare payments. Folio is for companies in Norway, and a payment is sent only once you sign it with BankID.";

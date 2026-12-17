@@ -891,6 +891,56 @@
       "url": "https://firebase.google.com"
     },
     "folio": {
+      "adapters": {
+        "folio": {
+          "command": [
+            "ryra-adapter-folio"
+          ],
+          "connection": "folio",
+          "examples": {
+            "folio-accounts": {
+              "base": "from:\n  folio.accounts: {}\nviews:\n  - type: table\n    name: Accounts\n    order: [number, type, balance, changed]\n",
+              "summary": "Your company's Folio accounts with what is on each",
+              "title": "Folio accounts"
+            },
+            "folio-spending-by-month": {
+              "base": "from:\n  folio.transactions:\n    direction: out\nformulas:\n  month: date.slice(0, 7)\nproperties:\n  formula.month:\n    displayName: Month\nviews:\n  - type: table\n    name: By month\n    order: [date, counterparty, amount, category]\n    groupBy:\n      property: formula.month\n      direction: DESC\n  - type: table\n    name: By category\n    filters: 'date >= today() - \"1M\"'\n    order: [date, counterparty, amount]\n    groupBy:\n      property: category\n      direction: ASC\n",
+              "summary": "What went out of your company's Folio accounts, month by month for a year, and the last month by category",
+              "title": "Folio spending by month"
+            },
+            "folio-transactions": {
+              "base": "from:\n  folio.transactions: {}\nfilters: 'date >= today() - \"3M\"'\nviews:\n  - type: table\n    name: Latest\n    order: [date, counterparty, direction, amount, category, account, documented]\n    sort:\n      - property: date\n        direction: DESC\n  - type: list\n    name: To document\n    filters: documented != true\n    order: [date, counterparty, amount, purpose]\n    sort:\n      - property: date\n        direction: DESC\n",
+              "summary": "The last three months on your company's Folio accounts, and which of them still lack their documentation",
+              "title": "Folio transactions"
+            }
+          },
+          "label": "Folio",
+          "views": {
+            "accounts": {
+              "label": "Accounts, with their balances",
+              "parameters": {}
+            },
+            "transactions": {
+              "choices": {
+                "account": "accounts"
+              },
+              "filters": {
+                "date": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ]
+              },
+              "label": "Transactions, the newest first, from the month a year back",
+              "parameters": {
+                "account": "the account they are on, by its name or number, or every account where none is given",
+                "direction": "in for money that came in, out for money that went out, transfer for what moved between your own accounts, or all three where none is given"
+              }
+            }
+          }
+        }
+      },
       "auth": {
         "folio": {
           "connect": {
@@ -918,6 +968,7 @@
         }
       },
       "deployable": false,
+      "package": "folio",
       "summary": "The Norwegian business account: balances, transactions, receipts and payments",
       "tags": [
         "finance"

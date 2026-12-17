@@ -1,0 +1,6 @@
+from:
+  folio.accounts: {}
+views:
+  - type: table
+    name: Accounts
+    order: [number, type, balance, changed]

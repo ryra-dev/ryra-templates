@@ -1,0 +1,17 @@
+from:
+  folio.transactions: {}
+filters: 'date >= today() - "3M"'
+views:
+  - type: table
+    name: Latest
+    order: [date, counterparty, direction, amount, category, account, documented]
+    sort:
+      - property: date
+        direction: DESC
+  - type: list
+    name: To document
+    filters: documented != true
+    order: [date, counterparty, amount, purpose]
+    sort:
+      - property: date
+        direction: DESC
