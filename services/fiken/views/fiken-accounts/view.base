@@ -1,0 +1,6 @@
+from:
+  fiken.accounts: {}
+views:
+  - type: table
+    name: Balances
+    order: [code, balance]

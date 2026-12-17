@@ -1,0 +1,10 @@
+from:
+  fiken.purchases: {}
+filters: paid != true
+views:
+  - type: table
+    name: To pay
+    order: [supplier, due, amount, date, account]
+    sort:
+      - property: due
+        direction: ASC

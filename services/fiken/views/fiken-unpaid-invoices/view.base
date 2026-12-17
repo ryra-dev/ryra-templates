@@ -1,0 +1,14 @@
+from:
+  fiken.invoices: {}
+filters: paid != true
+views:
+  - type: table
+    name: Unpaid
+    order: [number, customer, due, outstanding, amount]
+    sort:
+      - property: due
+        direction: ASC
+  - type: calendar
+    name: Due
+    startDate: due
+    period: month

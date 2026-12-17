@@ -806,6 +806,99 @@
       "url": "https://www.dropbox.com"
     },
     "fiken": {
+      "adapters": {
+        "fiken": {
+          "command": [
+            "ryra-adapter-fiken"
+          ],
+          "connection": "fiken-signin",
+          "examples": {
+            "fiken-accounts": {
+              "base": "from:\n  fiken.accounts: {}\nviews:\n  - type: table\n    name: Balances\n    order: [code, balance]\n",
+              "summary": "Every account of your company's ledger in Fiken with its balance today",
+              "title": "Fiken account balances"
+            },
+            "fiken-bills-to-pay": {
+              "base": "from:\n  fiken.purchases: {}\nfilters: paid != true\nviews:\n  - type: table\n    name: To pay\n    order: [supplier, due, amount, date, account]\n    sort:\n      - property: due\n        direction: ASC\n",
+              "summary": "The purchases in Fiken that are not yet paid, the one due first at the top",
+              "title": "Fiken bills to pay"
+            },
+            "fiken-purchases-by-month": {
+              "base": "from:\n  fiken.purchases: {}\nfilters: 'date >= today() - \"1y\"'\nformulas:\n  month: date.slice(0, 7)\nproperties:\n  formula.month:\n    displayName: Month\nviews:\n  - type: table\n    name: By month\n    order: [date, supplier, net, amount, account]\n    groupBy:\n      property: formula.month\n      direction: DESC\n  - type: table\n    name: By account\n    order: [date, supplier, net, amount]\n    groupBy:\n      property: account\n      direction: ASC\n",
+              "summary": "A year of your company's purchases in Fiken, month by month and by the account each is booked on",
+              "title": "Fiken purchases by month"
+            },
+            "fiken-unpaid-invoices": {
+              "base": "from:\n  fiken.invoices: {}\nfilters: paid != true\nviews:\n  - type: table\n    name: Unpaid\n    order: [number, customer, due, outstanding, amount]\n    sort:\n      - property: due\n        direction: ASC\n  - type: calendar\n    name: Due\n    startDate: due\n    period: month\n",
+              "summary": "The invoices your customers have not fully paid, the one due first at the top, and on a calendar by due date",
+              "title": "Fiken unpaid invoices"
+            }
+          },
+          "label": "Fiken",
+          "views": {
+            "accounts": {
+              "choices": {
+                "company": "companies"
+              },
+              "label": "Accounts of the ledger, with their balances",
+              "parameters": {
+                "company": "the company, by its name or organization number, needed only where you have several",
+                "date": "the day the balances are of, as 2026-12-31, or today where none is given"
+              }
+            },
+            "companies": {
+              "label": "Companies",
+              "parameters": {}
+            },
+            "invoices": {
+              "choices": {
+                "company": "companies"
+              },
+              "filters": {
+                "due": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "issued": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "paid": [
+                  "is"
+                ]
+              },
+              "label": "Invoices you have sent, the newest first",
+              "parameters": {
+                "company": "the company, by its name or organization number, needed only where you have several"
+              }
+            },
+            "purchases": {
+              "choices": {
+                "company": "companies"
+              },
+              "filters": {
+                "date": [
+                  "greater",
+                  "at_least",
+                  "less",
+                  "at_most"
+                ],
+                "paid": [
+                  "is"
+                ]
+              },
+              "label": "Purchases, the newest first",
+              "parameters": {
+                "company": "the company, by its name or organization number, needed only where you have several"
+              }
+            }
+          }
+        }
+      },
       "auth": {
         "fiken": {
           "connect": {
@@ -819,7 +912,7 @@
           "environment": {
             "FIKEN_API_KEY": "api_key"
           },
-          "label": "Fiken",
+          "label": "Fiken, with an API key",
           "verify": {
             "headers": {
               "Authorization": "Bearer {api_key}"
@@ -830,9 +923,47 @@
             "url": "https://api.fiken.no/api/v2/user"
           },
           "why": "Read and keep your Fiken accounts as you. Fiken is for businesses in Norway."
+        },
+        "fiken-signin": {
+          "connect": {
+            "kind": "oauth2",
+            "profile": {
+              "authorize": "https://fiken.no/oauth/authorize",
+              "client_id": "",
+              "identity": {
+                "label": [
+                  "/email"
+                ],
+                "subject": "/email",
+                "url": "https://api.fiken.no/api/v2/user"
+              },
+              "implicit_scopes": [
+                "openid",
+                "email",
+                "offline_access"
+              ],
+              "token": "https://fiken.no/oauth/token"
+            }
+          },
+          "environment": {
+            "FIKEN_ACCESS_TOKEN": "access_token"
+          },
+          "label": "Fiken",
+          "settings": {
+            "/connect/profile/client_id": {
+              "env": "RYRA_FIKEN_CLIENT_ID",
+              "file": {
+                "config": "ryra/publisher/fiken.json",
+                "env": "RYRA_FIKEN_CLIENT_FILE",
+                "pointer": "/client_id"
+              }
+            }
+          },
+          "why": "See your company's invoices, purchases and ledger accounts in Ryra, which only reads them. Which of your companies it reaches is yours to change in Fiken, under Rediger konto, Sikkerhet, and Fiken charges each company 99 kr a month for API access, ordered under Innstillinger, Moduler."
         }
       },
       "deployable": false,
+      "package": "fiken",
       "summary": "Accounting for small Norwegian businesses: invoices, purchases, contacts and the ledger",
       "tags": [
         "finance"

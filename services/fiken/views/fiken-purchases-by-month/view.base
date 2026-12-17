@@ -1,0 +1,21 @@
+from:
+  fiken.purchases: {}
+filters: 'date >= today() - "1y"'
+formulas:
+  month: date.slice(0, 7)
+properties:
+  formula.month:
+    displayName: Month
+views:
+  - type: table
+    name: By month
+    order: [date, supplier, net, amount, account]
+    groupBy:
+      property: formula.month
+      direction: DESC
+  - type: table
+    name: By account
+    order: [date, supplier, net, amount]
+    groupBy:
+      property: account
+      direction: ASC
