@@ -28,6 +28,15 @@ whatever its column is called, `deadline` for when it must be done by, `done`,
 appears on the first supported view at its date.
 Marking the note done stops its reminders.
 
+`budget` is a folder of two tables, each a folder of notes: `Lines`, a note for each line of the
+budget with what it may cost a month, and `Expenses`. Its `view.base` is the view file at the top
+of that folder and its `sample` is the rest of the folder as a person has it, with a guide in
+`README.md` and its dates written out. An expense names its line in `category` as the line's note
+is named, and a view reads that note through it, `file(category).properties.monthly`, so a
+heading says the line's amount beside the total of what was spent. `Bank.base` in the sample
+lists a bank's transactions among the expenses under `sources`: Folio's, which are not asked for
+until Folio is connected.
+
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.
 Take it on a morning early in a month, with `{{today}}` as that day: a month

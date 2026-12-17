@@ -3,4 +3,6 @@ from:
 views:
   - type: table
     name: Accounts
-    order: [number, type, balance, changed]
+    order: [type, balance]
+    summaries:
+      balance: Sum

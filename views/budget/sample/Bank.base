@@ -1,0 +1,30 @@
+filters:
+  and:
+    - file.inFolder(this.file.folder)
+    - file.folder.endsWith("Expenses")
+    - date.format("YYYY-MM") == today().format("YYYY-MM")
+sources:
+  bank:
+    from:
+      folio.transactions:
+        direction: out
+        since: ${today().format("YYYY-MM")}-01
+    date: date
+  notes:
+    date: date
+formulas:
+  line: if(file(category).properties.monthly, category + " (" + file(category).properties.monthly + ")", category)
+properties:
+  amount:
+    displayName: Amount
+  formula.line:
+    displayName: Line
+views:
+  - type: list
+    name: This month
+    order: [file.name, amount]
+    groupBy:
+      property: formula.line
+      direction: ASC
+    summaries:
+      amount: Sum

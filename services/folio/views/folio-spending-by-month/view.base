@@ -2,21 +2,24 @@ from:
   folio.transactions:
     direction: out
 formulas:
-  month: date.slice(0, 7)
+  month: date.format("YYYY-MM")
 properties:
   formula.month:
     displayName: Month
 views:
-  - type: table
+  - type: chart
     name: By month
-    order: [date, counterparty, amount, category]
     groupBy:
       property: formula.month
-      direction: DESC
+      direction: ASC
+    summaries:
+      amount: Sum
   - type: table
-    name: By category
-    filters: 'date >= today() - "1M"'
-    order: [date, counterparty, amount]
+    name: This month
+    filters: formula.month == today().format("YYYY-MM")
+    order: [date, amount]
     groupBy:
       property: category
       direction: ASC
+    summaries:
+      amount: Sum

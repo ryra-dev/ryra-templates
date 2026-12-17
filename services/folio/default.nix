@@ -18,9 +18,12 @@
         parameters = {
           account = "the account they are on, by its name or number, or every account where none is given";
           direction = "in for money that came in, out for money that went out, transfer for what moved between your own accounts, or all three where none is given";
+          since = "the first day, as 2026-01-31, or the first of this month a year ago where none is given";
+          until = "the last day, as 2026-12-31, or today where none is given";
         };
         choices.account = "accounts";
-        # Folio reads between the days a view's filters on date leave.
+        # Folio reads between the days a view's filters on date leave, within since and until.
+        # A list that reads this beside its notes hands on no filter, so there the two say it.
         filters.date = [ "greater" "at_least" "less" "at_most" ];
       };
       views.accounts = {
