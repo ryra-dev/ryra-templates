@@ -33,9 +33,11 @@ budget with what it may cost a month, and `Expenses`. Its `view.base` is the vie
 of that folder and its `sample` is the rest of the folder as a person has it, with a guide in
 `README.md` and its dates written out. An expense names its line in `category` as the line's note
 is named, and a view reads that note through it, `file(category).properties.monthly`, so a
-heading says the line's amount beside the total of what was spent. `Bank.base` in the sample
-lists a bank's transactions among the expenses under `sources`: Folio's, which are not asked for
-until Folio is connected.
+heading says the line's amount beside the total of what was spent. The other way, a join over
+notes gives each line the month's expenses that name it, and its `sum: amount` what they come to,
+so `Lines` says what is spent of each line and, as `monthly - spent.sum`, what is left.
+`Bank.base` in the sample lists a bank's transactions among the expenses under `sources`:
+Folio's, which are not asked for until Folio is connected.
 
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.
