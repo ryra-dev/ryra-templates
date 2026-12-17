@@ -91,11 +91,12 @@ test("a view of people is answered the newest message to or from each address it
     id: "19b2a1d0c3b4e5f6", threadId: "19b2a1d0c3b4e5f6", labelIds: ["SENT"], internalDate: "1797336000000",
     payload: { headers: [{ name: "From", value: "Ada Lovelace <ada@example.com>" }, { name: "Subject", value: "Re: Kernel" }] },
   };
-  // What Gmail lists for a search of one: the message, or nothing where it finds none.
+  // What Gmail lists for a search with only the ids selected: the newest first, or nothing where
+  // it finds none.
   const found: Record<string, object> = {
-    "{from:grace@example.org to:grace@example.org} in:anywhere": { messages: [{ id: message.id, threadId: message.threadId }], resultSizeEstimate: 1 },
-    "{from:Linus@Example.net to:Linus@Example.net} in:anywhere": { messages: [{ id: sent.id, threadId: sent.threadId }], resultSizeEstimate: 1 },
-    "{from:nobody@example.com to:nobody@example.com} in:anywhere": { resultSizeEstimate: 0 },
+    "{from:grace@example.org to:grace@example.org} in:anywhere": { messages: [{ id: message.id }, { id: "19b17c2f4a3e5d50" }, { id: "19b17c2f4a3e5d40" }] },
+    "{from:Linus@Example.net to:Linus@Example.net} in:anywhere": { messages: [{ id: sent.id }] },
+    "{from:nobody@example.com to:nobody@example.com} in:anywhere": {},
   };
   const request = {
     operation: "rows.list", view: "messages", parameters: { search: "in:anywhere" },
@@ -104,11 +105,15 @@ test("a view of people is answered the newest message to or from each address it
   const asked = await run("google", request, environment, ({ url }) =>
     url.pathname === "/gmail/v1/users/me/messages" ? found[url.searchParams.get("q") ?? ""] ?? missing
       : url.pathname.endsWith(sent.id) ? sent : url.pathname.endsWith(message.id) ? message : missing, ["GOOGLE_ACCOUNT_EMAIL"]);
-  // One search of one for each address, and none for what is not an address.
+  // One list for each address, of ids alone and as many as a list holds, and none for what is
+  // not an address. Only the newest of each is read.
   const searches = asked.asked.filter((one) => one.url.pathname === "/gmail/v1/users/me/messages");
   expect(searches.map((one) => one.url.searchParams.get("q")).sort()).toEqual(Object.keys(found).sort());
-  expect(searches.every((one) => one.url.searchParams.get("maxResults") === "1")).toBe(true);
+  expect(searches.every((one) => one.url.searchParams.get("maxResults") === "500" && one.url.searchParams.get("fields") === "messages/id")).toBe(true);
   expect(asked.asked.length).toBe(5);
+  // How many messages there are with each address is how many its list held, none included,
+  // and nothing is said of what was not searched for.
+  expect(asked.result.counts).toEqual({ "grace@example.org": 3, "Linus@Example.net": 1, "nobody@example.com": 0 });
   // Each row says which address it is for, as it was asked, and who wrote it, the newest first.
   expect(asked.result.rows.map((row: { title: string; values: object }) => ({ title: row.title, ...row.values }))).toEqual([
     { title: "Re: Kernel", from: "Ada Lovelace", received: "2026-12-15T12:00:00Z", unread: false, direction: "sent", address: "Linus@Example.net" },

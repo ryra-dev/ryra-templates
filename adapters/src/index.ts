@@ -96,6 +96,9 @@ export const Output = z.discriminatedUnion("operation", [
     rows: z.array(Row).max(1000), next: z.string().max(8192).nullable(),
     // How many rows the view has in all, where the provider says.
     total: z.number().int().nonnegative().optional(),
+    // How many rows it holds for each value of `matching`, by the value as the request wrote
+    // it, from a view that declares `matches.counts`: counted as far as that many.
+    counts: z.record(z.string().min(1).max(1024), z.number().int().nonnegative()).optional(),
   }),
   z.strictObject({ operation: z.literal("rows.add"), row: Row }),
   z.strictObject({ operation: z.literal("rows.remove") }),

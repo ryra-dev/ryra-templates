@@ -1,0 +1,15 @@
+filters: file.folder.endsWith("Tasks") && file.hasLink(this.file.path)
+properties:
+  status:
+    displayName: Status
+  assignee:
+    displayName: Assignee
+  scheduled:
+    displayName: Date
+views:
+  - type: table
+    name: Tasks
+    order: [file.name, status, assignee, scheduled]
+    sort:
+      - property: scheduled
+        direction: ASC

@@ -4,5 +4,7 @@ contact: "[[Kari Dahl]]"
 stage: Lead
 value: 90000
 next: Ask how the year went
-when: 2026-12-28
+scheduled: {{today-2}}
 ---
+
+![[Related.base#Log]]

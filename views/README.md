@@ -16,9 +16,30 @@ Each folder is one template:
 `view.json` may also give an `order`: Ryra lists those with one first, lowest
 first, and the rest by name.
 
-Each template but `crm` lists the notes in the folder its view is in,
-`file.inFolder(this.file.folder)`, so a note made by quick add, by an agent or
-in another app is on it without anything written in it. Inside an Obsidian
+A template may bring more than its view, as `crm` and `projects` do. Two more
+folders say what:
+
+- `with/`: what always comes with the view, each where it goes from the folder
+  the template is added to: the view files its notes show inside themselves, and
+  a guide, named for the template so that two templates in one folder each keep
+  theirs. A folder here is a folder made.
+- `start/`: `NAME.md` is what a new note in the folder `NAME` starts as, such
+  as the lines that embed its views. Ryra keeps it as the note template named
+  for that folder, so a person changes it as they change any template.
+
+Such a template's `sample/` is then also its example notes, in the folders they
+go in, which a person takes or leaves when they add it, each `{{today}}` written
+as the day they do. Its folders are made either way: every folder of `with/` and
+`sample/`, and every folder `start/` names. Ryra lists every thing before it adds
+any, makes what is missing and replaces nothing, so adding again is how a
+template that has gained a file reaches a folder that has the rest.
+`ryra files FOLDER --add ryra/crm` does the same from the command line, with
+`--dry-run` to only list and `--examples` for the example notes. A template with
+neither folder is its view alone, made as it always was.
+
+Each template that is its view alone lists the notes in the folder its view is
+in, `file.inFolder(this.file.folder)`, so a note made by quick add, by an agent
+or in another app is on it without anything written in it. Inside an Obsidian
 vault a view would otherwise read the whole vault.
 
 Templates use Ryra's own properties for what Ryra reads, as `ryra files
@@ -29,22 +50,31 @@ appears on the first supported view at its date.
 Marking the note done stops its reminders.
 
 `crm` is a folder of tables, each a folder of notes: `Companies`, `People`, `Deals` and `Log`.
-Its `view.base` is the view file at the top of that folder, and its `sample` is the rest of the
-folder as a person has it: the notes, a guide in `README.md`, and two view files the notes
-show inside themselves. Its dates are written out, so the folder reads when it is copied as it
-stands. A note places a view file in itself with one line, as Obsidian embeds a
+Its `view.base` is the view file at the top of that folder, `with/` holds its guide and the two
+view files its notes show inside themselves, and `start/` what a new company, person and deal
+start as. A note places a view file in itself with one line, as Obsidian embeds a
 base: `![[Timeline.base]]`, or `![[Related.base#Deals]]` for one view of a file. `this` is then
 that note, so the same line in every person's note lists what has passed with that person.
 Such a view cannot say where its own file is, so the views of `crm` name a folder by how its
 path ends, `file.folder.endsWith("Deals")`, and the folder reads the same wherever it is kept.
+`projects` is the same shape with nothing of an integration in it: `Projects` and `Tasks`,
+a board of the tasks, and a project's note listing its own.
 
 A template can read an integration beside its notes, as `crm` reads Gmail by a person's
 `email` and by the `email` of a deal's contact: a `joins` entry names the integration's view
 and what to match on, and its columns are written `NAME.column`. Those columns stay empty
-until the integration is connected, so the preview is drawn without them. Under `sources` a
+until the integration is connected, so the preview is drawn without them. A join also says how
+many rows it holds for a note, as `NAME.count`, and its `from` may be `notes` in place of an
+integration's view: the notes a filter leaves, matched by the property that links them to the
+note. That is how Companies counts its people and its open deals, and Projects its open tasks.
+A view's `summaries` are Obsidian's own, as Pipeline sums `value` for each stage. Under `sources` a
 list has the rows of several places in one run by date, as the timeline of `crm` has the mail
 to and from an address, the meetings it is in and the notes that link to the note the list is
 shown in. `joins` and `sources` are Ryra's own: Obsidian reads everything else in the file.
+
+A view says under its rows what it could not use: how many of its notes have nothing under the
+property it groups by or matches a join on, with a way to see them. So name those properties
+as the guide of the template does, and nothing guesses that another name was meant.
 
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.

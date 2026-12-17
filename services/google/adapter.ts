@@ -144,6 +144,10 @@ const messageColumns: Column[] = [
 // is not given as how many there are: Ryra would say of the last page that more exist.
 const PAGE = 50;
 const TOGETHER = 10;
+// A list costs 5 units however many ids it holds, as many as 500. So the list that finds the
+// newest message of an address is also how many messages there are with it, counted and not
+// Gmail's estimate, as far as this many.
+const COUNTED = 500;
 
 // Gmail answers a request past its limit as it does one it gave no permission for, with a 403,
 // and says which in the reason it writes.
@@ -210,24 +214,28 @@ async function messages(parameters: Record<string, string>, where: Condition[], 
     return rows;
   };
   if (matching.length > 0) {
-    // What a view of people asks: the newest message to or from each address. Reading all
-    // mail to find them would be a request for every message, and this is a list of one and a
-    // read of it, 25 units an address, so the fifty a request may hold stay inside a minute.
+    // What a view of people asks: the newest message to or from each address, and how many
+    // there are. Reading all mail to find them would be a request for every message, and this
+    // is one list and a read of its first, 25 units an address, so the fifty a request may
+    // hold stay inside a minute.
     if (next !== null) throw new AdapterError("invalid_request");
+    const counts: Record<string, number> = {};
     const newest = async (address: string): Promise<Row | null> => {
       // Only an address is searched for: Gmail would read anything else as a search of its own.
       if (!/^[^\s"'(){}<>,;:\\@]+@[^\s"'(){}<>,;:\\@]+$/.test(address)) return null;
       const list = new URL("messages", mail);
-      list.searchParams.set("maxResults", "1");
+      list.searchParams.set("maxResults", String(COUNTED));
+      list.searchParams.set("fields", "messages/id");
       list.searchParams.set("q", [`{from:${address} to:${address}}`, q].filter(Boolean).join(" "));
-      const id = (await json(list, token(), Listed, undefined, pastLimit)).messages?.[0]?.id;
-      const row = id ? await read(id) : null;
+      const listed = (await json(list, token(), Listed, undefined, pastLimit)).messages ?? [];
+      counts[address] = listed.length;
+      const row = listed[0] ? await read(listed[0].id) : null;
       return row && { ...row, values: { ...row.values, address } };
     };
     const rows = await each(matching, newest);
     rows.sort((a, b) => String(b.values.received ?? "").localeCompare(String(a.values.received ?? "")));
     const columns: Column[] = [...messageColumns, { key: "address", label: "Address", kind: "text" }];
-    return { operation: "rows.list" as const, columns, rows, next: null };
+    return { operation: "rows.list" as const, columns, rows, next: null, counts };
   }
   const list = new URL("messages", mail);
   list.searchParams.set("maxResults", String(PAGE));

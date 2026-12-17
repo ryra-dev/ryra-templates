@@ -162,6 +162,19 @@ the value it is for, the newest first where a value has several. That suits a vi
 reading everything costs a request a row, as Gmail's messages do. A request without
 `matching` is the view's ordinary read, and a view without `matches` cannot be joined.
 
+A view of notes also reads how many rows a join holds for each note, as `NAME.count`. Of a
+view read whole Ryra counts them itself. An asked view answers only the newest row of each
+value, so it shows no count unless it says one: declare `matches.counts`, how far you count,
+and answer `counts` beside the rows, the number for each value of `matching` by the value as
+the request wrote it. A count that reaches what you declared reads as that many or more.
+Count where it costs no further request, as Gmail does: the list that finds the newest
+message of an address holds as many as 500 ids, so `counts = 500`. An estimate is not a
+count: leave it out.
+
+```nix
+views.messages = { label = "Messages"; parameters = { }; matches = { key = "address"; asked = true; counts = 500; }; };
+```
+
 A service's views have one test beside them, `services/NAME/adapter.test.ts`, which sends the
 adapter a request as Ryra does and answers its provider's requests from shapes copied out of the
 provider's published specification. `services/gh/adapter.test.ts` is the one to start from, and
