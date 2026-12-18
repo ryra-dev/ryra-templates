@@ -33,6 +33,7 @@
     secretAliases = { };
 
     carries = [ ];
+    keys = [ "gemini-api" ];
   };
 
   module =

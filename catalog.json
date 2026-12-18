@@ -8,6 +8,33 @@
     }
   },
   "services": {
+    "anthropic": {
+      "auth": {
+        "anthropic": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://console.anthropic.com/settings/keys",
+            "scopes": "Create a key in the Anthropic workspace you want to use."
+          },
+          "environment": {
+            "ANTHROPIC_API_KEY": "api_key"
+          },
+          "label": "Anthropic API",
+          "organization_owned": true,
+          "why": "Use your organization's Anthropic API key from this machine."
+        }
+      },
+      "deployable": false,
+      "summary": "Use your organization's Anthropic API account",
+      "tags": [
+        "ai"
+      ],
+      "title": "Anthropic",
+      "url": "https://console.anthropic.com"
+    },
     "apollo": {
       "adapters": {
         "apollo": {
@@ -593,6 +620,9 @@
         "claude"
       ],
       "deployable": true,
+      "keys": [
+        "anthropic"
+      ],
       "needs": [],
       "optionRoot": [],
       "provides": [],
@@ -704,6 +734,9 @@
         "codex"
       ],
       "deployable": true,
+      "keys": [
+        "openai"
+      ],
       "needs": [],
       "optionRoot": [],
       "provides": [],
@@ -1148,6 +1181,9 @@
       },
       "carries": [],
       "deployable": true,
+      "keys": [
+        "gemini-api"
+      ],
       "needs": [],
       "optionRoot": [],
       "provides": [],

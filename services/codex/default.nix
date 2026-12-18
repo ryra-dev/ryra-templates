@@ -29,6 +29,8 @@
     secretAliases = { };
 
     carries = [ "codex" ];
+    # Or a key kept for a login ahead of time, which Codex reads from its environment.
+    keys = [ "openai" ];
   };
 
   module =

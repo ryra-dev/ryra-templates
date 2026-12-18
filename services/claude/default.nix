@@ -34,6 +34,8 @@
     secretAliases = { };
 
     carries = [ "claude" ];
+    # Or a key kept for a login ahead of time, which Claude Code reads from its environment.
+    keys = [ "anthropic" ];
   };
 
   module =
