@@ -33,6 +33,12 @@ module "install" {
   nixos_partitioner_attr = "${path.root}/../..#nixosConfigurations.${var.name}.config.system.build.diskoScript"
   target_host            = hcloud_server.machine.ipv4_address
   instance_id            = hcloud_server.machine.id
+  # The module builds here and hands nixos-anywhere a store path, so the machine's own
+  # nix.settings never reach this build: Ryra's packages come from its cache only if named.
+  nix_options = {
+    extra-substituters        = "https://pkg.ryra.com/nix"
+    extra-trusted-public-keys = "pkg.ryra.dev-1:qEsDonu2htqZKiBtiMH2aBgBDZpCP+LgBtRRxsBv++o="
+  }
 }
 
 output "address" { value = hcloud_server.machine.ipv4_address }

@@ -74,6 +74,11 @@
   system.autoUpgrade.enable = lib.mkDefault false;
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Ryra's own packages, built from this flake and signed. A machine that cannot reach it builds
+  # them instead. `substituters` rather than `extra-substituters`: nixos-anywhere copies these two
+  # options, and only these, into its installer before building there.
+  nix.settings.substituters = [ "https://pkg.ryra.com/nix" ];
+  nix.settings.trusted-public-keys = [ "pkg.ryra.dev-1:qEsDonu2htqZKiBtiMH2aBgBDZpCP+LgBtRRxsBv++o=" ];
   nix.gc = {
     automatic = true;
     dates = "weekly";

@@ -253,5 +253,12 @@
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
         machine = mkMachine { self = ./tests/guided-network/machine; };
       };
+      # What Ryra's package cache publishes: a machine of this template shares its packages.
+      checks.x86_64-linux.base-machine = (mkMachine { self = ./machines/base; })
+        .nixosConfigurations.machine.config.system.build.toplevel;
+      checks.aarch64-linux.base-machine = (mkMachine {
+        self = ./machines/base;
+        modules = [ { nixpkgs.hostPlatform = nixpkgs.lib.mkForce "aarch64-linux"; } ];
+      }).nixosConfigurations.machine.config.system.build.toplevel;
     };
 }
