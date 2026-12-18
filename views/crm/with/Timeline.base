@@ -1,0 +1,18 @@
+filters: file.folder.endsWith("Log") && file.hasLink(this.file.path)
+sources:
+  mail:
+    from:
+      gmail.messages:
+        search: "{from:${if(this.email, this.email, this.domain)} to:${if(this.email, this.email, this.domain)}}"
+    date: received
+  meetings:
+    from:
+      google-calendar.events: {}
+    find: ${if(this.email, this.email, this.domain)}
+    date: start
+  notes:
+    date: date
+views:
+  - type: list
+    name: Timeline
+    order: [file.name, from, contact]

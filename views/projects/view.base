@@ -1,0 +1,59 @@
+joins:
+  tasks:
+    from:
+      notes:
+        filters: file.folder.endsWith("Tasks") && status != "Done"
+        key: project
+        sort:
+          - property: scheduled
+            direction: ASC
+  finished:
+    from:
+      notes:
+        filters: file.folder.endsWith("Tasks") && status == "Done"
+        key: project
+properties:
+  status:
+    displayName: Status
+  owner:
+    displayName: Owner
+  deadline:
+    displayName: Deadline
+  project:
+    displayName: Project
+  assignee:
+    displayName: Assignee
+  scheduled:
+    displayName: Date
+  tasks.count:
+    displayName: Open tasks
+  tasks.title:
+    displayName: Next
+  finished.count:
+    displayName: Done
+views:
+  - type: table
+    name: Projects
+    filters: file.folder.endsWith("Projects")
+    order: [file.name, status, owner, tasks.count, tasks.title, finished.count, deadline]
+    sort:
+      - property: deadline
+        direction: ASC
+    summaries:
+      tasks.count: Sum
+      finished.count: Sum
+  - type: kanban
+    name: Board
+    filters: file.folder.endsWith("Tasks") && status != "Done"
+    order: [file.name, project, assignee, scheduled]
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder: [Todo, Doing, Done]
+  - type: table
+    name: By project
+    filters: file.folder.endsWith("Tasks") && status != "Done"
+    order: [file.name, status, assignee, scheduled]
+    groupBy:
+      property: note.project
+      direction: ASC

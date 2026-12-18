@@ -1,0 +1,81 @@
+joins:
+  mail:
+    from:
+      gmail.messages: {}
+    on: if(email, email, contact.asFile().properties.email)
+    shared: true
+  people:
+    from:
+      notes:
+        filters: file.folder.endsWith("People")
+        key: company
+  deals:
+    from:
+      notes:
+        filters: file.folder.endsWith("Deals") && stage != "Won" && stage != "Lost"
+        key: company
+properties:
+  company:
+    displayName: Company
+  contact:
+    displayName: Contact
+  role:
+    displayName: Role
+  email:
+    displayName: Email
+  status:
+    displayName: Status
+  domain:
+    displayName: Domain
+  stage:
+    displayName: Stage
+  value:
+    displayName: Value
+  next:
+    displayName: Next
+  scheduled:
+    displayName: When
+  mail.received:
+    displayName: Last mail
+  mail.count:
+    displayName: Mails
+  people.count:
+    displayName: People
+  deals.count:
+    displayName: Open deals
+views:
+  - type: kanban
+    name: Pipeline
+    filters: file.folder.endsWith("Deals")
+    order: [file.name, company, contact, value, next, scheduled, mail.received]
+    groupBy:
+      property: note.stage
+      direction: ASC
+    groupOrder: [Lead, Talking, Proposal, Won, Lost]
+    summaries:
+      value: Sum
+  - type: table
+    name: People
+    filters: file.folder.endsWith("People")
+    order: [file.name, role, email, mail.received, mail.count]
+    groupBy:
+      property: note.company
+      direction: ASC
+  - type: table
+    name: Companies
+    filters: file.folder.endsWith("Companies")
+    order: [file.name, status, domain, people.count, deals.count]
+    summaries:
+      people.count: Sum
+      deals.count: Sum
+  - type: list
+    name: Gone quiet
+    filters:
+      and:
+        - file.folder.endsWith("Deals")
+        - 'stage != "Won" && stage != "Lost"'
+        - 'mail.received < today() - "14d"'
+    order: [file.name, contact, mail.received]
+    sort:
+      - property: mail.received
+        direction: ASC
