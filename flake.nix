@@ -68,11 +68,14 @@
           sources = sharedInputs // { ryra-template = sharedInputs.self; } // inputs;
           registries = registriesOf { inherit machineDir inputs; };
           # What the machine is, as Ryra measured it: its architecture, and the platform it runs on
-          # when that needs its own module. A machine without the file states both itself.
+          # when that needs its own module. A machine without the file states both itself. Beside
+          # them, what was chosen for it in Ryra: at the priority of a plain setting, so a
+          # configuration.nix that says otherwise is a conflict nixos-rebuild names.
           hardwareFile = machineDir + "/modules/ryra/hardware.json";
           hardware = if builtins.pathExists hardwareFile then builtins.fromJSON (builtins.readFile hardwareFile) else {};
           platform = { nixpkgs.hostPlatform = nixpkgs.lib.mkIf (hardware ? system) hardware.system; }
-            // nixpkgs.lib.optionalAttrs (hardware ? platform) { imports = [ sharedInputs.self.nixosModules.${hardware.platform} ]; };
+            // nixpkgs.lib.optionalAttrs (hardware ? platform) { imports = [ sharedInputs.self.nixosModules.${hardware.platform} ]; }
+            // nixpkgs.lib.optionalAttrs (hardware ? desktop) { ryra.desktop.enable = hardware.desktop; };
           bootstrapPorts = machineDir + "/modules/ryra/https-bootstrap-ports.nix";
           make = phase: extraModules: nixpkgs.lib.nixosSystem {
             specialArgs = specialArgs // {
