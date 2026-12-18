@@ -24,6 +24,16 @@
           },
           "label": "Anthropic API",
           "organization_owned": true,
+          "verify": {
+            "headers": {
+              "anthropic-version": "2023-06-01",
+              "x-api-key": "{api_key}"
+            },
+            "present": [
+              "/data/0/id"
+            ],
+            "url": "https://api.anthropic.com/v1/models"
+          },
           "why": "Use your organization's Anthropic API key from this machine."
         }
       },
@@ -2823,6 +2833,15 @@
           },
           "label": "OpenAI",
           "organization_owned": true,
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {api_key}"
+            },
+            "present": [
+              "/data/0/id"
+            ],
+            "url": "https://api.openai.com/v1/models"
+          },
           "why": "Use your organization's OpenAI project from this machine."
         }
       },

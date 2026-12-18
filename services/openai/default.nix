@@ -14,6 +14,11 @@
         scopes = "Create a key in the OpenAI project you want to use.";
         fields = [ "api_key" ];
       };
+      verify = {
+        url = "https://api.openai.com/v1/models";
+        headers.Authorization = "Bearer {api_key}";
+        present = [ "/data/0/id" ];
+      };
       environment.OPENAI_API_KEY = "api_key";
     };
   };

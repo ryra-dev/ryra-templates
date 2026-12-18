@@ -14,6 +14,12 @@
         scopes = "Create a key in the Anthropic workspace you want to use.";
         fields = [ "api_key" ];
       };
+      verify = {
+        url = "https://api.anthropic.com/v1/models";
+        headers.x-api-key = "{api_key}";
+        headers.anthropic-version = "2023-06-01";
+        present = [ "/data/0/id" ];
+      };
       environment.ANTHROPIC_API_KEY = "api_key";
     };
   };
