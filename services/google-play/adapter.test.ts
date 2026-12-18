@@ -35,6 +35,17 @@ test("releases are read by track inside an edit that is thrown away", async () =
   ]);
 });
 
+test("the account is read by exchanging the key, and a key Google refuses is unauthorized", async () => {
+  const request = { operation: "rows.list", view: "account", parameters: {}, next: null };
+  const read = await run("google-play", request, key, play(() => ({})));
+  expect(read.asked.map((one) => one.url.host)).toEqual(["oauth2.googleapis.com"]);
+  expect(read.result.rows).toEqual([{
+    id: "ryra@example-123.iam.gserviceaccount.com", title: "ryra@example-123.iam.gserviceaccount.com", link: null, values: { project: "example-123" },
+  }]);
+  const refused = await run("google-play", request, key, () => ({ status: 400, body: { error: "invalid_grant" } }));
+  expect(refused.result).toEqual({ operation: "error", code: "unauthorized" });
+});
+
 test("a listing's texts are changed and committed, and nothing is committed when Play refuses them", async () => {
   // Listing of https://developers.google.com/android-publisher/api-ref/rest/v3/edits.listings
   const request = {

@@ -765,6 +765,22 @@
       "url": "https://developers.openai.com/codex/cli"
     },
     "domeneshop": {
+      "adapters": {
+        "domeneshop": {
+          "command": [
+            "ryra-adapter-domeneshop"
+          ],
+          "connection": "domeneshop",
+          "label": "Domeneshop",
+          "views": {
+            "domains": {
+              "finds": true,
+              "label": "Your domains",
+              "parameters": {}
+            }
+          }
+        }
+      },
       "auth": {
         "domeneshop": {
           "connect": {
@@ -781,10 +797,15 @@
             "DOMENESHOP_API_TOKEN": "token"
           },
           "label": "Domeneshop",
+          "verify": {
+            "adapter": "domeneshop",
+            "view": "domains"
+          },
           "why": "Read your domains and invoices and change DNS records as you. Domeneshop is a registrar in Norway."
         }
       },
       "deployable": false,
+      "package": "domeneshop",
       "summary": "Domains and DNS records at the Norwegian registrar, and its invoices",
       "tags": [
         "network"
@@ -1729,6 +1750,10 @@
           "connection": "google-play",
           "label": "Google Play",
           "views": {
+            "account": {
+              "label": "The service account Ryra signs in as",
+              "parameters": {}
+            },
             "listings": {
               "adds": [
                 "name",
@@ -1771,6 +1796,10 @@
           },
           "label": "Google Play",
           "organization_owned": true,
+          "verify": {
+            "adapter": "google-play",
+            "view": "account"
+          },
           "why": "Let your agents and tools read and publish your apps on Google Play as a service account of your organization."
         }
       },

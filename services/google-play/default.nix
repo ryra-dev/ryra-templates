@@ -9,6 +9,10 @@
       label = "Google Play";
       command = [ "ryra-adapter-google-play" ];
       connection = "google-play";
+      views.account = {
+        label = "The service account Ryra signs in as";
+        parameters = { };
+      };
       views.releases = {
         label = "Releases of an app, by track";
         parameters.package = "the app, by its package name, such as com.example.app";
@@ -40,6 +44,8 @@
       };
       # The names fastlane and Gradle Play Publisher read the key itself from, which is how a
       # build is uploaded.
+      # Every other view needs an app's package name, which connecting does not have.
+      verify = { adapter = "google-play"; view = "account"; };
       environment = {
         SUPPLY_JSON_KEY_DATA = "service_account_key";
         ANDROID_PUBLISHER_CREDENTIALS = "service_account_key";

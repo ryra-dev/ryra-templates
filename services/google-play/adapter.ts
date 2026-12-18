@@ -91,6 +91,17 @@ async function write<T extends z.ZodType>(method: "PATCH", address: string, acce
 
 await serve({
   "rows.list": async ({ view, parameters }) => {
+    // Play lists no apps, so this is the one read that needs no package: the key is exchanged,
+    // which only a key Google still honours can do.
+    if (view === "account") {
+      await token();
+      const email = z.object({ client_email: z.string() }).parse(JSON.parse(credential("SUPPLY_JSON_KEY_DATA"))).client_email;
+      const project = email.split("@")[1]?.split(".")[0] ?? null;
+      return {
+        operation: "rows.list", columns: [{ key: "project", label: "Google Cloud project", kind: "text" }],
+        rows: [{ id: email, title: email, link: null, values: { project } }], next: null,
+      };
+    }
     const edits = packageOf(parameters);
     if (view === "releases") {
       const listed = await edit(edits, false, (one, access) => json(new URL(`${one}/tracks`), access, Tracks));
