@@ -3,7 +3,7 @@
   meta = {
     title = "Hostinger";
     summary = "The servers, domains and websites of your Hostinger account";
-    tags = [ "cloud" ];
+    tags = [ "cloud" "servers" ];
     url = "https://www.hostinger.com";
     adapters.hostinger = {
       label = "Hostinger";

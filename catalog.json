@@ -391,7 +391,8 @@
       "package": "aws",
       "summary": "Your organization's Amazon Web Services account",
       "tags": [
-        "cloud"
+        "cloud",
+        "servers"
       ],
       "title": "AWS",
       "url": "https://aws.amazon.com"
@@ -460,7 +461,8 @@
       "package": "azure",
       "summary": "Your organization's Microsoft Azure subscription",
       "tags": [
-        "cloud"
+        "cloud",
+        "servers"
       ],
       "title": "Azure",
       "url": "https://azure.microsoft.com"
@@ -1109,7 +1111,8 @@
       "package": "gcp",
       "summary": "Your organization's Google Cloud projects",
       "tags": [
-        "cloud"
+        "cloud",
+        "servers"
       ],
       "title": "Google Cloud",
       "url": "https://cloud.google.com"
@@ -1853,7 +1856,8 @@
       "package": "hetzner",
       "summary": "The servers of a Hetzner Cloud project",
       "tags": [
-        "cloud"
+        "cloud",
+        "servers"
       ],
       "title": "Hetzner",
       "url": "https://www.hetzner.com/cloud"
@@ -1994,7 +1998,8 @@
       "package": "hostinger",
       "summary": "The servers, domains and websites of your Hostinger account",
       "tags": [
-        "cloud"
+        "cloud",
+        "servers"
       ],
       "title": "Hostinger",
       "url": "https://www.hostinger.com"
