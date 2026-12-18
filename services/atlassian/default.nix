@@ -45,7 +45,7 @@
     };
     # Basic authentication of the site's own address takes a token made without scopes: one with
     # scopes answers only through Atlassian's gateway. The address holds the site, so there is no
-    # fixed address to verify against.
+    # fixed address to verify against, and the check is a read of the site's projects.
     auth.atlassian = {
       label = "Atlassian";
       why = "Read, create, move and delete Jira issues and read Confluence as yourself on your Atlassian site.";
@@ -55,6 +55,7 @@
         scopes = "Your site as NAME.atlassian.net, the email you sign in with, and an API token made with Create API token, without scopes. It reaches what your account can in Jira and Confluence.";
         fields = [ "site" "email" "token" ];
       };
+      verify = { adapter = "jira"; view = "projects"; };
       environment = {
         ATLASSIAN_SITE = "site";
         ATLASSIAN_EMAIL = "email";
