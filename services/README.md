@@ -18,6 +18,14 @@ view named `server-types` says the entry can make a server: each row is a type a
 made as, by its name, and its first view template is read in the order it sorts them, so sort it
 by price for the cheapest to come first. That view is never the one shown on connecting. Another repository may write its own words, which Ryra shows capitalised.
 
+An adapter view named `account` says which account a connection's credentials reach. It takes
+no parameters and answers one row, whose title is what the provider calls that account, said
+whole: `Project acme`, `Account acme (123456789012)`, `Subscription Pay-As-You-Go`. Ryra asks it
+once, when the credentials are checked, keeps the title with them and shows it wherever the
+connected account is listed. Where the provider names nothing to the credentials, as Hetzner
+names no project to a token, answer with what stays true of where they point, such as the
+oldest things there by name, and with no row rather than something that will stop being true.
+
 ## Authentication
 
 An entry's optional `meta.auth` declares its login choices alongside its other

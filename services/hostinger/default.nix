@@ -17,6 +17,11 @@
         label = "Domains";
         parameters = { };
       };
+      # Whose token it is, for the row of a connected account.
+      views.account = {
+        label = "Account";
+        parameters = { };
+      };
       examples = builtins.mapAttrs (name: _:
         builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
         // { base = builtins.readFile (./views + "/${name}/view.base"); }

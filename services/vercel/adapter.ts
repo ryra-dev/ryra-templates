@@ -151,8 +151,32 @@ async function projects(parameters: Record<string, string>, words: string | unde
   return { operation: "rows.list" as const, columns: projectColumns, rows, next: more ? String(listed.pagination.next) : null };
 }
 
+// Which account a token is of. One made for a single team reaches that team alone, which the
+// token's own scopes say, and any other is its owner's. `/v5/user/tokens/current`, `/v2/teams/ID`
+// and `/v2/user` are as https://openapi.vercel.sh describes them.
+const Scopes = z.object({ token: z.object({ scopes: z.array(z.object({ type: z.string(), teamId: z.string().optional() })).optional() }) });
+async function account() {
+  const token = credential("VERCEL_TOKEN");
+  let team: string | undefined;
+  try {
+    const scopes = (await json(new URL("/v5/user/tokens/current", API), token, Scopes)).token.scopes ?? [];
+    const [only] = scopes;
+    if (scopes.length === 1 && only?.type === "team" && /^[A-Za-z0-9_]{1,100}$/.test(only.teamId ?? "")) team = only.teamId;
+  } catch { /* A token that may not read itself is told by its owner. */ }
+  let row: Row;
+  if (team) {
+    const read = await json(new URL(`/v2/teams/${team}`, API), token, z.object({ name: z.string().nullable(), slug: z.string().min(1) }));
+    row = { id: team, title: `Team ${read.name || read.slug}`, link: null, values: {} };
+  } else {
+    const { user } = await json(new URL("/v2/user", API), token, z.object({ user: z.object({ id: z.string(), username: z.string().min(1) }) }));
+    row = { id: user.id, title: `Account ${user.username}`, link: null, values: {} };
+  }
+  return { operation: "rows.list" as const, columns: [], rows: [row], next: null };
+}
+
 await serve({
   "rows.list": async ({ view, parameters, where, words, next }) => {
+    if (view === "account" && next === null) return account();
     if (view === "deployments") return deployments(parameters, where, next);
     if (view === "projects") return projects(parameters, words, next);
     throw new AdapterError("invalid_request");

@@ -21,6 +21,11 @@
         required = [ "project" ];
         choices.project = "projects";
       };
+      # Which project a key is of, for the row of a connected account.
+      views.account = {
+        label = "Project";
+        parameters = { };
+      };
       examples = builtins.mapAttrs (name: _:
         builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
         // { base = builtins.readFile (./views + "/${name}/view.base"); }

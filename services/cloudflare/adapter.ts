@@ -1,4 +1,4 @@
-import { AdapterError, z } from "../../adapters/src/index.ts";
+import { AdapterError, credential, serve, z, type Row } from "../../adapters/src/index.ts";
 import { authorize, post, required, serveAuth, type Authorization } from "../../adapters/src/auth.ts";
 import { json } from "../../adapters/src/http.ts";
 
@@ -21,7 +21,7 @@ function connected(tokens: z.infer<typeof Tokens>, saved: z.infer<typeof Saved>)
   return { fields: { account_id: saved.account_id, api_token: tokens.access_token }, state: saved, expires_at: Math.floor(Date.now() / 1000) + tokens.expires_in };
 }
 
-await serveAuth({
+const signIn = () => serveAuth({
   async login(configuration) {
     const client_id = required(configuration, "client_id");
     const selected = required(configuration, "scopes").split(/\s+/).filter(Boolean);
@@ -54,3 +54,20 @@ await serveAuth({
     return connected(tokens, { ...saved, refresh_token: tokens.refresh_token ?? saved.refresh_token });
   },
 });
+
+// Which account the connection names, by what Cloudflare calls it. A token asks with any
+// permission on the account, and one that reaches only zones is refused.
+// https://developers.cloudflare.com/api/resources/accounts/methods/get/
+const rows = () => serve({
+  "rows.list": async ({ view, next }) => {
+    if (view !== "account" || next !== null) throw new AdapterError("invalid_request");
+    const id = credential("CLOUDFLARE_ACCOUNT_ID").trim();
+    if (!/^[a-f0-9]{32}$/.test(id)) throw new AdapterError("unauthorized");
+    const read = await json(new URL(`https://api.cloudflare.com/client/v4/accounts/${id}`), credential("CLOUDFLARE_API_TOKEN"), z.object({ success: z.literal(true), result: Account }));
+    const told: Row[] = [{ id: read.result.id, title: `Account ${read.result.name}`, link: null, values: {} }];
+    return { operation: "rows.list", columns: [], rows: told, next: null };
+  },
+});
+
+// Signing in is what the executable does with no argument, as the index's driver runs it.
+await (process.argv[2] === "rows" ? rows() : signIn());

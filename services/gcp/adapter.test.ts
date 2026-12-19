@@ -115,3 +115,10 @@ test("a key that would be exchanged anywhere but Google, or is no key, asks nobo
   expect(path.asked).toEqual([]);
   expect(path.result).toEqual({ operation: "error", code: "invalid_request" });
 });
+
+test("the key itself says which project it is of, and nothing is asked for it", async () => {
+  const told = await run("gcp", { operation: "rows.list", view: "account", parameters: {}, next: null },
+    { GOOGLE_CREDENTIALS: key() }, google({}));
+  expect(told.asked).toEqual([]);
+  expect(told.result.rows).toEqual([{ id: "tokyo-rain-123", title: "Project tokyo-rain-123", link: null, values: {} }]);
+});

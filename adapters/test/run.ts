@@ -12,10 +12,11 @@ const status = (answer: Answered): answer is { status: number; body: unknown } =
 // One request to a service's adapter as Ryra sends it, with a provider that answers from
 // `provider`. Gives what the adapter answered and every request the provider saw, in order.
 // Every environment value is a credential the answer must not hold, but for those named in
-// `shown`: a site or a shop's address, which a row's link is right to carry.
+// `shown`: a site or a shop's address, which a row's link is right to carry. `args` is what the
+// index's command gives an adapter after its name, where it gives it any.
 export async function run(
   service: string, request: object, environment: Record<string, string>,
-  provider: (asked: Asked) => Answered, shown: string[] = [],
+  provider: (asked: Asked) => Answered, shown: string[] = [], args: string[] = [],
 ): Promise<{ result: any; asked: Asked[] }> {
   const asked: Asked[] = [];
   const server = Bun.serve({
@@ -34,7 +35,7 @@ export async function run(
   try {
     const root = join(import.meta.dir, "../..");
     const child = Bun.spawn(
-      ["bun", "--no-install", "--preload", join(import.meta.dir, "preload.ts"), join(root, "services", service, "adapter.ts")],
+      ["bun", "--no-install", "--preload", join(import.meta.dir, "preload.ts"), join(root, "services", service, "adapter.ts"), ...args],
       { stdin: "pipe", stdout: "pipe", stderr: "pipe", env: { PATH: process.env.PATH ?? "", ...environment, RYRA_ADAPTER_FIXTURE: `http://127.0.0.1:${server.port}` } },
     );
     child.stdin.write(JSON.stringify({ version: 1, request }));

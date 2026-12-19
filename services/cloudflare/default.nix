@@ -14,6 +14,16 @@
     };
     provides = [ "web-gateway" ];
     serviceConnections = { "ryra-cloudflare-setup" = "cloudflare"; };
+    adapters.cloudflare = {
+      label = "Cloudflare";
+      command = [ "ryra-adapter-cloudflare" "rows" ];
+      connection = "cloudflare";
+      # Which account the connection names, for the row of a connected account.
+      views.account = {
+        label = "Account";
+        parameters = { };
+      };
+    };
     auth.cloudflare = {
       label = "Cloudflare";
       why = "Publish websites and connect applications through your organization's Cloudflare account.";

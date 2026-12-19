@@ -98,8 +98,20 @@ async function running(): Promise<Map<string, string>> {
   return states;
 }
 
+// What Azure calls the subscription the connection names, which any role that reads the
+// subscription may ask: https://learn.microsoft.com/rest/api/resources/subscriptions/get
+async function account() {
+  const subscription = credential("AZURE_SUBSCRIPTION_ID").trim();
+  if (!ID.test(subscription)) throw new AdapterError("unauthorized");
+  const url = new URL(`https://management.azure.com/subscriptions/${subscription}?api-version=2022-12-01`);
+  const read = await json(url, await token(), z.object({ displayName: z.string().min(1) }));
+  const rows: Row[] = [{ id: subscription, title: `Subscription ${read.displayName}`, link: null, values: {} }];
+  return { operation: "rows.list" as const, columns: [], rows, next: null };
+}
+
 await serve({
   "rows.list": async ({ view, next }) => {
+    if (view === "account" && next === null) return account();
     if (view === "resource-groups") {
       const listed = await page(target("resourcegroups", { "api-version": "2021-04-01" }, next), Group);
       const rows = listed.value.map((one): Row => ({

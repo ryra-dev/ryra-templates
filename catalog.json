@@ -389,6 +389,10 @@
           },
           "label": "AWS",
           "views": {
+            "account": {
+              "label": "Account",
+              "parameters": {}
+            },
             "instances": {
               "label": "EC2 instances of a region",
               "parameters": {
@@ -459,6 +463,10 @@
           },
           "label": "Azure",
           "views": {
+            "account": {
+              "label": "Subscription",
+              "parameters": {}
+            },
             "resource-groups": {
               "label": "Resource groups",
               "parameters": {}
@@ -651,6 +659,22 @@
       "url": "https://claude.com/claude-code"
     },
     "cloudflare": {
+      "adapters": {
+        "cloudflare": {
+          "command": [
+            "ryra-adapter-cloudflare",
+            "rows"
+          ],
+          "connection": "cloudflare",
+          "label": "Cloudflare",
+          "views": {
+            "account": {
+              "label": "Account",
+              "parameters": {}
+            }
+          }
+        }
+      },
       "auth": {
         "cloudflare": {
           "connect": {
@@ -1133,6 +1157,10 @@
           },
           "label": "Google Cloud",
           "views": {
+            "account": {
+              "label": "Project",
+              "parameters": {}
+            },
             "instances": {
               "choices": {
                 "project": "projects"
@@ -1891,6 +1919,10 @@
           },
           "label": "Hetzner",
           "views": {
+            "account": {
+              "label": "Project",
+              "parameters": {}
+            },
             "server-types": {
               "finds": true,
               "label": "Server types",
@@ -2029,6 +2061,10 @@
           },
           "label": "Hostinger",
           "views": {
+            "account": {
+              "label": "Account",
+              "parameters": {}
+            },
             "domains": {
               "label": "Domains",
               "parameters": {}
@@ -3217,6 +3253,10 @@
           },
           "label": "Supabase",
           "views": {
+            "account": {
+              "label": "Account",
+              "parameters": {}
+            },
             "projects": {
               "finds": true,
               "label": "Projects",
@@ -3514,6 +3554,10 @@
           },
           "label": "Vercel",
           "views": {
+            "account": {
+              "label": "Account",
+              "parameters": {}
+            },
             "deployments": {
               "choices": {
                 "project": "projects"

@@ -27,10 +27,22 @@ const columns: Column[] = [
   { key: "created", label: "Created", kind: "date" },
 ];
 
+// Whose token this is: a personal access token is a person's, in every organization they are
+// in, so it is told by who they are. `/v1/profile` is as https://api.supabase.com/api/v1-json
+// describes it.
+async function account() {
+  const read = await json(new URL("https://api.supabase.com/v1/profile"), credential("SUPABASE_ACCESS_TOKEN"),
+    z.object({ gotrue_id: z.string(), primary_email: z.string().nullable(), username: z.string() }));
+  const who = read.primary_email || read.username;
+  const rows: Row[] = who ? [{ id: read.gotrue_id, title: `Account ${who}`, link: null, values: {} }] : [];
+  return { operation: "rows.list" as const, columns: [], rows, next: null };
+}
+
 // Supabase answers every project at once, so words keep those whose name or reference holds
 // each one.
 await serve({
   "rows.list": async ({ view, words, next }) => {
+    if (view === "account" && next === null) return account();
     if (view !== "projects" || next !== null) throw new AdapterError("invalid_request");
     const listed = await json(new URL("https://api.supabase.com/v1/projects"), credential("SUPABASE_ACCESS_TOKEN"), z.array(Project));
     const wanted = (words ?? "").toLowerCase().split(/\s+/).filter(Boolean);

@@ -117,8 +117,18 @@ async function instances(parameters: Record<string, string>, next: string | null
   return { operation: "rows.list" as const, columns: instanceColumns, rows, next: listed.nextPageToken || null };
 }
 
+// The key says which project its service account lives in, so nothing is asked. An account
+// lives in one project for good and may be given roles in others, which the key does not say.
+function account() {
+  let project: string | undefined;
+  try { project = z.object({ project_id: z.string().min(1) }).parse(JSON.parse(credential("GOOGLE_CREDENTIALS"))).project_id; } catch { /* A key that names no project tells nothing. */ }
+  const rows: Row[] = project === undefined ? [] : [{ id: project, title: `Project ${project}`, link: null, values: {} }];
+  return { operation: "rows.list" as const, columns: [], rows, next: null };
+}
+
 await serve({
   "rows.list": async ({ view, parameters, words, next }) => {
+    if (view === "account" && next === null) return account();
     if (view === "projects") return projects(words, next);
     if (view === "instances") return instances(parameters, next);
     throw new AdapterError("invalid_request");

@@ -70,3 +70,14 @@ test("a type says what it costs a month where it is cheapest, and one being reti
     { id: "1", title: "cpx22", link: null, values: { price: 5.99, cores: 2, memory: 4, disk: 80, cpu: "shared", architecture: "x86", locations: ["fsn1", "hel1"] } },
   ]);
 });
+
+test("a project is told by the servers made first in it, and one with none by nothing", async () => {
+  const environment = { HCLOUD_TOKEN: "private-test-token" };
+  const request = { operation: "rows.list", view: "account", parameters: {}, next: null };
+  const told = await run("hetzner", request, environment, () => page(null));
+  expect(told.asked.map((one) => one.url.href)).toEqual(["https://api.hetzner.cloud/v1/servers?sort=created:asc&per_page=3"]);
+  expect(told.result.rows).toEqual([{ id: "project", title: "Project with my-resource, private-worker", link: null, values: {} }]);
+
+  const empty = await run("hetzner", request, environment, () => ({ ...page(null), servers: [] }));
+  expect(empty.result.rows).toEqual([]);
+});

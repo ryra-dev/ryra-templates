@@ -287,3 +287,50 @@ test("a refusal is of the credentials unless EC2 says it knows them and refused 
   // Nothing EC2 wrote, so nothing says the credentials are known.
   expect(await answered(() => new Response(null, { status: 403 }))).toEqual({ operation: "error", code: "unauthorized" });
 });
+
+// The sample responses of
+// https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html and
+// https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAccountAliases.html as published.
+const identity = `<GetCallerIdentityResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/">
+  <GetCallerIdentityResult>
+  <Arn>arn:aws:iam::123456789012:user/Alice</Arn>
+  <UserId>AIDACKCEVSQ6C2EXAMPLE</UserId>
+  <Account>123456789012</Account>
+  </GetCallerIdentityResult>
+  <ResponseMetadata>
+    <RequestId>01234567-89ab-cdef-0123-456789abcdef</RequestId>
+  </ResponseMetadata>
+</GetCallerIdentityResponse>`;
+const aliases = `<ListAccountAliasesResponse xmlns="https://iam.amazonaws.com/doc/2010-05-08/">
+<ListAccountAliasesResult>
+  <IsTruncated>false</IsTruncated>
+  <AccountAliases>
+    <member>example-corporation</member>
+  </AccountAliases>
+</ListAccountAliasesResult>
+<ResponseMetadata>
+  <RequestId>c5a076e9-f1b0-11df-8fbe-45274EXAMPLE</RequestId>
+</ResponseMetadata>
+</ListAccountAliasesResponse>`;
+
+test("an account is told by its number, and by its alias where the key may ask for one", async () => {
+  const request = { operation: "rows.list", view: "account", parameters: {}, next: null };
+  const told = await run("aws", request, environment, ({ url }) => new Response(url.host === "sts.amazonaws.com" ? identity : aliases));
+  expect(told.asked.map((one) => one.url.href)).toEqual([
+    "https://sts.amazonaws.com/?Action=GetCallerIdentity&Version=2011-06-15",
+    "https://iam.amazonaws.com/?Action=ListAccountAliases&Version=2010-05-08",
+  ]);
+  for (const [at, service] of ["sts", "iam"].entries()) {
+    const asked = told.asked[at]!;
+    const stamp = asked.headers.get("x-amz-date") ?? "";
+    expect(asked.headers.get("authorization")).toBe(
+      `AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/${stamp.slice(0, 8)}/us-east-1/${service}/aws4_request, SignedHeaders=host;x-amz-date, Signature=${
+        signature(environment.AWS_SECRET_ACCESS_KEY, "us-east-1", service, stamp, asked.url.host, asked.url.search.slice(1))}`,
+    );
+  }
+  expect(told.result.rows).toEqual([{ id: "123456789012", title: "Account example-corporation (123456789012)", link: null, values: {} }]);
+
+  const unnamed = await run("aws", request, environment, ({ url }) =>
+    url.host === "sts.amazonaws.com" ? new Response(identity) : new Response("<ErrorResponse/>", { status: 403 }));
+  expect(unnamed.result.rows).toEqual([{ id: "123456789012", title: "Account 123456789012", link: null, values: {} }]);
+});

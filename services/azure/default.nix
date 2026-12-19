@@ -17,6 +17,11 @@
         label = "Virtual machines";
         parameters = { };
       };
+      # Which subscription the connection names, for the row of a connected account.
+      views.account = {
+        label = "Subscription";
+        parameters = { };
+      };
       examples = builtins.mapAttrs (name: _:
         builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
         // { base = builtins.readFile (./views + "/${name}/view.base"); }

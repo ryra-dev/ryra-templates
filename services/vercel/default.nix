@@ -25,6 +25,11 @@
         parameters.team = "the team's slug, or the token's own scope when left empty";
         finds = true;
       };
+      # Which team or account a token is of, for the row of a connected account.
+      views.account = {
+        label = "Account";
+        parameters = { };
+      };
       examples = builtins.mapAttrs (name: _:
         builtins.fromJSON (builtins.readFile (./views + "/${name}/view.json"))
         // { base = builtins.readFile (./views + "/${name}/view.base"); }

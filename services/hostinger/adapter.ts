@@ -56,9 +56,24 @@ const signIn = selfRegistered({
   check: (access) => json(new URL("/api/vps/v1/data-centers", API), access, z.array(z.unknown())),
 });
 
+// Hostinger names no account to a token of it: none of its API's paths gives a profile, a
+// customer or the token. So whose this is is told by what it has held longest, its domains and
+// then its machines, the ones least likely to have gone since, and by nothing where it has none.
+async function account() {
+  const first = (held: { name: string | null; created_at: string }[]) =>
+    held.filter((one) => one.name).sort((a, b) => a.created_at.localeCompare(b.created_at)).slice(0, 3).map((one) => one.name);
+  let names = first((await read("/api/domains/v1/portfolio", Domain)).map((one) => ({ name: one.domain, created_at: one.created_at })));
+  if (names.length === 0) {
+    names = first((await read("/api/vps/v1/virtual-machines", Machine)).map((one) => ({ name: one.hostname, created_at: one.created_at })));
+  }
+  const rows: Row[] = names.length === 0 ? [] : [{ id: "account", title: `Account with ${names.join(", ")}`, link: null, values: {} }];
+  return { operation: "rows.list" as const, columns: [], rows, next: null };
+}
+
 await (process.argv[2] === "auth" ? serveAuth(signIn) : serve({
   "rows.list": async ({ view, next }) => {
     if (next !== null) throw new AdapterError("invalid_request");
+    if (view === "account") return account();
     if (view === "servers") {
       const [machines, centers] = await Promise.all([
         read("/api/vps/v1/virtual-machines", Machine), read("/api/vps/v1/data-centers", Center),

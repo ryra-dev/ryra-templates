@@ -44,3 +44,17 @@ test("domains come with their expiry, and a free domain nobody has claimed with 
     { id: "13633", title: "Not claimed yet", link: null, values: { status: "pending setup", type: "free domain", expires: null, created: "2025-02-27T11:54:22Z" } },
   ]);
 });
+
+test("an account is told by the domains it has held longest, then by its machines, then by nothing", async () => {
+  const request = { operation: "rows.list", view: "account", parameters: {}, next: null };
+  const older = { ...domain, id: 13631, domain: "first.tld", created_at: "2024-01-05T09:00:00Z" };
+  const unclaimed = { ...domain, id: 13633, domain: null, created_at: "2023-01-01T00:00:00Z" };
+  const told = await run("hostinger", request, environment, () => [domain, unclaimed, older]);
+  expect(told.asked.map(({ url }) => url.pathname)).toEqual(["/api/domains/v1/portfolio"]);
+  expect(told.result.rows).toEqual([{ id: "account", title: "Account with first.tld, mydomain.tld", link: null, values: {} }]);
+
+  const machines = await run("hostinger", request, environment, ({ url }) => url.pathname.endsWith("/portfolio") ? [] : [machine]);
+  expect(machines.result.rows).toEqual([{ id: "account", title: "Account with srv17923.hstgr.cloud", link: null, values: {} }]);
+  const empty = await run("hostinger", request, environment, () => []);
+  expect(empty.result.rows).toEqual([]);
+});

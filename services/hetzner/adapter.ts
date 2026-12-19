@@ -77,10 +77,22 @@ function types(listed: z.infer<typeof Types>, wanted: string[]): Row[] {
   });
 }
 
+// Hetzner names no project to a token of it: none of its API's paths gives a project or a token.
+// So which project this is is told by the servers made first in it, the ones least likely to
+// have gone since, and a project with none is told by nothing.
+async function account() {
+  const url = new URL("https://api.hetzner.cloud/v1/servers?sort=created:asc&per_page=3");
+  const listed = await json(url, credential("HCLOUD_TOKEN"), z.object({ servers: z.array(z.object({ name: z.string() })) }));
+  const names = listed.servers.map((one) => one.name);
+  const rows: Row[] = names.length === 0 ? [] : [{ id: "project", title: `Project with ${names.join(", ")}`, link: null, values: {} }];
+  return { operation: "rows.list" as const, columns: [], rows, next: null };
+}
+
 // Hetzner finds a server only by its whole name, so words keep those whose name or address holds
 // each one, and every page is read for them.
 await serve({
   "rows.list": async ({ view, words, next }) => {
+    if (view === "account" && next === null) return account();
     if (view !== "servers" && view !== "server-types") throw new AdapterError("invalid_request");
     const page = next === null ? 1 : Number(next);
     if (!Number.isInteger(page) || page < 1 || page > 100000) throw new AdapterError("invalid_request");

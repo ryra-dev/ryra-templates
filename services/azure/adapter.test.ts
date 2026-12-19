@@ -122,3 +122,16 @@ test("a next page anywhere but the same list on Resource Manager, or a tenant th
   expect(tenant.asked).toEqual([]);
   expect(tenant.result).toEqual({ operation: "error", code: "unauthorized" });
 });
+
+// Subscription of Subscriptions - Get, api-version 2022-12-01, with its example's values:
+// https://learn.microsoft.com/rest/api/resources/subscriptions/get
+test("the subscription is told by the name Azure gives it", async () => {
+  const told = await run("azure", { operation: "rows.list", view: "account", parameters: {}, next: null }, environment,
+    azure(() => ({
+      id: `/subscriptions/${subscription}`, subscriptionId: subscription, tenantId: environment.AZURE_TENANT_ID,
+      displayName: "Example Subscription", state: "Enabled", authorizationSource: "RoleBased",
+    })), shown);
+  expect(told.asked[1]?.url.href).toBe(`https://management.azure.com/subscriptions/${subscription}?api-version=2022-12-01`);
+  expect(told.asked[1]?.headers.get("authorization")).toBe("Bearer eyJ0eXAi.test-access-token");
+  expect(told.result.rows).toEqual([{ id: subscription, title: "Subscription Example Subscription", link: null, values: {} }]);
+});

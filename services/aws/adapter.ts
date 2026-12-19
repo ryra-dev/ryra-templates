@@ -24,16 +24,16 @@ async function hmac(key: BufferSource, text: string): Promise<ArrayBuffer> {
 const escaped = (text: string) =>
   encodeURIComponent(text).replace(/[!'()*]/g, (one) => `%${one.charCodeAt(0).toString(16).toUpperCase()}`);
 
-// The headers that sign a GET of `url`, whose query is already written as the signature wants
-// it: escaped as above, its parameters in the order of their names.
-async function signed(url: URL, region: string): Promise<Record<string, string>> {
+// The headers that sign a GET of `url` for `service`, whose query is already written as the
+// signature wants it: escaped as above, its parameters in the order of their names.
+async function signed(url: URL, region: string, service = "ec2"): Promise<Record<string, string>> {
   const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
   const day = stamp.slice(0, 8);
-  const scope = `${day}/${region}/ec2/aws4_request`;
+  const scope = `${day}/${region}/${service}/aws4_request`;
   const request = ["GET", "/", url.search.slice(1), `host:${url.host}\nx-amz-date:${stamp}\n`, "host;x-amz-date", await sha256("")].join("\n");
   const signing = ["AWS4-HMAC-SHA256", stamp, scope, await sha256(request)].join("\n");
   let key = await hmac(encoder.encode(`AWS4${credential("AWS_SECRET_ACCESS_KEY")}`), day);
-  for (const part of [region, "ec2", "aws4_request", signing]) key = await hmac(key, part);
+  for (const part of [region, service, "aws4_request", signing]) key = await hmac(key, part);
   return {
     "X-Amz-Date": stamp,
     Authorization: `AWS4-HMAC-SHA256 Credential=${credential("AWS_ACCESS_KEY_ID")}/${scope}, SignedHeaders=host;x-amz-date, Signature=${hex(key)}`,
@@ -87,8 +87,33 @@ async function refusal(response: Response): Promise<FailureCode | undefined> {
   return code === "UnauthorizedOperation" ? "denied" : "unauthorized";
 }
 
+// What a service that has one address for every region answers an action with: STS and IAM
+// both sign for us-east-1 there, and answer under elements named for the action.
+async function answered(service: string, action: string, version: string): Promise<Element | undefined> {
+  const url = new URL(`https://${service}.amazonaws.com/?Action=${action}&Version=${version}`);
+  const response = await get(url, await signed(url, "us-east-1", service));
+  if (!response.ok) { await response.body?.cancel(); throw new AdapterError("invalid_response"); }
+  return under(under(parsed((await bytes(response, 64 * 1024)).toString("utf8")), `${action}Response`), `${action}Result`);
+}
+
+// Which account a key is of. STS says its number to any key it knows, with no permission asked:
+// https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html
+// The alias somebody gave the account is IAM's to say, which a key may not be let ask and an
+// account need not have, so the number stands alone without it.
+async function account() {
+  const id = text(await answered("sts", "GetCallerIdentity", "2011-06-15"), "Account");
+  if (!id || !/^\d{12}$/.test(id)) throw new AdapterError("invalid_response");
+  let alias: string | null = null;
+  try {
+    alias = text(under(await answered("iam", "ListAccountAliases", "2010-05-08"), "AccountAliases"), "member");
+  } catch { /* Told by its number. */ }
+  const rows: Row[] = [{ id, title: alias ? `Account ${alias} (${id})` : `Account ${id}`, link: null, values: {} }];
+  return { operation: "rows.list" as const, columns: [], rows, next: null };
+}
+
 await serve({
   "rows.list": async ({ view, parameters, next }) => {
+    if (view === "account" && next === null) return account();
     const region = parameters.region ?? "";
     if (view !== "instances" || !/^[a-z]{2,4}(-[a-z]+){1,3}-\d{1,2}$/.test(region)) throw new AdapterError("invalid_request");
     const query = `Action=DescribeInstances&MaxResults=${PAGE}${next === null ? "" : `&NextToken=${escaped(next)}`}&Version=2016-11-15`;
