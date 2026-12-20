@@ -481,34 +481,47 @@
       "auth": {
         "azure": {
           "connect": {
-            "fields": [
-              "tenant_id",
-              "client_id",
-              "client_secret",
-              "subscription_id"
+            "command": [
+              "az",
+              "login"
             ],
-            "kind": "token",
-            "page": "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
-            "scopes": "1. Register an app for Ryra. Its overview shows the Application (client) ID and the Directory (tenant) ID.\n2. Under Certificates & secrets, add a client secret and copy its Value.\n3. In the subscription, under Access control (IAM), give the app only the role its work needs, such as Reader to look and Contributor to change resources.\n4. Save the tenant ID, client ID, client secret and the subscription's ID below.\n"
+            "kind": "local",
+            "leaves": [
+              "az",
+              "logout"
+            ],
+            "page": "https://aka.ms/installazurecli",
+            "reads": [
+              "az",
+              "account",
+              "show",
+              "--output",
+              "json"
+            ],
+            "token": [
+              "az",
+              "account",
+              "get-access-token",
+              "--resource",
+              "https://management.azure.com/",
+              "--output",
+              "json"
+            ]
           },
           "environment": {
-            "AZURE_CLIENT_ID": "client_id",
-            "AZURE_CLIENT_SECRET": "client_secret",
-            "AZURE_SUBSCRIPTION_ID": "subscription_id",
-            "AZURE_TENANT_ID": "tenant_id"
+            "ARM_SUBSCRIPTION_ID": "id",
+            "ARM_TENANT_ID": "tenantId",
+            "AZURE_ACCESS_TOKEN": "accessToken",
+            "AZURE_SUBSCRIPTION_ID": "id",
+            "AZURE_TENANT_ID": "tenantId"
           },
           "label": "Azure",
-          "organization_owned": true,
-          "verify": {
-            "adapter": "azure",
-            "view": "resource-groups"
-          },
-          "why": "Let your agents and tools use Microsoft Azure as an app registration of your organization."
+          "why": "Let your agents and tools use the Microsoft Azure subscription you are signed in to."
         }
       },
       "deployable": false,
       "package": "azure",
-      "summary": "Your organization's Microsoft Azure subscription",
+      "summary": "The Microsoft Azure subscription you are signed in to",
       "tags": [
         "cloud",
         "servers"

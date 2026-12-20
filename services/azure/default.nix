@@ -2,7 +2,7 @@
   package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "azure"; };
   meta = {
     title = "Azure";
-    summary = "Your organization's Microsoft Azure subscription";
+    summary = "The Microsoft Azure subscription you are signed in to";
     tags = [ "cloud" "servers" ];
     url = "https://azure.microsoft.com";
     adapters.azure = {
@@ -27,29 +27,29 @@
         // { base = builtins.readFile (./views + "/${name}/view.base"); }
       ) (builtins.readDir ./views);
     };
+    # On a computer the connection is the Azure CLI's own sign-in, asked of it each time and
+    # kept nowhere else. A machine nobody signs in on gets a service principal made from that
+    # sign-in instead, as `ryra org secret needs ... --mint azure` declares it.
     auth.azure = {
       label = "Azure";
-      why = "Let your agents and tools use Microsoft Azure as an app registration of your organization.";
-      organization_owned = true;
+      why = "Let your agents and tools use the Microsoft Azure subscription you are signed in to.";
       connect = {
-        kind = "token";
-        page = "https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade";
-        scopes = ''
-          1. Register an app for Ryra. Its overview shows the Application (client) ID and the Directory (tenant) ID.
-          2. Under Certificates & secrets, add a client secret and copy its Value.
-          3. In the subscription, under Access control (IAM), give the app only the role its work needs, such as Reader to look and Contributor to change resources.
-          4. Save the tenant ID, client ID, client secret and the subscription's ID below.
-        '';
-        fields = [ "tenant_id" "client_id" "client_secret" "subscription_id" ];
+        kind = "local";
+        command = [ "az" "login" ];
+        reads = [ "az" "account" "show" "--output" "json" ];
+        token = [ "az" "account" "get-access-token" "--resource" "https://management.azure.com/" "--output" "json" ];
+        leaves = [ "az" "logout" ];
+        page = "https://aka.ms/installazurecli";
       };
-      # The token comes from the tenant's own address and the read is of the subscription's, so
-      # all four fields are in the check and a fixed request could name neither.
-      verify = { adapter = "azure"; view = "resource-groups"; };
+      # `id` and `tenantId` are the subscription and tenant of `az account show`, and
+      # `accessToken` the token of `az account get-access-token`. The ARM names are the ones
+      # OpenTofu's azurerm provider reads, which takes its token from the Azure CLI itself.
       environment = {
-        AZURE_TENANT_ID = "tenant_id";
-        AZURE_CLIENT_ID = "client_id";
-        AZURE_CLIENT_SECRET = "client_secret";
-        AZURE_SUBSCRIPTION_ID = "subscription_id";
+        AZURE_ACCESS_TOKEN = "accessToken";
+        AZURE_SUBSCRIPTION_ID = "id";
+        AZURE_TENANT_ID = "tenantId";
+        ARM_SUBSCRIPTION_ID = "id";
+        ARM_TENANT_ID = "tenantId";
       };
     };
   };

@@ -21,7 +21,16 @@ const group = {
   type: "Microsoft.Resources/resourceGroups", location: "eastus", properties: { provisioningState: "Succeeded" },
 };
 
-test("resource groups are listed as the app registration, a page at a time", async () => {
+test("a computer's Azure sign-in is used as it is, with no exchange", async () => {
+  const listed = await run("azure", { operation: "rows.list", view: "resource-groups", parameters: {}, next: null },
+    { AZURE_ACCESS_TOKEN: "eyJ0eXAi.signed-in-token", AZURE_SUBSCRIPTION_ID: subscription, AZURE_TENANT_ID: environment.AZURE_TENANT_ID },
+    () => ({ value: [group] }), shown);
+  expect(listed.asked.map((asked) => asked.url.host)).toEqual(["management.azure.com"]);
+  expect(listed.asked[0]?.headers.get("authorization")).toBe("Bearer eyJ0eXAi.signed-in-token");
+  expect(listed.result.rows.map((row: { title: string }) => row.title)).toEqual(["my-resource-group"]);
+});
+
+test("resource groups are listed as a machine's service principal, a page at a time", async () => {
   const more = `https://management.azure.com/subscriptions/${subscription}/resourcegroups?api-version=2021-04-01&%24skiptoken=abc`;
   const listed = await run("azure", { operation: "rows.list", view: "resource-groups", parameters: {}, next: null }, environment,
     azure(() => ({ value: [group, { ...group, id: `${group.id}-2`, name: "my-resource-group-2", tags: { environment: "production", owner: "" }, managedBy: "aks" }], nextLink: more })), shown);

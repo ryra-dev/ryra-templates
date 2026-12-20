@@ -5,8 +5,12 @@ import { httpsHost, json } from "../../adapters/src/http.ts";
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const Token = z.object({ access_token: z.string().min(1), token_type: z.string() });
 
-// A token for Azure Resource Manager as the app registration, from its own tenant.
+// A token for Azure Resource Manager: the one Ryra read from the Azure CLI's sign-in on a
+// computer, or where a machine holds a service principal made for it, one exchanged for that
+// principal's secret at its own tenant.
 async function exchanged(): Promise<string> {
+  const signedIn = process.env.AZURE_ACCESS_TOKEN;
+  if (signedIn) return signedIn;
   const tenant = credential("AZURE_TENANT_ID").trim();
   if (!ID.test(tenant)) throw new AdapterError("unauthorized");
   const granted = await post(`https://login.microsoftonline.com/${tenant}/oauth2/v2.0/token`, new URLSearchParams({
