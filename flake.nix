@@ -75,7 +75,8 @@
           hardware = if builtins.pathExists hardwareFile then builtins.fromJSON (builtins.readFile hardwareFile) else {};
           platform = { nixpkgs.hostPlatform = nixpkgs.lib.mkIf (hardware ? system) hardware.system; }
             // nixpkgs.lib.optionalAttrs (hardware ? platform) { imports = [ sharedInputs.self.nixosModules.${hardware.platform} ]; }
-            // nixpkgs.lib.optionalAttrs (hardware ? desktop) { ryra.desktop.enable = hardware.desktop; };
+            // nixpkgs.lib.optionalAttrs (hardware ? desktop) { ryra.desktop.enable = hardware.desktop; }
+            // nixpkgs.lib.optionalAttrs (hardware ? tailscale) { ryra.tailscale.enable = hardware.tailscale; };
           bootstrapPorts = machineDir + "/modules/ryra/https-bootstrap-ports.nix";
           make = phase: extraModules: nixpkgs.lib.nixosSystem {
             specialArgs = specialArgs // {

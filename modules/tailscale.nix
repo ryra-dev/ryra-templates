@@ -9,7 +9,7 @@ in
     assertions = [
       {
         assertion = secret != null;
-        message = "Tailscale needs the SOPS secret '${cfg.authKeySecret}'. Declare its Tailscale mint and deploy the secrets first.";
+        message = "Tailscale needs the SOPS secret '${cfg.authKeySecret}', this machine's own key to the network. Ryra makes it as it deploys the machine, from the Tailscale connection on the computer deploying it.";
       }
       {
         assertion = secret == null || ((secret.owner == "root" || (secret.owner == null && secret.uid == 0)) && secret.mode == "0400" && !secret.neededForUsers);

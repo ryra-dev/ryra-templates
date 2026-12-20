@@ -4,14 +4,20 @@ Use the same machine template with either public SSH or Tailscale. All compatibi
 separate Tailscale machine type. Set these options in `configuration.nix` or a
 module in the machine's own `modules/` directory.
 
-With the defaults, the firewall permits inbound TCP 22 for OpenSSH. To enable
-Tailscale, add this to a module in the machine's `modules/` directory:
+With the defaults, the firewall permits inbound TCP 22 for OpenSSH. Tailscale is
+the machine's Tailscale switch in Ryra's organization overview, or
+`ryra org overview --machine NAME --set tailscale=on`, which writes
+`"tailscale": true` into the machine's `modules/ryra/hardware.json`. `mkMachine`
+reads it as:
 
 ```nix
 { ... }: {
   ryra.tailscale.enable = true;
 }
 ```
+
+A machine without the key in `hardware.json` may set the option itself, in a
+module in its `modules/` directory.
 
 This automatically enrolls using the SOPS secret named `tailscale-auth`, closes
 public SSH, and allows TCP 22 on `tailscale0`. The interface is not globally
@@ -31,26 +37,31 @@ ranges, or trusted interfaces fail evaluation in private mode.
 
 ## Enrollment through Ryra, SOPS and age
 
-Connect the organization's Tailscale integration with an OAuth client authorized
-to create auth keys for the intended tag. Configure that tag and access policy in
-Tailscale. Then declare a secret in `organization.toml`, adapting the vault and
-group to the organization:
+Connect Tailscale in Ryra with an OAuth client authorized to create auth keys
+for the tag the machines join with, `tag:ryra` unless the declaration names
+another. Configure that tag and access policy in Tailscale. Turning the switch
+on declares the key in `organization.toml`; written by hand it is:
 
 ```toml
 [[secrets]]
 name = "tailscale-auth"
-vault = "Infra"
-access = ["admins"]
+machines = ["office"]
+access = ["everyone"]
 path = "/run/secrets/tailscale-auth"
 restart = ["tailscaled-autoconnect.service"]
-mint = { from = "tailscale", tags = ["tag:server"] }
+mint = { from = "tailscale", tags = ["tag:ryra"] }
 ```
 
-The machine must be reached by the declared access group. Ryra's existing secret
-deployment mints a separate single-use key for each machine, encrypts it to the
-machine's age recipient, and generates its SOPS module. The template waits for
-SOPS to install that root-only secret before enrollment. The OAuth credential
-stays in the organization vault; it is not copied to the machine or Nix store.
+Ryra mints a separate single-use key for each machine and generates its SOPS
+module. In an organization that is a folder, `ryra org deploy` makes the key
+just before it runs the folder's deploy script, from the Tailscale connection on
+that computer, into `machines/NAME/secrets/_minted.yaml`, encrypted to the
+person and to the machine's age recipient. A key is good for a week, which is
+why it is made then and not when the switch is turned: a machine with no host
+key yet has none until it is given one and deployed. In an organization in an
+account, `ryra machine export-secrets NAME` makes it, encrypted to the machine
+alone. The template waits for SOPS to install that root-only secret before
+enrollment. The OAuth credential is not copied to the machine or the Nix store.
 If the secret already has another name, set
 `ryra.tailscale.authKeySecret = "that-name"`.
 
@@ -59,53 +70,27 @@ If that state is lost or the device is revoked, a spent enrollment key cannot
 register it again: deploy a fresh key. Login failures retry and remain visible in
 `tailscaled-autoconnect.service` rather than being reported as enrollment success.
 
-## Moving an existing machine to private SSH
+## Moving a machine to private SSH
 
-With the updated Ryra CLI, a saved organization checkout, a trusted installed
-host and a declared enrollment secret, run:
-
-```sh
-ryra machine tailscale <machine> --org <org>
-```
-
-This exports the encrypted secret through Ryra's existing minting integration,
-enrolls with public SSH temporarily available, verifies a fresh connection using
-the same host key, saves the private address, and deploys the private-only policy
-with rollback checks. The deploying device must already have tailnet access.
-The equivalent manual sequence follows.
-
-First install the normal template and establish its host identity and SOPS
-secrets. Enrollment needs an initial route to the machine. For the first
-Tailscale deployment, temporarily keep that route:
+The deploy that turns Tailscale on arrives over public SSH and closes it as it
+activates, so nothing checks that the machine can be reached over the tailnet
+before the public way in is gone. The deploying computer must be on the tailnet,
+and its policy must permit SSH to the machine's tag. To keep the public way
+until that is seen to work, hold it open for the first deploy:
 
 ```nix
 { ... }: {
-  ryra.tailscale.enable = true;
-  ryra.access.publicSSH = true; # Temporary enrollment step.
+  ryra.access.publicSSH = true; # Until the machine answers over Tailscale.
 }
 ```
 
-After enrollment, use the machine's Tailscale IP or MagicDNS name as its Ryra SSH
-connection address. The device running the deployment must have access to that
-tailnet and the policy must permit SSH. Verify access using the same stored SSH
-host identity. Remove the `publicSSH` override and deploy again through that
-private address.
-
-Ryra's updated deployment path reads the access policy from the staged system
-and requires a fresh SSH connection whose destination is one of the machine's
-Tailscale addresses before activating private-only access. It repeats this check
-after activation before confirming the existing rollback timer. SSH connection
-multiplexing is disabled for these probes so an old public connection cannot
-stand in for a working private connection. A failed preflight leaves the running
-configuration untouched; a failed post-switch check leaves rollback armed.
-
-This guard is in Ryra's deployment code. Direct `nixos-rebuild` does not perform
-that client-side verification. Use an updated Ryra client when changing access.
-The setting does not change a cloud provider firewall or enroll your laptop or
-phone into Tailscale.
+After enrollment, use the machine's Tailscale IP or MagicDNS name as its `host`
+in `organization.toml`, verify access with the same SSH host identity, then
+remove the override and deploy again through that address. The setting does not
+change a cloud provider firewall or enroll your laptop or phone into Tailscale.
 
 To restore public SSH, set `ryra.access.publicSSH = true` while you still have
-private access and deploy. You can then disable Tailscale in a subsequent change.
+private access and deploy. Tailscale can then be turned off in a later change.
 
 ## App access
 
