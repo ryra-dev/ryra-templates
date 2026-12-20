@@ -124,8 +124,6 @@ to one build job and two compiler cores;
 dedicated builders can override `nix.settings.max-jobs` and `nix.settings.cores`.
 Workloads have no hard CPU or RAM quotas.
 See [Machine networking](../NETWORKING.md) for optional Tailscale and private SSH.
-See [Shared folders](../SHARED-FOLDERS.md) for named company and project spaces with
-individual membership and shortcuts under each person's `~/Shared` directory.
 
 Validation:
 
