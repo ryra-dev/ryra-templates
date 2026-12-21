@@ -3936,9 +3936,9 @@
     },
     "ideas": {
       "title": "Ideas",
-      "summary": "Ideas as they come, and a board of the ones you are exploring, doing and have dropped",
+      "summary": "A plain list of ideas, each a note",
       "directory": "views/ideas",
-      "base": "filters: file.inFolder(this.file.folder)\nproperties:\n  status:\n    displayName: Status\n  tags:\n    displayName: Tags\nviews:\n  - type: list\n    name: Ideas\n    filters: 'status != \"Done\" && status != \"Dropped\"'\n    order: [file.name, status, tags]\n  - type: kanban\n    name: Board\n    order: [file.name, tags]\n    groupBy:\n      property: note.status\n      direction: ASC\n    groupOrder: [Idea, Exploring, Doing, Done, Dropped]\n"
+      "base": "filters: file.inFolder(this.file.folder)\nproperties:\n  tags:\n    displayName: Tags\nviews:\n  - type: list\n    name: Ideas\n    order: [file.name, tags]\n"
     },
     "projects": {
       "title": "Projects",

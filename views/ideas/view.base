@@ -1,18 +1,8 @@
 filters: file.inFolder(this.file.folder)
 properties:
-  status:
-    displayName: Status
   tags:
     displayName: Tags
 views:
   - type: list
     name: Ideas
-    filters: 'status != "Done" && status != "Dropped"'
-    order: [file.name, status, tags]
-  - type: kanban
-    name: Board
     order: [file.name, tags]
-    groupBy:
-      property: note.status
-      direction: ASC
-    groupOrder: [Idea, Exploring, Doing, Done, Dropped]
