@@ -39,6 +39,9 @@
         choices.repository = "repositories";
         # A new issue, with labels where they are given.
         adds = [ "labels" ];
+        # GitHub opens every new issue and takes no state for one, so a board by state adds
+        # under open and under no other column.
+        starts.state = "open";
         # Taken out by closing it as not planned: deleting one takes a repository's admin.
         removes = "close";
         # Dragged between open and closed on a board.

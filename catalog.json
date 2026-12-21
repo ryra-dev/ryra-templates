@@ -1391,7 +1391,10 @@
               "removes": "close",
               "required": [
                 "repository"
-              ]
+              ],
+              "starts": {
+                "state": "open"
+              }
             },
             "repositories": {
               "finds": true,
