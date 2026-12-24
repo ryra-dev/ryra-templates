@@ -87,6 +87,15 @@ so `Lines` says what is spent of each line and, as `monthly - spent.sum`, what i
 `Bank.base` in the sample lists a bank's transactions among the expenses under `sources`:
 Folio's, which are not asked for until Folio is connected.
 
+`daily-notes` is a note for each day, in the folder `Daily`. Its views say what
+their new notes are called, `newNote: "{{date}}"`, and that line is all that
+makes a view daily notes: Today in Ryra then opens the note of the day and makes
+it where there is none, and a day pressed on its calendar does the same for that
+day. A pattern may follow, as `{{date:YYYY-[W]WW}}` for a note a week. The
+calendar places a note by its name, so the daily notes an Obsidian vault already
+has are on it as they are. It has no sample, since a note named for a day is out
+of date the day after.
+
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.
 Take it on a morning early in a month, with `{{today}}` as that day: a month

@@ -1,0 +1,13 @@
+filters: file.folder.endsWith("Daily")
+views:
+  - type: calendar
+    name: Calendar
+    startDate: file.name
+    newNote: "{{date}}"
+  - type: list
+    name: List
+    order: [file.name]
+    sort:
+      - property: file.name
+        direction: DESC
+    newNote: "{{date}}"
