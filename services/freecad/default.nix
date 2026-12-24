@@ -1,7 +1,7 @@
 {
   meta = {
     title = "FreeCAD";
-    summary = "Parametric CAD for parts and assemblies, reading and writing STEP and DXF";
+    summary = "Architecture (BIM) and parametric CAD, for buildings and parts, reading and writing IFC, STEP and DXF";
     tags = [ "design" ];
     url = "https://www.freecad.org";
 
