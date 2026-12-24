@@ -801,6 +801,44 @@
       "title": "Codex",
       "url": "https://developers.openai.com/codex/cli"
     },
+    "discord": {
+      "auth": {
+        "discord": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://discord.com/developers/applications",
+            "scopes": "Create an application. Under Bot, turn on Message Content Intent, without which messages read as empty, and copy the token from Reset Token. Under OAuth2, make a link with the scope bot and the permissions View Channels, Send Messages and Read Message History, and open it to add the bot to your server."
+          },
+          "environment": {
+            "DISCORD_BOT_TOKEN": "token"
+          },
+          "label": "Discord",
+          "verify": {
+            "headers": {
+              "Authorization": "Bot {token}"
+            },
+            "present": [
+              "/id"
+            ],
+            "require": {
+              "/bot": true
+            },
+            "url": "https://discord.com/api/v10/users/@me"
+          },
+          "why": "Read the channels and messages of the Discord servers you add your bot to, and send messages there as the bot. Your own direct messages are not reached."
+        }
+      },
+      "deployable": false,
+      "summary": "Read and send messages in your Discord servers through a bot of yours",
+      "tags": [
+        "communication"
+      ],
+      "title": "Discord",
+      "url": "https://discord.com"
+    },
     "domeneshop": {
       "adapters": {
         "domeneshop": {
@@ -2493,6 +2531,43 @@
       "title": "Luma",
       "url": "https://luma.com"
     },
+    "messenger": {
+      "auth": {
+        "messenger": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://developers.facebook.com/apps",
+            "scopes": "Create an app for engaging with customers on Messenger, connect your Page in its Messenger settings and generate the Page's token with pages_messaging, pages_manage_metadata and pages_read_engagement. For Instagram add instagram_basic and instagram_manage_messages. Until Meta approves the app for Advanced Access, it reaches only conversations with people who have a role on it or your business."
+          },
+          "environment": {
+            "MESSENGER_PAGE_ACCESS_TOKEN": "token"
+          },
+          "label": "Messenger",
+          "verify": {
+            "headers": {
+              "Authorization": "Bearer {token}"
+            },
+            "present": [
+              "/id",
+              "/category"
+            ],
+            "url": "https://graph.facebook.com/v26.0/me?fields=id,name,category"
+          },
+          "why": "Read the conversations of one Facebook Page, and of the Instagram account linked to it, and answer within 24 hours of a person writing. A personal account cannot be connected."
+        }
+      },
+      "deployable": false,
+      "summary": "Read and answer what people write to your Facebook Page and its Instagram account",
+      "tags": [
+        "communication",
+        "sales"
+      ],
+      "title": "Messenger",
+      "url": "https://www.messenger.com"
+    },
     "microsoft": {
       "adapters": {
         "microsoft-files": {
@@ -3185,6 +3260,21 @@
       "title": "Shopify",
       "url": "https://www.shopify.com"
     },
+    "signal": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Read and send Signal messages as yourself, through signal-cli linked to your phone. Signal has no official API, and signal-cli is not made by Signal",
+      "tags": [
+        "communication"
+      ],
+      "title": "Signal",
+      "url": "https://github.com/AsamK/signal-cli"
+    },
     "slack": {
       "auth": {
         "slack": {
@@ -3356,6 +3446,52 @@
       ],
       "title": "Tailscale",
       "url": "https://tailscale.com"
+    },
+    "telegram": {
+      "adapters": {
+        "telegram": {
+          "command": [
+            "ryra-adapter-telegram"
+          ],
+          "connection": "telegram",
+          "label": "Telegram",
+          "views": {
+            "account": {
+              "label": "Bot",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "telegram": {
+          "connect": {
+            "fields": [
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://t.me/BotFather",
+            "scopes": "Send /newbot to BotFather, name the bot and paste the token it answers with. In a group the bot sees only what is addressed to it until you turn that off with /setprivacy."
+          },
+          "environment": {
+            "TELEGRAM_BOT_TOKEN": "token"
+          },
+          "label": "Telegram",
+          "verify": {
+            "adapter": "telegram",
+            "view": "account"
+          },
+          "why": "Read the messages sent to one Telegram bot of yours, and send messages as that bot to people who have written to it and to groups it is in. Your own chats are not reached."
+        }
+      },
+      "deployable": false,
+      "package": "telegram",
+      "summary": "Read what people write to a Telegram bot of yours, and answer them",
+      "tags": [
+        "communication"
+      ],
+      "title": "Telegram",
+      "url": "https://telegram.org"
     },
     "todoist": {
       "adapters": {
@@ -3736,6 +3872,55 @@
       ],
       "title": "Voice server",
       "url": "https://github.com/huggingface/speech-to-speech"
+    },
+    "whatsapp": {
+      "adapters": {
+        "whatsapp": {
+          "command": [
+            "ryra-adapter-whatsapp"
+          ],
+          "connection": "whatsapp",
+          "label": "WhatsApp Business",
+          "views": {
+            "account": {
+              "label": "Number",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "whatsapp": {
+          "connect": {
+            "fields": [
+              "phone_number_id",
+              "token"
+            ],
+            "kind": "token",
+            "page": "https://developers.facebook.com/apps",
+            "scopes": "Create an app for connecting with customers through WhatsApp and copy the phone number ID from API Setup. Then, in Meta Business Settings under System users, give a system user the app and the WhatsApp account, and generate a token with whatsapp_business_messaging and whatsapp_business_management."
+          },
+          "environment": {
+            "WHATSAPP_ACCESS_TOKEN": "token",
+            "WHATSAPP_PHONE_NUMBER_ID": "phone_number_id"
+          },
+          "label": "WhatsApp Business",
+          "verify": {
+            "adapter": "whatsapp",
+            "view": "account"
+          },
+          "why": "Send messages from one WhatsApp business number: freely for 24 hours after a customer writes, and with a template Meta approved otherwise. WhatsApp hands incoming messages only to a web address of yours, and a personal account cannot be connected."
+        }
+      },
+      "deployable": false,
+      "package": "whatsapp",
+      "summary": "Send WhatsApp messages from your business number",
+      "tags": [
+        "communication",
+        "sales"
+      ],
+      "title": "WhatsApp Business",
+      "url": "https://business.whatsapp.com"
     },
     "x": {
       "adapters": {
