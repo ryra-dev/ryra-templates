@@ -1346,6 +1346,21 @@
       "title": "Google Cloud",
       "url": "https://cloud.google.com"
     },
+    "gdal": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Convert, reproject and cut map data between formats such as GeoPackage, Shapefile, GeoJSON and GeoTIFF",
+      "tags": [
+        "design"
+      ],
+      "title": "GDAL",
+      "url": "https://gdal.org"
+    },
     "gemini": {
       "auth": {
         "gemini-api": {
@@ -3211,6 +3226,21 @@
       ],
       "title": "PostHog",
       "url": "https://posthog.com"
+    },
+    "qgis": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Make maps and analyse geographic data, which an agent can script without a screen",
+      "tags": [
+        "design"
+      ],
+      "title": "QGIS",
+      "url": "https://qgis.org"
     },
     "resend": {
       "auth": {
