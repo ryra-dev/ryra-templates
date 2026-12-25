@@ -953,6 +953,58 @@
       "title": "Dropbox",
       "url": "https://www.dropbox.com"
     },
+    "fal": {
+      "auth": {
+        "fal": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://fal.ai/dashboard/keys",
+            "scopes": "Create a key with the API scope, which runs models. Admin is not needed."
+          },
+          "environment": {
+            "FAL_KEY": "api_key"
+          },
+          "label": "fal",
+          "organization_owned": true,
+          "verify": {
+            "headers": {
+              "Authorization": "Key {api_key}"
+            },
+            "present": [
+              "/models/0/endpoint_id"
+            ],
+            "url": "https://api.fal.ai/v1/models?limit=1"
+          },
+          "why": "Make video and images with your fal account. Each one is charged to it."
+        }
+      },
+      "deployable": false,
+      "summary": "Make video and images with Kling, Veo, Seedance and other models, paid by use",
+      "tags": [
+        "ai",
+        "design"
+      ],
+      "title": "fal",
+      "url": "https://fal.ai"
+    },
+    "ffmpeg": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Cut, join, convert and export video and sound from the command line",
+      "tags": [
+        "design"
+      ],
+      "title": "FFmpeg",
+      "url": "https://ffmpeg.org"
+    },
     "fiken": {
       "auth": {
         "fiken": {
