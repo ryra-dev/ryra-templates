@@ -801,6 +801,21 @@
       "title": "Codex",
       "url": "https://developers.openai.com/codex/cli"
     },
+    "darktable": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Develop RAW photos, and give a whole folder the same look from the command line",
+      "tags": [
+        "design"
+      ],
+      "title": "darktable",
+      "url": "https://www.darktable.org"
+    },
     "discord": {
       "auth": {
         "discord": {
@@ -952,6 +967,21 @@
       ],
       "title": "Dropbox",
       "url": "https://www.dropbox.com"
+    },
+    "exiftool": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Read, change and remove what a photo's file says about it, such as when and where it was taken",
+      "tags": [
+        "design"
+      ],
+      "title": "ExifTool",
+      "url": "https://exiftool.org"
     },
     "fal": {
       "auth": {
@@ -1505,6 +1535,21 @@
       "title": "GitHub",
       "url": "https://cli.github.com",
       "icon": "PHN2ZyB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDEyOCAxMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxwYXRoIGQ9Ik01Ni43OTM3IDg0Ljk2ODhDNDQuNDE4NyA4My40Njg4IDM1LjcgNzQuNTYyNSAzNS43IDYzLjAzMTNDMzUuNyA1OC4zNDM4IDM3LjM4NzUgNTMuMjgxMyA0MC4yIDQ5LjkwNjNDMzguOTgxMiA0Ni44MTI1IDM5LjE2ODcgNDAuMjUgNDAuNTc1IDM3LjUzMTNDNDQuMzI1IDM3LjA2MjUgNDkuMzg3NSAzOS4wMzEzIDUyLjM4NzUgNDEuNzVDNTUuOTUgNDAuNjI1IDU5LjcgNDAuMDYyNSA2NC4yOTM3IDQwLjA2MjVDNjguODg3NSA0MC4wNjI1IDcyLjYzNzUgNDAuNjI1IDc2LjAxMjUgNDEuNjU2M0M3OC45MTg3IDM5LjAzMTMgODQuMDc1IDM3LjA2MjUgODcuODI1IDM3LjUzMTNDODkuMTM3NSA0MC4wNjI1IDg5LjMyNSA0Ni42MjUgODguMTA2MiA0OS44MTI1QzkxLjEwNjIgNTMuMzc1IDkyLjcgNTguMTU2MyA5Mi43IDYzLjAzMTNDOTIuNyA3NC41NjI1IDgzLjk4MTIgODMuMjgxMyA3MS40MTg3IDg0Ljg3NUM3NC42MDYyIDg2LjkzNzUgNzYuNzYyNSA5MS40Mzc1IDc2Ljc2MjUgOTYuNTkzOEw3Ni43NjI1IDEwNi4zNDRDNzYuNzYyNSAxMDkuMTU2IDc5LjEwNjIgMTEwLjc1IDgxLjkxODcgMTA5LjYyNUM5OC44ODc1IDEwMy4xNTYgMTEyLjIgODYuMTg3NSAxMTIuMiA2NS4xODc1QzExMi4yIDM4LjY1NjMgOTAuNjM3NSAxNyA2NC4xMDYyIDE3QzM3LjU3NSAxNyAxNi4yIDM4LjY1NjIgMTYuMiA2NS4xODc1QzE2LjIgODYgMjkuNDE4NyAxMDMuMjUgNDcuMjMxMiAxMDkuNzE5QzQ5Ljc2MjUgMTEwLjY1NiA1Mi4yIDEwOC45NjkgNTIuMiAxMDYuNDM4TDUyLjIgOTguOTM3NUM1MC44ODc1IDk5LjUgNDkuMiA5OS44NzUgNDcuNyA5OS44NzVDNDEuNTEyNSA5OS44NzUgMzcuODU2MiA5Ni41IDM1LjIzMTIgOTAuMjE4OEMzNC4yIDg3LjY4NzUgMzMuMDc1IDg2LjE4NzUgMzAuOTE4NyA4NS45MDYzQzI5Ljc5MzcgODUuODEyNSAyOS40MTg3IDg1LjM0MzggMjkuNDE4NyA4NC43ODEzQzI5LjQxODcgODMuNjU2MyAzMS4yOTM3IDgyLjgxMjUgMzMuMTY4NyA4Mi44MTI1QzM1Ljg4NzUgODIuODEyNSAzOC4yMzEyIDg0LjUgNDAuNjY4NyA4Ny45Njg4QzQyLjU0MzcgOTAuNjg3NSA0NC41MTI1IDkxLjkwNjMgNDYuODU2MiA5MS45MDYzQzQ5LjIgOTEuOTA2MyA1MC43IDkxLjA2MjUgNTIuODU2MiA4OC45MDYzQzU0LjQ1IDg3LjMxMjUgNTUuNjY4NyA4NS45MDYzIDU2Ljc5MzcgODQuOTY4OFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo="
+    },
+    "gimp": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Retouch photos and work in layers, which an agent can script without a screen",
+      "tags": [
+        "design"
+      ],
+      "title": "GIMP",
+      "url": "https://www.gimp.org"
     },
     "google": {
       "adapters": {
@@ -2307,6 +2352,21 @@
       ],
       "title": "HubSpot",
       "url": "https://www.hubspot.com"
+    },
+    "imagemagick": {
+      "deployable": true,
+      "needs": [],
+      "optionRoot": [],
+      "provides": [],
+      "secretAliases": {},
+      "secrets": {},
+      "stateless": true,
+      "summary": "Crop, resize, convert and combine images from the command line",
+      "tags": [
+        "design"
+      ],
+      "title": "ImageMagick",
+      "url": "https://imagemagick.org"
     },
     "kicad": {
       "deployable": true,
