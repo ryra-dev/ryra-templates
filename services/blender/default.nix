@@ -1,7 +1,7 @@
 {
   meta = {
     title = "Blender";
-    summary = "3D modelling, animation and rendering, which an agent can script and render without a screen";
+    summary = "3D modelling, animation and rendering, which an agent can script and render without a screen. Renders much faster with a GPU";
     tags = [ "design" ];
     url = "https://www.blender.org";
 
