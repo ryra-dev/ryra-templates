@@ -3310,6 +3310,52 @@
       "title": "RocketReach",
       "url": "https://rocketreach.co"
     },
+    "serpapi": {
+      "adapters": {
+        "serpapi": {
+          "command": [
+            "ryra-adapter-serpapi"
+          ],
+          "connection": "serpapi",
+          "label": "SerpApi",
+          "views": {
+            "account": {
+              "label": "Account",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "serpapi": {
+          "connect": {
+            "fields": [
+              "api_key"
+            ],
+            "kind": "token",
+            "page": "https://serpapi.com/manage-api-key",
+            "scopes": "The key reaches the whole SerpApi account. The free plan covers 250 searches a month."
+          },
+          "environment": {
+            "SERPAPI_API_KEY": "api_key"
+          },
+          "label": "SerpApi",
+          "verify": {
+            "adapter": "serpapi",
+            "view": "account"
+          },
+          "why": "Search flights and read their prices. Each search counts against your SerpApi plan; connecting counts none."
+        }
+      },
+      "deployable": false,
+      "package": "serpapi",
+      "summary": "Search flights and prices as Google Flights shows them, through SerpApi",
+      "tags": [
+        "productivity"
+      ],
+      "title": "Google Flights",
+      "url": "https://serpapi.com/google-flights-api"
+    },
     "shopify": {
       "adapters": {
         "shopify": {
