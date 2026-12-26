@@ -1,2 +1,0 @@
-# {{date:dddd D MMMM}}
-

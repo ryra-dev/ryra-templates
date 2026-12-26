@@ -4277,7 +4277,7 @@
         {
           "path": "Daily",
           "kind": "start",
-          "text": "# {{date:dddd D MMMM}}\n\n"
+          "text": ""
         }
       ]
     },
