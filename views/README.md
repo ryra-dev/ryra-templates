@@ -89,12 +89,16 @@ Folio's, which are not asked for until Folio is connected.
 
 `daily-notes` is a note for each day, in the folder `Daily`. Its views say what
 their new notes are called, `newNote: "{{date}}"`, and that line is all that
-makes a view daily notes: Today in Ryra then opens the note of the day and makes
-it where there is none, and a day pressed on its calendar does the same for that
-day. A pattern may follow, as `{{date:YYYY-[W]WW}}` for a note a week. The
-calendar places a note by its name, so the daily notes an Obsidian vault already
-has are on it as they are. It has no sample, since a note named for a day is out
-of date the day after.
+makes a view daily notes: Today in Ryra then opens the note of the day and
+makes it where there is none, and a day pressed on its calendar does the same
+for that day. A pattern may follow, as `{{date:YYYY-[W]WW}}` for a note a week.
+The calendar places a note by its name, so the daily notes an Obsidian vault
+already has are on it as they are. A day's note ends in `On this day.base`,
+which lists the notes with that day in `scheduled`, `deadline` or `date`, and
+then the ones `created` on it: `this` is the day's note, and its name is the
+day. Opened by itself it lists today. Taking that line out of the note template
+leaves the list out. It has no sample, since a note named for a day is out of
+date the day after.
 
 `bash scripts/catalog.sh` publishes the folders into `catalog.json`. A preview
 is a screenshot of Ryra drawing `view.base` over `sample/`, cropped to the view.

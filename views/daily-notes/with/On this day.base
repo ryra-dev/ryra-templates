@@ -1,0 +1,19 @@
+filters:
+  and:
+    - formula.day
+    - file.path != this.file.path
+formulas:
+  day: if(this.file.ext == "base", today(), date(this.file.name))
+  dated: scheduled.date() == formula.day || deadline.date() == formula.day || date.date() == formula.day
+  why: if(formula.dated, "Dated", "Created")
+properties:
+  done:
+    displayName: Done
+views:
+  - type: list
+    name: On this day
+    filters: formula.dated || created.date() == formula.day
+    order: [done, file.name]
+    groupBy:
+      property: formula.why
+    groupOrder: [Dated, Created]

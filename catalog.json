@@ -4317,13 +4317,18 @@
       "base": "filters: file.folder.endsWith(\"Daily\")\nviews:\n  - type: calendar\n    name: Calendar\n    startDate: file.name\n    newNote: \"{{date}}\"\n  - type: list\n    name: List\n    order: [file.name]\n    sort:\n      - property: file.name\n        direction: DESC\n    newNote: \"{{date}}\"\n",
       "brings": [
         {
+          "path": "On this day.base",
+          "kind": "file",
+          "text": "filters:\n  and:\n    - formula.day\n    - file.path != this.file.path\nformulas:\n  day: if(this.file.ext == \"base\", today(), date(this.file.name))\n  dated: scheduled.date() == formula.day || deadline.date() == formula.day || date.date() == formula.day\n  why: if(formula.dated, \"Dated\", \"Created\")\nproperties:\n  done:\n    displayName: Done\nviews:\n  - type: list\n    name: On this day\n    filters: formula.dated || created.date() == formula.day\n    order: [done, file.name]\n    groupBy:\n      property: formula.why\n    groupOrder: [Dated, Created]\n"
+        },
+        {
           "path": "Daily",
           "kind": "folder"
         },
         {
           "path": "Daily",
           "kind": "start",
-          "text": ""
+          "text": "\n![[On this day.base]]\n"
         }
       ]
     },
