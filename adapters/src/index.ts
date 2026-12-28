@@ -35,6 +35,7 @@ export const Request = z.discriminatedUnion("operation", [
     // declares it `matches` on, only to a view that declares it is `asked`. Answer the rows of
     // these values and no others, each holding under that column the value it is for, the
     // newest first where one value has several. Ryra matches them whatever their case.
+    // A view that is the `text_of` another is handed the ids of that view's rows here instead.
     matching: z.array(z.string().min(1).max(1024)).max(50).default([]),
     next: z.string().max(8192).nullable(),
   }),

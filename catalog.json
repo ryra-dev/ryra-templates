@@ -1630,6 +1630,11 @@
               "parameters": {
                 "search": "what Gmail searches for among them, such as in:inbox from:ada"
               }
+            },
+            "text": {
+              "label": "The words of a message",
+              "parameters": {},
+              "text_of": "messages"
             }
           }
         },
@@ -1647,6 +1652,13 @@
           },
           "label": "Google Calendar",
           "views": {
+            "description": {
+              "label": "The description of an event",
+              "parameters": {
+                "calendar": "the calendar the event is in, or your own where none is given"
+              },
+              "text_of": "events"
+            },
             "events": {
               "filters": {
                 "start": [
