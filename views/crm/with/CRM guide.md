@@ -31,7 +31,6 @@ The first three belong together: turn on all of them. New person looks for mail 
 
 A task is yours unless its routine has an `assignee`. Choose Claude there before you turn on Answer or Next step, and Claude does the task. On a deal you moved it starts by itself. Where the words of somebody else are in the task it waits until you press Start. No mail is sent before you have said yes to it.
 
-- A CRM in a folder of a notebook: write the folder in `makes` too, as `CRM/People/{{formula.person}}`. A routine counts from the top of the notebook.
 - A company named by you and not by its domain: its domain under `aliases` is how a new person from there finds it. Keep it there when you rename one.
 - Mail that should start nothing, such as from your colleagues: add `-from:` and their domain to `search` in CRM mail.
 - A CRM that others can change runs no routines.
