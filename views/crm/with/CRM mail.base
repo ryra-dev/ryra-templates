@@ -1,0 +1,10 @@
+from:
+  gmail.messages:
+    search: in:inbox newer_than:7d -category:promotions -category:social -category:updates -category:forums -from:noreply -from:no-reply
+filters: 'direction == "received" && address'
+formulas:
+  person: if(from.contains(" ") || from.lower() == address, from, from + " (" + address + ")")
+views:
+  - type: table
+    name: From people
+    order: [from, address, domain, received]

@@ -57,6 +57,11 @@ base: `![[Timeline.base]]`, or `![[Related.base#Deals]]` for one view of a file.
 that note, so the same line in every person's note lists what has passed with that person.
 Such a view cannot say where its own file is, so the views of `crm` name a folder by how its
 path ends, `file.folder.endsWith("Deals")`, and the folder reads the same wherever it is kept.
+Its `Routines` are notes that do work by themselves once a person turns them on
+(`ryra guide routines`), each from a view: `CRM mail.base` lists the mail people sent to the
+account, and `CRM routines.base` the people that mail brought and the deals in a stage. A
+routine never comes with `runs-on` or an `assignee`, which are the person's to give, and what
+fills its `{{ }}` was written by others, so it goes in text and dates only.
 `projects` is the same shape with nothing of an integration in it: `Projects` and `Tasks`,
 a board of the tasks, and a project's note listing its own.
 

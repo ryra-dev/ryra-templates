@@ -1,5 +1,6 @@
 ---
 domain: fjell.example
+aliases: [fjell.example]
 status: Past
 ---
 

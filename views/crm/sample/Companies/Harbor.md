@@ -1,5 +1,6 @@
 ---
 domain: harbor.example
+aliases: [harbor.example]
 status: Prospect
 ---
 
