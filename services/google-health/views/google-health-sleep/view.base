@@ -1,0 +1,9 @@
+from:
+  google-health.sleep: {}
+views:
+  - type: table
+    name: Sleep
+    order: [date, asleep, deep, rem, light, awake]
+    sort:
+      - property: start
+        direction: DESC

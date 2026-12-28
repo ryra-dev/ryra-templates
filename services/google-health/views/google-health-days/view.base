@@ -1,0 +1,9 @@
+from:
+  google-health.days: {}
+views:
+  - type: table
+    name: Days
+    order: [steps, zone, resting, variability, oxygen, calories, distance, weight]
+    sort:
+      - property: date
+        direction: DESC

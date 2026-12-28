@@ -1898,6 +1898,112 @@
       "title": "Google Workspace",
       "url": "https://workspace.google.com"
     },
+    "google-health": {
+      "adapters": {
+        "google-health": {
+          "command": [
+            "ryra-adapter-google-health"
+          ],
+          "connection": "google-health",
+          "examples": {
+            "google-health-days": {
+              "base": "from:\n  google-health.days: {}\nviews:\n  - type: table\n    name: Days\n    order: [steps, zone, resting, variability, oxygen, calories, distance, weight]\n    sort:\n      - property: date\n        direction: DESC\n",
+              "summary": "Your steps, resting heart rate and other daily numbers from Google Health",
+              "title": "Health by day"
+            },
+            "google-health-sleep": {
+              "base": "from:\n  google-health.sleep: {}\nviews:\n  - type: table\n    name: Sleep\n    order: [date, asleep, deep, rem, light, awake]\n    sort:\n      - property: start\n        direction: DESC\n",
+              "summary": "Your nights from Google Health, with the time in each stage of sleep",
+              "title": "Sleep"
+            }
+          },
+          "label": "Google Health",
+          "views": {
+            "days": {
+              "label": "Days, with steps, heart and weight, the newest first",
+              "parameters": {}
+            },
+            "sleep": {
+              "label": "Sleep, the newest first",
+              "parameters": {}
+            },
+            "workouts": {
+              "label": "Workouts, the newest first",
+              "parameters": {}
+            }
+          }
+        }
+      },
+      "auth": {
+        "google-health": {
+          "connect": {
+            "kind": "oauth2",
+            "profile": {
+              "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+              "client_id": "",
+              "client_secret": null,
+              "identity": {
+                "label": [
+                  "/email"
+                ],
+                "require": {
+                  "/email_verified": true
+                },
+                "subject": "/sub",
+                "url": "https://openidconnect.googleapis.com/v1/userinfo"
+              },
+              "parameters": {
+                "access_type": "offline",
+                "include_granted_scopes": "false",
+                "prompt": "consent select_account"
+              },
+              "scope_aliases": {
+                "https://www.googleapis.com/auth/userinfo.email": "email"
+              },
+              "scopes": [
+                "openid",
+                "email",
+                "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
+                "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly",
+                "https://www.googleapis.com/auth/googlehealth.sleep.readonly"
+              ],
+              "token": "https://oauth2.googleapis.com/token"
+            }
+          },
+          "environment": {
+            "GOOGLE_HEALTH_ACCESS_TOKEN": "access_token"
+          },
+          "label": "Google Health",
+          "settings": {
+            "/connect/profile/client_id": {
+              "env": "RYRA_GOOGLE_HEALTH_CLIENT_ID",
+              "file": {
+                "config": "ryra/publisher/google-health.json",
+                "env": "RYRA_GOOGLE_HEALTH_CLIENT_FILE",
+                "pointer": "/installed/client_id"
+              }
+            },
+            "/connect/profile/client_secret": {
+              "env": "RYRA_GOOGLE_HEALTH_CLIENT_SECRET",
+              "file": {
+                "config": "ryra/publisher/google-health.json",
+                "env": "RYRA_GOOGLE_HEALTH_CLIENT_FILE",
+                "pointer": "/installed/client_secret"
+              }
+            }
+          },
+          "why": "Read your activity, sleep, heart and weight. Nothing can be changed. For now it needs a Google client of your own."
+        }
+      },
+      "deployable": false,
+      "package": "google-health",
+      "summary": "Your days, sleep and workouts from a Fitbit or Pixel Watch",
+      "tags": [
+        "health"
+      ],
+      "title": "Google Health",
+      "url": "https://health.google"
+    },
     "google-maps": {
       "auth": {
         "google-maps": {
