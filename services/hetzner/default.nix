@@ -31,6 +31,7 @@
         // { base = builtins.readFile (./views + "/${name}/view.base"); }
       ) (builtins.readDir ./views);
     };
+    server = builtins.fromJSON (builtins.readFile ./server.json);
     auth.hetzner = {
       label = "Hetzner";
       why = "Let your agents and tools use one Hetzner Cloud project: its servers, networks, volumes and firewalls.";

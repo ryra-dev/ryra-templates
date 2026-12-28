@@ -1,0 +1,67 @@
+{
+  "api": "https://developers.hostinger.com/api",
+  "headers": {
+    "Authorization": "Bearer {token}"
+  },
+  "refused": "/message",
+  "how": "Open your profile, then API. Make a token and give it a short expiry.",
+  "sizes": {
+    "get": "/billing/v1/catalog?category=VPS",
+    "rows": "/*/prices",
+    "only": {
+      "/period": 1,
+      "/period_unit": "month"
+    },
+    "id": "/id",
+    "name": "/name",
+    "name_ends": " (",
+    "price": "/price",
+    "first": "/first_period_price",
+    "cents": true,
+    "currency": "/currency"
+  },
+  "places": {
+    "get": "/vps/v1/data-centers",
+    "id": "/id",
+    "city": "/city",
+    "country": "/location"
+  },
+  "before": [
+    {
+      "keep": "image",
+      "look": {
+        "get": "/vps/v1/templates",
+        "at": "/[name=Ubuntu 24.04 LTS]/id"
+      }
+    }
+  ],
+  "server": {
+    "keep": "server",
+    "look": {
+      "get": "/vps/v1/virtual-machines",
+      "at": "/[hostname={name}]/id"
+    },
+    "make": {
+      "post": "/vps/v1/virtual-machines",
+      "body": {
+        "item_id": "{size}",
+        "setup": {
+          "template_id": "{image}",
+          "data_center_id": "{place}",
+          "hostname": "{name}",
+          "ssh_keys": [
+            "{public_key}"
+          ]
+        }
+      },
+      "at": "/virtual_machine/id"
+    }
+  },
+  "ready": {
+    "get": "/vps/v1/virtual-machines/{server}",
+    "until": {
+      "/state": "running"
+    },
+    "address": "/ipv4/0/address"
+  }
+}

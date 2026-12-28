@@ -1,0 +1,81 @@
+{
+  "api": "https://api.hetzner.cloud/v1",
+  "headers": {
+    "Authorization": "Bearer {token}"
+  },
+  "refused": "/error/message",
+  "unique": true,
+  "how": "Open your project, then Security, then API tokens. Make one that can Read & Write.",
+  "sizes": {
+    "get": "/server_types?per_page=50",
+    "rows": "/server_types",
+    "only": {
+      "/architecture": "x86",
+      "/deprecation": null
+    },
+    "not": {
+      "/locations/[name={place}]/available": false
+    },
+    "id": "/name",
+    "name": "/description",
+    "price": "/prices/[location={place}]/price_monthly/net",
+    "currency": "EUR",
+    "cores": "/cores",
+    "memory": "/memory",
+    "disk": "/disk"
+  },
+  "places": {
+    "get": "/locations?per_page=50",
+    "rows": "/locations",
+    "id": "/name",
+    "city": "/city",
+    "country": "/country"
+  },
+  "before": [
+    {
+      "keep": "key",
+      "look": {
+        "get": "/ssh_keys?name=ryra-setup-{id}",
+        "at": "/ssh_keys/0/id"
+      },
+      "make": {
+        "post": "/ssh_keys",
+        "body": {
+          "name": "ryra-setup-{id}",
+          "public_key": "{public_key}"
+        },
+        "at": "/ssh_key/id"
+      }
+    }
+  ],
+  "server": {
+    "keep": "server",
+    "look": {
+      "get": "/servers?name={name}",
+      "at": "/servers/0/id"
+    },
+    "make": {
+      "post": "/servers",
+      "body": {
+        "name": "{name}",
+        "server_type": "{size}",
+        "location": "{place}",
+        "image": "ubuntu-24.04",
+        "ssh_keys": [
+          "{key}"
+        ]
+      },
+      "at": "/server/id"
+    }
+  },
+  "ready": {
+    "get": "/servers/{server}",
+    "until": {
+      "/server/status": "running"
+    },
+    "address": "/server/public_net/ipv4/ip"
+  },
+  "after": [
+    "/ssh_keys/{key}"
+  ]
+}
