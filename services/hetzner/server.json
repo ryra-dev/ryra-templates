@@ -22,7 +22,12 @@
     "currency": "EUR",
     "cores": "/cores",
     "memory": "/memory",
-    "disk": "/disk"
+    "disk": "/disk",
+    "with": {
+      "get": "/pricing",
+      "price": "/pricing/primary_ips/[type=ipv4]/prices/[location={place}]/price_monthly/net",
+      "currency": "/pricing/currency"
+    }
   },
   "places": {
     "get": "/locations?per_page=50",

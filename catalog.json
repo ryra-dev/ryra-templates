@@ -2326,7 +2326,12 @@
             "/deprecation": null
           },
           "price": "/prices/[location={place}]/price_monthly/net",
-          "rows": "/server_types"
+          "rows": "/server_types",
+          "with": {
+            "currency": "/pricing/currency",
+            "get": "/pricing",
+            "price": "/pricing/primary_ips/[type=ipv4]/prices/[location={place}]/price_monthly/net"
+          }
         },
         "unique": true
       },
