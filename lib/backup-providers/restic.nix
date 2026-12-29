@@ -91,6 +91,15 @@ let
             ;;
           restore)
             test "$#" -eq 2 || usage
+            # The machine carries it out, so a lost connection does not leave the app half restored.
+            unit=${unitName name}-restore
+            if ! systemd-run --quiet --collect --wait --unit "$unit" --setenv=PATH "$0" restore-here "$2"; then
+              journalctl --unit "$unit" --lines 20 --output cat --no-pager >&2
+              exit 1
+            fi
+            ;;
+          restore-here)
+            test "$#" -eq 2 || usage
             exec 9<>${lib.escapeShellArg (lockFile name)}
             if ! flock --nonblock 9; then
               echo 'Another restore holds this backup repository lock.' >&2
@@ -101,6 +110,7 @@ let
               inactive|failed) ;;
               *) echo "Backup service is busy ($state); retry restore after it finishes." >&2; exit 1 ;;
             esac
+            restic-${name} cat snapshot "$2" > /dev/null
             ${lib.concatStringsSep "\n" requests.${name}.beforeRestore}
             restic-${name} restore "$2" --target /
             ${lib.concatStringsSep "\n" requests.${name}.afterRestore}
