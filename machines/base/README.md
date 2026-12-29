@@ -1,6 +1,6 @@
 # ryra/base
 
-The NixOS machine Ryra installs, deploys and can roll back. There is one template:
+The NixOS machine Ryra installs and deploys. There is one template:
 what a machine runs on is not a choice. Ryra measures it and writes
 `modules/ryra/hardware.json`, its architecture and, where it needs one, the
 platform module (`azure`, `lima` or `qemu`), the way NixOS writes

@@ -14,11 +14,12 @@ else:
     ))
 
 for name, modes in results.items():
-    for mode in ("public", "private", "bootstrap", "activationSecrets", "systemdSecrets"):
+    for mode in ("public", "otherPort", "private", "bootstrap", "activationSecrets", "systemdSecrets"):
         assert not modes[mode]["failures"], (name, mode, modes[mode]["failures"])
     public = modes["public"]
     assert public["publicPorts"] == [22] and not public["tailscale"], (name, public)
     assert public["udpPorts"] == ([68] if name == "azure" else []) and public["mode"] == "public\n", name
+    assert modes["otherPort"]["publicPorts"] == [2222], (name, modes["otherPort"])
     private = modes["private"]
     assert private["publicPorts"] == [] and private["privatePorts"] == [22], name
     assert private["trusted"] == ["lo"] and not private["sshOpenFirewall"], name

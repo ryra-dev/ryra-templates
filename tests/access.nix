@@ -37,6 +37,7 @@ let
       value = builtins.mapAttrs (_: modules: summarize (configuration modules)) {
         public = [];
         private = [ withKey ];
+        otherPort = [ { services.openssh.ports = [ 2222 ]; } ];
         bootstrap = [ withKey { ryra.access.publicSSH = true; } ];
         activationSecrets = [ withKey { sops.useSystemdActivation = false; } ];
         systemdSecrets = [ withKey { sops.useSystemdActivation = true; } ];

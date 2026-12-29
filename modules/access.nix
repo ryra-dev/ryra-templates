@@ -3,9 +3,10 @@
 let
   cfg = config.ryra;
   privateSSH = !cfg.access.publicSSH;
-  exposesSSH = firewall:
-    builtins.elem 22 firewall.allowedTCPPorts
-    || builtins.any (range: range.from <= 22 && range.to >= 22) firewall.allowedTCPPortRanges;
+  exposesSSH = firewall: builtins.any (port:
+    builtins.elem port firewall.allowedTCPPorts
+    || builtins.any (range: range.from <= port && range.to >= port) firewall.allowedTCPPortRanges
+  ) config.services.openssh.ports;
 in
 {
   options.ryra = {
@@ -43,9 +44,9 @@ in
 
     networking.firewall = {
       enable = true;
-      allowedTCPPorts = lib.optional cfg.access.publicSSH 22;
+      allowedTCPPorts = lib.optionals cfg.access.publicSSH config.services.openssh.ports;
       interfaces = lib.mkIf cfg.tailscale.enable {
-        "${config.services.tailscale.interfaceName}".allowedTCPPorts = [ 22 ];
+        "${config.services.tailscale.interfaceName}".allowedTCPPorts = config.services.openssh.ports;
       };
     };
 
@@ -73,7 +74,7 @@ in
       }
       {
         assertion = !cfg.access.publicSSH || exposesSSH config.networking.firewall;
-        message = "Public SSH mode requires TCP port 22.";
+        message = "Public SSH mode requires the port SSH listens on to be open.";
       }
       {
         assertion = !privateSSH || (

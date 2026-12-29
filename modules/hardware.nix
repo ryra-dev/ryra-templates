@@ -64,7 +64,8 @@ let bios = pkgs.stdenv.hostPlatform.isx86_64; in
     # machine with no entry looks by default.
     efiInstallAsRemovable = true;
     # And the MBR, for the firmware that never looks at an ESP at all.
-    devices = if bios then [ "/dev/sda" ] else [ "nodev" ];
+    # disko adds the disk that holds the BIOS boot partition.
+    devices = lib.optional (!config.ryra.hardware.biosBoot) "nodev";
   };
 
   # virtio, or the installed system cannot see its own disk or network.

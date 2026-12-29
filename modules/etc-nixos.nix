@@ -56,6 +56,10 @@
   system.activationScripts.etcNixos = {
     deps = [ "etc" ];
     text = ''
+      # A system that was not Ryra's keeps its own configuration beside this one.
+      if [ -e /run/current-system ] && [ ! -e /run/current-system/etc/ryra ] && [ -n "$(ls -A /etc/nixos/ 2>/dev/null)" ]; then
+        mv -T /etc/nixos "/etc/nixos.$(date +%Y-%m-%d-%H%M%S)"
+      fi
       mkdir -p /etc/nixos
       ${pkgs.rsync}/bin/rsync -rlt --checksum --delete --chmod=Du=rwx,Fu=rw ${self}/ /etc/nixos/
     '';
