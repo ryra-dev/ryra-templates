@@ -134,7 +134,10 @@
               && cfg.settings.users.auto_assign_org_role == "Viewer");
             message = "Shared Grafana OIDC requires OAuth login and a Viewer default."; }
         ];
-        ryra.services.web.${name}.healthPath = "/api/health";
+        ryra.services.web.${name} = {
+          healthPath = "/api/health";
+          firstAccount = lib.mkIf (!oidc && !(settings ? adminPasswordFile)) { user = settings.adminUser or "admin"; secret = "${name}-adminpass"; };
+        };
         ryra.services.state.${name} = { path = dataDir; owner = "grafana"; group = "grafana"; };
         services.grafana = {
           enable = true;

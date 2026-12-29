@@ -94,7 +94,10 @@
             message = "Forgejo automatic backups require the managed SQLite database and state directories.";
           }
         ];
-        ryra.services.web.${name}.healthPath = "/api/healthz";
+        ryra.services.web.${name} = {
+          healthPath = "/api/healthz";
+          firstAccount = lib.mkIf (!(settings ? adminPasswordFile)) { user = adminUser; secret = "${name}-adminpass"; };
+        };
         ryra.services.state.${name} = { path = dataDir; owner = "forgejo"; group = "forgejo"; };
         services.forgejo = {
           enable = true;

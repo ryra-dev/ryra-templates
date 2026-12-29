@@ -85,7 +85,10 @@
       };
 
       config = lib.mkMerge [ {
-        ryra.services.web.${name}.healthPath = "/status.php";
+        ryra.services.web.${name} = {
+          healthPath = "/status.php";
+          firstAccount = lib.mkIf (!(settings ? adminPasswordFile)) { user = settings.adminUser or "admin"; secret = "${name}-adminpass"; };
+        };
         services.nextcloud = {
           enable = true;
           package = lib.mkIf (settings ? package) settings.package;

@@ -210,6 +210,17 @@ in {
           default = "/";
           description = "App path used to check that its web service answers.";
         };
+        firstAccount = lib.mkOption {
+          type = lib.types.nullOr (lib.types.attrsOf lib.types.str);
+          default = null;
+          example = { user = "admin"; secret = "nextcloud-adminpass"; };
+          description = "The account made with the app and the key of its password among the machine's secrets, for Ryra to show. Null when people sign in another way.";
+        };
+        people = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = null;
+          description = "Loopback address where the app's people are managed, when that is not in the app itself.";
+        };
       };
     }));
   };
@@ -382,6 +393,6 @@ in {
 
     environment.etc."ryra/apps.json".text = builtins.toJSON (lib.mapAttrs (_: site: {
       inherit (site) access url;
-    }) sites);
+    } // lib.filterAttrs (_: value: value != null) { inherit (site) firstAccount people; }) sites);
   };
 }

@@ -1,7 +1,7 @@
 {
   meta = {
     title = "Authelia";
-    summary = "Optional shared sign-in and user directory";
+    summary = "One sign-in for the apps on a server, and the list of the people who have it";
     description = builtins.readFile ./README.md;
     tags = [ "network" ];
     url = "https://www.authelia.com";
@@ -11,10 +11,10 @@
     web.port = (import ../../lib/ports.nix).authelia.frontDoor;
     secrets = {
       "authelia-admin" = {
-        purpose = "Initial shared sign-in account";
+        purpose = "Your shared sign-in";
         restart = [ "ryra-auth-bootstrap.service" ];
         setup = {
-          instructions = "Choose your shared sign-in account. This same account manages users through Ryra's private directory connection. Existing passwords are preserved when setup runs again.";
+          instructions = "Choose what you will sign in with in the apps that use it. The same sign-in lets you add other people. Setting this up again never changes a password that already works.";
           fields = [
             { name = "INITIAL_USERNAME"; label = "Username"; secret = false; }
             { name = "INITIAL_EMAIL"; label = "Email"; secret = false; }
@@ -84,7 +84,10 @@
           { assertion = builtins.all (client: builtins.match "[a-zA-Z0-9][a-zA-Z0-9_-]*" client != null) names;
             message = "Managed OIDC clients require simple service names for persistent credential paths."; }
         ];
-        ryra.services.web.${name}.healthPath = "/api/health";
+        ryra.services.web.${name} = {
+          healthPath = "/api/health";
+          people = "http://127.0.0.1:${toString config.ryra.services.auth.provider.ldap.httpPort}";
+        };
         ryra.services.state = {
           "${name}-keys" = { path = "${state}/keys"; owner = "root"; group = "root"; };
           "${name}-clients" = { path = "${state}/clients"; owner = "root"; group = "root"; };
