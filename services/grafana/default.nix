@@ -42,6 +42,7 @@
       web = config.ryra.services.web.${name};
       oidc = (config.ryra.services.auth.modes.${name} or "none") == "oidc";
       auth = config.ryra.${name}.auth;
+      shared = config.ryra.services.auth.requests ? ${name};
       systemctl = "${pkgs.systemd}/bin/systemctl";
       sqlite = "${pkgs.sqlite}/bin/sqlite3";
       extra = settings.extraSettings or {};
@@ -172,7 +173,7 @@
               groups_attribute_path = "groups";
               allowed_groups = lib.concatStringsSep " " (settings.allowedGroups or []);
               # INI unquotes bare string literals before JMESPath sees them.
-              role_attribute_path = "(${settings.roleAttributePath or "'Viewer'"})";
+              role_attribute_path = "(${settings.roleAttributePath or (if shared then "groups && (contains(groups, 'service_admins') && 'Admin' || 'Viewer')" else "'Viewer'")})";
               role_attribute_strict = true;
               allow_assign_grafana_admin = settings.allowAssignGrafanaAdmin or false;
               skip_org_role_sync = false;
