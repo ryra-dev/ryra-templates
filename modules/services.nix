@@ -118,7 +118,7 @@ in {
         ${lib.escapeShellArg "http://127.0.0.1:${toString site.port}${site.healthPath}"} >/dev/null
     '' + ''
       curl --fail --silent --show-error --max-time 10 \
-        ${lib.optionalString (site.access == "gateway") "--retry 12 --retry-all-errors --retry-delay 5 --retry-max-time 180"} \
+        --retry 12 --retry-all-errors --retry-delay 5 --retry-max-time 180 \
         ${lib.optionalString (site.access == "public") "--resolve ${lib.escapeShellArg "${site.hostName}:443:127.0.0.1"}"} \
         ${lib.escapeShellArg (site.url + site.healthPath)} >/dev/null
     '') websites;
