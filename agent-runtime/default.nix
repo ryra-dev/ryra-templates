@@ -3,7 +3,7 @@ pkgs.buildNpmPackage {
   pname = "ryra-agent-support";
   version = "1";
   src = ./.;
-  npmDepsHash = "sha256-cLojL4xtTE31cxLpowV2tBBdexRMFwIf7oISd/wf44E=";
+  npmDepsHash = "sha256-qioPVaA+hMRz0givYk6txF41tCjkuRR1L6FvolNr90c=";
   npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
   nativeBuildInputs = [ pkgs.makeWrapper ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [ pkgs.autoPatchelfHook ];
