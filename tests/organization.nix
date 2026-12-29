@@ -49,7 +49,7 @@ assert builtins.fromJSON theirs.environment.etc."ryra/service-network.json".text
   == { phase = "final"; challenge_hosts = [ ]; managed_apps = [ "ryra/blender" ]; };
 assert !(composed.nixosConfigurations.unmanaged.options ? services.ryra-update);
 assert builtins.attrNames composed.ryraCatalog == [ "one" "two" "unmanaged" ];
-assert composed.ryraCatalog.unmanaged.ryra.index.services.blender.package == "blender";
+assert composed.ryraCatalog.unmanaged.ryra.index.services.blender.deployable;
 assert composed.packages.x86_64-linux.tool == "kept";
 assert !(builtins.tryEval twice.nixosConfigurations).success;
 assert !(builtins.tryEval twice.ryraCatalog).success;

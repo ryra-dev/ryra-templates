@@ -40,9 +40,28 @@
 
   module =
     { ... }:
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      # The adapter refuses a Claude Code older than the one it was released with, which nixpkgs'
+      # can be, so the machine has that one. Wrapped as nixpkgs wraps its own.
+      support = import ../../agent-runtime { inherit pkgs; };
+      inherit (pkgs.stdenv.hostPlatform) isLinux node;
+      claude = pkgs.runCommandLocal "claude-code" {
+        nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+        meta = { license = lib.licenses.unfree; mainProgram = "claude"; };
+      } ''
+        makeWrapper ${support}/lib/ryra-agents/node_modules/@anthropic-ai/claude-agent-sdk-${node.platform}-${node.arch}/claude $out/bin/claude \
+          --set DISABLE_AUTOUPDATER 1 \
+          --set-default FORCE_AUTOUPDATE_PLUGINS 1 \
+          --set DISABLE_INSTALLATION_CHECKS 1 \
+          --set USE_BUILTIN_RIPGREP 0 \
+          ${lib.optionalString isLinux "--prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ pkgs.alsa-lib ]}"} \
+          --prefix PATH : ${lib.makeBinPath ([ pkgs.procps pkgs.ripgrep ] ++ lib.optionals isLinux [ pkgs.bubblewrap pkgs.socat ])}
+        $out/bin/claude --version
+      '';
+    in
     {
-      environment.systemPackages = [ pkgs.claude-code ];
+      environment.systemPackages = [ claude ];
 
       # nixpkgs merges this list with the host's license policy. A predicate
       # replaces the host's function even when wrapped in mkDefault.

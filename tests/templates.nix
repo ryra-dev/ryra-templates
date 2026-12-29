@@ -5,11 +5,15 @@ let
     self = ../machines/base;
     modules = [{ disabledModules = [ (flake.outPath + "/modules/services.nix") ]; }];
   }).nixosConfigurations.machine.config;
+  named = c: name: builtins.head (builtins.filter (p: (p.pname or p.name) == name) c.environment.systemPackages);
   inspect = name:
     let
       c = machines.${name}.config;
     in
     assert builtins.all (agent: builtins.any (p: (p.pname or p.name) == agent) c.environment.systemPackages) [ "codex" "claude-code" ];
+    # The adapter refuses a Claude Code older than its own, so the machine's has to be that one.
+    assert builtins.getContext ((named c "claude-code").buildCommand or "")
+      ? ${builtins.unsafeDiscardStringContext (named c "ryra-agent-support").drvPath};
     assert !c.ryra.desktop.enable || (
       c.services.desktopManager.gnome.enable
       && !c.services.desktopManager.gnome.flashback.enableMetacity
