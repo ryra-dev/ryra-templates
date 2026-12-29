@@ -17,6 +17,6 @@
     { ... }:
     { pkgs, ... }:
     {
-      environment.systemPackages = [ pkgs.imagemagick ];
+      environment.systemPackages = [ pkgs.imagemagick pkgs.ghostscript ];
     };
 }

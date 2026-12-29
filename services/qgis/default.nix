@@ -15,8 +15,16 @@
 
   module =
     { ... }:
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
-      environment.systemPackages = [ pkgs.qgis ];
+      environment.systemPackages = [
+        pkgs.qgis
+        (lib.hiPrio (
+          pkgs.writeShellScriptBin "qgis_process" ''
+            [ -n "$DISPLAY$WAYLAND_DISPLAY" ] || export QT_QPA_PLATFORM=offscreen
+            exec ${pkgs.qgis}/bin/qgis_process "$@"
+          ''
+        ))
+      ];
     };
 }
