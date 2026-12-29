@@ -210,6 +210,8 @@ in
         in
         lib.nameValuePair (unitName name) ({
           serviceConfig.ExecCondition = "${pkgs.util-linux}/bin/flock --nonblock ${lib.escapeShellArg (lockFile name)} ${pkgs.coreutils}/bin/true";
+          # Restores run as root. One that was killed leaves a lock the backup's own user can neither read nor remove.
+          serviceConfig.ExecStartPre = lib.mkBefore [ "-+${lib.getExe pkgs.restic} unlock --no-cache" ];
         } // lib.optionalAttrs (service != null) {
           after = [ service ];
           requires = [ service ];
