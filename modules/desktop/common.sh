@@ -1,7 +1,7 @@
 umask 077
 desktop_uid=$(id -u)
 if (( desktop_uid < 1000 || desktop_uid > 49000 )); then
-  echo 'Ryra desktop requires a regular account with a UID between 1000 and 49000.' >&2
+  echo "$(id -un) has no desktop on this machine. Connect with a login that belongs to a person." >&2
   exit 1
 fi
 desktop_port=$((16000 + desktop_uid))
