@@ -93,6 +93,13 @@ let
     113 115 117 119 123 135 137 139 143 161 179 389 427 465 512 513 514 515 526 530 531 532 540
     548 554 556 563 587 601 636 989 990 993 995
   ];
+  stopped = lib.concatStrings [
+    "<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\">"
+    "<meta name=color-scheme content=\"light dark\"><meta http-equiv=refresh content=5>"
+    "<title>Not running</title><body style=\"font:16px system-ui;text-align:center;margin:20vh 24px\">"
+    "<h1 style=\"font-size:20px\">This app is not running</h1>"
+    "<p>Its server answers, but the app does not. This page opens it as soon as it is back."
+  ];
 in {
   options.ryra.services.loopbackGuards = lib.mkOption {
     default = [];
@@ -339,7 +346,13 @@ in {
       enable = true;
       recommendedProxySettings = true;
       recommendedTlsSettings = true;
-      virtualHosts = lib.listToAttrs (lib.mapAttrsToList (_: site: lib.nameValuePair site.hostName (
+      virtualHosts = lib.listToAttrs (lib.mapAttrsToList (_: site: lib.nameValuePair site.hostName (lib.mkMerge [ {
+        extraConfig = "error_page 502 =503 @ryra-stopped;";
+        locations."@ryra-stopped".extraConfig = ''
+          default_type text/html;
+          return 503 '${stopped}';
+        '';
+      } (
         if site.access != "public" then {
           listen = [ { addr = "127.0.0.1"; port = portOf site; ssl = site.privateHttps; } ];
           extraConfig = lib.optionalString (site.access == "gateway") ''
@@ -360,7 +373,7 @@ in {
           enableACME = true;
           forceSSL = true;
         } else { onlySSL = true; } // certificateConfig site
-      )) sites) // lib.listToAttrs (map (host: lib.nameValuePair "ryra-acme-${host}" {
+      ) ])) sites) // lib.listToAttrs (map (host: lib.nameValuePair "ryra-acme-${host}" {
         serverName = host;
         enableACME = true;
         listen = [ { addr = "0.0.0.0"; port = 80; } ]
