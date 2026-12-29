@@ -149,6 +149,8 @@
           declared = declaration.machines or [];
           directory = machine: self + "/${machine.config or "machines/${machine.name}"}";
           whole = machine: machine ? template || builtins.pathExists (directory machine + "/configuration.nix");
+          onTailscale = host: nixpkgs.lib.hasSuffix ".ts.net" host || nixpkgs.lib.hasPrefix "fd7a:115c:a1e0:" host
+            || builtins.match "100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\..*" host != null;
           own = outputs.nixosConfigurations or {};
           twice = map (machine: machine.name) (builtins.filter (machine: whole machine && own ? ${machine.name}) declared);
           machines = builtins.listToAttrs (map (machine: {
@@ -158,7 +160,8 @@
               hostName = machine.name;
               specialArgs = { inherit machine declaration; };
               machineDir = directory machine;
-              modules = nixpkgs.lib.concatMap (stack:
+              modules = nixpkgs.lib.optional (onTailscale (machine.host or "")) { ryra.tailscale.joined = true; }
+              ++ nixpkgs.lib.concatMap (stack:
                 builtins.filter (path: nixpkgs.lib.hasSuffix ".nix" (toString path))
                   (nixpkgs.lib.filesystem.listFilesRecursive (self + "/stacks/${stack}"))
               ) (nixpkgs.lib.unique ((machine.stacks or []) ++ nixpkgs.lib.concatMap

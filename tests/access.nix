@@ -25,6 +25,7 @@ let
         sopsSystemd = c.sops.useSystemdActivation;
         secretsUnitExists = builtins.hasAttr "sops-install-secrets.service" c.systemd.units;
         mode = c.environment.etc."ryra/access-mode".text;
+        asksToJoin = c.environment.etc ? "ryra/deploy/join";
         privatePorts = c.networking.firewall.interfaces.tailscale0.allowedTCPPorts or [];
         units = if c.ryra.tailscale.enable && builtins.hasAttr "tailscale-auth" c.sops.secrets then {
           enrollment = c.systemd.units."tailscaled-autoconnect.service".text;
@@ -37,11 +38,12 @@ let
       value = builtins.mapAttrs (_: modules: summarize (configuration modules)) {
         public = [];
         private = [ withKey ];
-        otherPort = [ { services.openssh.ports = [ 2222 ]; } ];
+        otherPort = [ { services.openssh.ports = [ 2222 ]; ryra.tailscale.enable = true; } ];
         bootstrap = [ withKey { ryra.access.publicSSH = true; } ];
         activationSecrets = [ withKey { sops.useSystemdActivation = false; } ];
         systemdSecrets = [ withKey { sops.useSystemdActivation = true; } ];
-        missingKey = [ { ryra.tailscale.enable = true; } ];
+        joining = [ { ryra.tailscale.enable = true; } ];
+        joined = [ { ryra.tailscale = { enable = true; joined = true; }; } ];
         noAccess = [ { ryra.access.publicSSH = false; } ];
         leakedPort = [ withKey { networking.firewall.allowedTCPPorts = [ 22 ]; } ];
         leakedRange = [ withKey { networking.firewall.allowedTCPPortRanges = [{ from = 20; to = 30; }]; } ];

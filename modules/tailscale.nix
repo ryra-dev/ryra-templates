@@ -1,16 +1,29 @@
-# Enrollment uses the per-machine key delivered by Ryra's SOPS/age flow.
-{ config, lib, ... }:
+# Enrollment uses the per-machine key delivered by Ryra's SOPS/age flow, or without one the link
+# the deploy asks for.
+{ config, lib, pkgs, ... }:
 let
   cfg = config.ryra.tailscale;
   secret = config.sops.secrets.${cfg.authKeySecret} or null;
+  # Ryra uses OpenSSH certificates. Do not replace OpenSSH with Tailscale SSH.
+  # Tailscale's default netfilter rules accept all traffic on tailscale0.
+  # NixOS owns the interface-specific port policy instead.
+  flags = [ "--ssh=false" "--netfilter-mode=off" ];
+  join = pkgs.writeShellApplication {
+    name = "ryra-deploy-join";
+    runtimeInputs = [ config.services.tailscale.package pkgs.coreutils pkgs.gnugrep ];
+    text = ''
+      status=$(tailscale status --json --peers=false || true)
+      if [[ $status == *'"BackendState": "Running"'* ]]; then exit 0; fi
+      if [ "$(id -u)" != 0 ]; then exec sudo "$0"; fi
+      echo "Let ${config.networking.hostName} into your Tailscale with the link below. This goes on by itself once you have."
+      # Tailscale tells whoever has netfilter off to set up iptables. NixOS has.
+      exec tailscale up ${lib.escapeShellArgs flags} 2> >(grep --line-buffered -v '^Warning: netfilter' >&2)
+    '';
+  };
 in
 {
   config = lib.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = secret != null;
-        message = "Tailscale needs the SOPS secret '${cfg.authKeySecret}', this machine's own key to the network. Ryra makes it as it deploys the machine, from the Tailscale connection on the computer deploying it.";
-      }
       {
         assertion = secret == null || ((secret.owner == "root" || (secret.owner == null && secret.uid == 0)) && secret.mode == "0400" && !secret.neededForUsers);
         message = "The Tailscale enrollment secret must be owned by root with mode 0400.";
@@ -22,13 +35,11 @@ in
       authKeyFile = if secret == null then null else secret.path;
       # Enables direct encrypted transport; this is not an application port.
       openFirewall = true;
-      # Ryra uses OpenSSH certificates. Do not replace OpenSSH with Tailscale SSH.
-      # Tailscale's default netfilter rules accept all traffic on tailscale0.
-      # NixOS owns the interface-specific port policy instead.
-      extraUpFlags = [ "--ssh=false" "--netfilter-mode=off" ];
-      extraSetFlags = [ "--ssh=false" "--netfilter-mode=off" ];
+      extraUpFlags = flags;
+      extraSetFlags = flags;
     };
-    systemd.services.tailscaled-autoconnect = {
+    environment.etc."ryra/deploy/join" = lib.mkIf (secret == null) { source = lib.getExe join; };
+    systemd.services.tailscaled-autoconnect = lib.mkIf (secret != null) {
       # Older configurations decrypt in activation scripts, before units start.
       # Do not require a nonexistent systemd unit in that mode.
       requires = lib.optional config.sops.useSystemdActivation "sops-install-secrets.service";

@@ -19,8 +19,9 @@ reads it as:
 A machine without the key in `hardware.json` may set the option itself, in a
 module in its `modules/` directory.
 
-This automatically enrolls using the SOPS secret named `tailscale-auth`, closes
-public SSH, and allows TCP 22 on `tailscale0`. The interface is not globally
+The machine then takes SSH on `tailscale0`, and closes public SSH once it is in
+the network: with a key of its own at the deploy that brings the key, and without
+one once `organization.toml` has its Tailscale address as `host`. The interface is not globally
 trusted: other private services need their own interface-specific port rules.
 Tailscale's automatic netfilter rules are disabled so they cannot bypass the
 NixOS port policy. Exit-node and subnet-router forwarding are not enabled by
@@ -35,12 +36,25 @@ setting controls SSH reachability; it does not erase an application's deliberate
 firewall rules. Conflicting rules exposing SSH through public interfaces, port
 ranges, or trusted interfaces fail evaluation in private mode.
 
+## Joining with a link
+
+A machine without a key of its own is let in by a person. The deploy that turns
+Tailscale on ends in `/etc/ryra/deploy/join`, which prints Tailscale's link and waits
+until it is pressed. Public SSH is still open then. Once this computer reaches the
+machine over Tailscale under the same SSH host identity, `ryra org deploy` writes that
+address into `organization.toml` and deploys once more, there, which closes public SSH.
+
+Tailscale ends a machine's login after 180 days unless "Disable key expiry" is chosen
+for it, which would leave no way in. `ryra org deploy` therefore asks for that first and
+waits, with public SSH open until it is done. A machine let in this way has no tag, which
+an app with a Tailscale address of its own needs.
+
 ## Enrollment through Ryra, SOPS and age
 
 Connect Tailscale in Ryra with an OAuth client authorized to create auth keys
 for the tag the machines join with, `tag:ryra` unless the declaration names
 another. Configure that tag and access policy in Tailscale. Turning the switch
-on declares the key in `organization.toml`; written by hand it is:
+on then declares the key in `organization.toml`; written by hand it is:
 
 ```toml
 [[secrets]]
@@ -72,8 +86,8 @@ register it again: deploy a fresh key. Login failures retry and remain visible i
 
 ## Moving a machine to private SSH
 
-The deploy that turns Tailscale on arrives over public SSH and closes it as it
-activates, so nothing checks that the machine can be reached over the tailnet
+With a key, the deploy that turns Tailscale on arrives over public SSH and closes it as
+it activates, so nothing checks that the machine can be reached over the tailnet
 before the public way in is gone. The deploying computer must be on the tailnet,
 and its policy must permit SSH to the machine's tag. To keep the public way
 until that is seen to work, hold it open for the first deploy:
@@ -119,5 +133,4 @@ The test generates its own credentials and removes its VM and disk on exit.
 ## Network policy checks
 
 `python3 tests/check_access.py` evaluates all four templates in public, private,
-and enrollment modes and checks that unsafe SSH rules and missing enrollment
-secrets are rejected. These are configuration checks, not a live tailnet test.
+and enrollment modes and checks that unsafe SSH rules are rejected. These are configuration checks, not a live tailnet test.

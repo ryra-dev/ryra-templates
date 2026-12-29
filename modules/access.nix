@@ -17,12 +17,22 @@ in
         default = "tailscale-auth";
         description = "Name of the SOPS secret containing this machine's enrollment key.";
       };
+      joined = lib.mkOption {
+        type = lib.types.bool;
+        default = config.sops.secrets ? ${cfg.tailscale.authKeySecret};
+        defaultText = "whether the machine has an enrollment key";
+        description = ''
+          Whether the machine can be reached over Tailscale, so that public SSH may close.
+          One in an organization without an enrollment key can once organization.toml has its
+          Tailscale address as host.
+        '';
+      };
     };
     access.publicSSH = lib.mkOption {
       type = lib.types.bool;
-      default = !cfg.tailscale.enable;
+      default = !(cfg.tailscale.enable && cfg.tailscale.joined);
       description = ''
-        Allow SSH on public interfaces. Defaults off with Tailscale.
+        Allow SSH on public interfaces. Defaults off once joined to Tailscale.
         Temporarily enable while enrolling an existing public machine, then
         deploy through its Tailscale address before removing this override.
       '';
@@ -67,7 +77,6 @@ in
       {
         assertion = !cfg.tailscale.enable || (
           config.services.tailscale.enable
-          && builtins.elem 22 config.services.openssh.ports
           && exposesSSH config.networking.firewall.interfaces.${config.services.tailscale.interfaceName}
         );
         message = "Tailscale mode requires tailscaled and SSH on its private interface.";

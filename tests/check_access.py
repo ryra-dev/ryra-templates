@@ -14,12 +14,13 @@ else:
     ))
 
 for name, modes in results.items():
-    for mode in ("public", "otherPort", "private", "bootstrap", "activationSecrets", "systemdSecrets"):
+    for mode in ("public", "otherPort", "private", "bootstrap", "activationSecrets", "systemdSecrets", "joining", "joined"):
         assert not modes[mode]["failures"], (name, mode, modes[mode]["failures"])
     public = modes["public"]
     assert public["publicPorts"] == [22] and not public["tailscale"], (name, public)
     assert public["udpPorts"] == ([68] if name == "azure" else []) and public["mode"] == "public\n", name
-    assert modes["otherPort"]["publicPorts"] == [2222], (name, modes["otherPort"])
+    other = modes["otherPort"]
+    assert other["publicPorts"] == other["privatePorts"] == [2222], (name, other)
     private = modes["private"]
     assert private["publicPorts"] == [] and private["privatePorts"] == [22], name
     assert private["trusted"] == ["lo"] and not private["sshOpenFirewall"], name
@@ -43,6 +44,11 @@ for name, modes in results.items():
     bootstrap = modes["bootstrap"]
     assert bootstrap["tailscale"] and bootstrap["publicPorts"] == [22], name
     assert bootstrap["privatePorts"] == [22] and bootstrap["mode"] == "public\n", name
-    for mode in ("missingKey", "noAccess", "leakedPort", "leakedRange", "leakedInterface", "trustedInterface"):
+    for mode, ports, said in (("joining", [22], "public\n"), ("joined", [], "tailscale\n")):
+        case = modes[mode]
+        assert case["tailscale"] and case["asksToJoin"] and case["authKeyFile"] is None, (name, mode)
+        assert case["publicPorts"] == ports and case["privatePorts"] == [22] and case["mode"] == said, (name, mode)
+    assert not private["asksToJoin"] and not public["asksToJoin"], name
+    for mode in ("noAccess", "leakedPort", "leakedRange", "leakedInterface", "trustedInterface"):
         assert modes[mode]["failures"], (name, mode, "unsafe configuration accepted")
-    print(f"{name}: public, private, bootstrap and six rejection cases passed")
+    print(f"{name}: public, private, bootstrap, joining, joined and five rejection cases passed")
