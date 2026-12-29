@@ -41,6 +41,14 @@
         flake = "path:${source.outPath}";
         index = source.index;
       });
+      # A machine with a secret needs sops.package, and cache.nixos.org does not hold it.
+      cached = system: (mkMachine {
+        self = ./machines/base;
+        modules = [ ({ config, ... }: {
+          nixpkgs.hostPlatform = nixpkgs.lib.mkForce system;
+          system.extraDependencies = [ config.sops.package ];
+        }) ];
+      }).nixosConfigurations.machine.config.system.build.toplevel;
       # A host somebody builds their own way, taking the apps Ryra lists for it and nothing else of
       # Ryra's. sops-nix comes with them, since the service module declares secrets through it,
       # unless the host imports it already: two copies declare every one of its options twice.
@@ -256,11 +264,7 @@
         machine = mkMachine { self = ./tests/guided-network/machine; };
       };
       # What Ryra's package cache publishes: a machine of this template shares its packages.
-      checks.x86_64-linux.base-machine = (mkMachine { self = ./machines/base; })
-        .nixosConfigurations.machine.config.system.build.toplevel;
-      checks.aarch64-linux.base-machine = (mkMachine {
-        self = ./machines/base;
-        modules = [ { nixpkgs.hostPlatform = nixpkgs.lib.mkForce "aarch64-linux"; } ];
-      }).nixosConfigurations.machine.config.system.build.toplevel;
+      checks.x86_64-linux.base-machine = cached "x86_64-linux";
+      checks.aarch64-linux.base-machine = cached "aarch64-linux";
     };
 }
