@@ -1,3 +1,9 @@
+Dashboards and charts of your numbers, read from the databases and services you connect.
+
+The first account is `admin`, with its password in your organization's vault.
+
+## Settings and operation
+
 Grafana runs behind the Ryra web contract with a loopback backend and hourly encrypted backups by default.
 
 Set `auth.mode = "none"` for native login, even when the shared Authelia/LLDAP provider is enabled. The initial administrator is `admin`; its generated password lives in `grafana-adminpass`. For custom authentication, select `none` and supply Grafana settings through `settings.extraSettings`, using runtime file providers for secrets. Anonymous access remains disabled.

@@ -1,5 +1,11 @@
 # Authelia
 
+One sign-in for the apps on a server. An app that uses it asks here instead of keeping accounts of its own, so you add and remove people in one place: People on this app's page.
+
+Every app can also be left with its own accounts, and be changed to this one later.
+
+## Settings and operation
+
 Optional shared sign-in backed by a private LLDAP directory. Application accounts and custom OIDC providers work independently of this service.
 
 Setup collects your initial username, email and password in the organization's vault. Choose a stable HTTPS origin through the app's reviewed private access route or a public domain. Internal keys and app client credentials are generated on the machine and retained with the directory and sign-in databases under `/var/lib/ryra-auth`. Keep the service backup and its vault encryption password together: losing the signing or storage keys cannot be repaired by generating replacements.

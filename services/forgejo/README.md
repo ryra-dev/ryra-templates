@@ -1,3 +1,11 @@
+Git repositories, issues and pull requests on your own server.
+
+Nobody can register by themselves. The first account is `ryra-admin`, with its password in your organization's vault, and it makes the others.
+
+Code is fetched and pushed over HTTPS, not SSH. To do that from other computers, choose Tailscale or a public address when you install it.
+
+## Settings and operation
+
 Forgejo hosts Git repositories, issues and pull requests. It uses SQLite and the Ryra web contract: private access by default, with optional public HTTPS or Tailscale access. Clone and push over HTTP(S); SSH and public registration are disabled.
 
 The initial administrator is `ryra-admin`, with a generated password in `forgejo-adminpass`. Sign in and change that password, then create other accounts from Forgejo's administration page. `settings.adminUser` and `settings.adminEmail` select the initial account; Forgejo reserves the username `admin`. `settings.adminPasswordFile` can supply a runtime password file. Restarting or applying again preserves an existing account and its password.

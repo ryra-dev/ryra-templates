@@ -1,3 +1,9 @@
+Sends a bot into your video calls, which records them and writes down what is said. The speech becomes text on your own server, and nothing is sent to a transcription service.
+
+It needs about 4 GB of memory and a few GB of disk for itself. Whoever can send a bot can also take over the server, so let in only people you trust with that.
+
+## Settings and operation
+
 Vexa sends meeting bots into video calls, transcribes them with a local Whisper model and keeps the audio recordings. It runs as a Docker Compose stack of nine long-running containers and a one-shot bucket initialiser (PostgreSQL, Valkey, an S3-compatible recording store, Whisper, the API services and the web UI), started by `vexa.service`. Nothing is sent to a hosted transcription service. Images are pinned by digest and pulled when the service starts.
 
 Plan for about 4 GB of memory and a few GB of disk for the Whisper model and recordings. `settings.model` selects the Whisper model (default `Systran/faster-whisper-base`).
