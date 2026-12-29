@@ -53,7 +53,7 @@ test("events are read between the days a view's filters leave, each time in the 
 const message = {
   id: "19b17c2f4a3e5d60", threadId: "19b17c2f4a3e5d5f", labelIds: ["UNREAD", "IMPORTANT", "CATEGORY_PERSONAL", "INBOX"],
   internalDate: "1797149730000",
-  payload: { headers: [{ name: "From", value: "\"Hopper, Grace\" <grace@example.org>" }, { name: "Subject", value: "Invoice 42" }] },
+  payload: { headers: [{ name: "From", value: "\"Example, Sam\" <grace@example.org>" }, { name: "Subject", value: "Invoice 42" }] },
 };
 const personal = {
   id: "19b17c2f4a3e5d62", threadId: "19b17c2f4a3e5d62", labelIds: ["INBOX"], internalDate: "1797149730000",
@@ -79,7 +79,7 @@ test("a page of a search's messages is read one by one, and Gmail's limit on req
   expect(listed.result.rows[1].values).toMatchObject({ address: "robin_vale@gmail.com", domain: null });
   expect(listed.result.rows[0]).toEqual({
     id: message.id, title: "Invoice 42", link: "https://mail.google.com/mail/?authuser=ada%40example.com#all/19b17c2f4a3e5d5f",
-    values: { from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true, direction: "received", address: "grace@example.org", domain: "example.org" },
+    values: { from: "Example, Sam", received: "2026-12-13T08:15:30Z", unread: true, direction: "received", address: "grace@example.org", domain: "example.org" },
   });
   expect(listed.result.next).toBe("09876543210987654321");
   expect(listed.result.total).toBeUndefined();
@@ -94,18 +94,18 @@ test("a view of people is answered the newest message to or from each address it
   const environment = { GOOGLE_ACCESS_TOKEN: "private-test-token", GOOGLE_ACCOUNT_EMAIL: "ada@example.com" };
   const sent = {
     id: "19b2a1d0c3b4e5f6", threadId: "19b2a1d0c3b4e5f6", labelIds: ["SENT"], internalDate: "1797336000000",
-    payload: { headers: [{ name: "From", value: "Ada Lovelace <ada@example.com>" }, { name: "Subject", value: "Re: Kernel" }] },
+    payload: { headers: [{ name: "From", value: "Robin Example <ada@example.com>" }, { name: "Subject", value: "Re: Kernel" }] },
   };
   // What Gmail lists for a search with only the ids selected: the newest first, or nothing where
   // it finds none.
   const found: Record<string, object> = {
     "{from:grace@example.org to:grace@example.org} in:anywhere": { messages: [{ id: message.id }, { id: "19b17c2f4a3e5d50" }, { id: "19b17c2f4a3e5d40" }] },
-    "{from:Linus@Example.net to:Linus@Example.net} in:anywhere": { messages: [{ id: sent.id }] },
+    "{from:Kim@Example.net to:Kim@Example.net} in:anywhere": { messages: [{ id: sent.id }] },
     "{from:nobody@example.com to:nobody@example.com} in:anywhere": {},
   };
   const request = {
     operation: "rows.list", view: "messages", parameters: { search: "in:anywhere" },
-    matching: ["grace@example.org", "Linus@Example.net", "nobody@example.com", "is:starred"], next: null,
+    matching: ["grace@example.org", "Kim@Example.net", "nobody@example.com", "is:starred"], next: null,
   };
   const asked = await run("google", request, environment, ({ url }) =>
     url.pathname === "/gmail/v1/users/me/messages" ? found[url.searchParams.get("q") ?? ""] ?? missing
@@ -118,11 +118,11 @@ test("a view of people is answered the newest message to or from each address it
   expect(asked.asked.length).toBe(5);
   // How many messages there are with each address is how many its list held, none included,
   // and nothing is said of what was not searched for.
-  expect(asked.result.counts).toEqual({ "grace@example.org": 3, "Linus@Example.net": 1, "nobody@example.com": 0 });
+  expect(asked.result.counts).toEqual({ "grace@example.org": 3, "Kim@Example.net": 1, "nobody@example.com": 0 });
   // Each row says which address it is for, as it was asked, and who wrote it, the newest first.
   expect(asked.result.rows.map((row: { title: string; values: object }) => ({ title: row.title, ...row.values }))).toEqual([
-    { title: "Re: Kernel", from: "Ada Lovelace", received: "2026-12-15T12:00:00Z", unread: false, direction: "sent", address: "Linus@Example.net", domain: "example.net" },
-    { title: "Invoice 42", from: "Hopper, Grace", received: "2026-12-13T08:15:30Z", unread: true, direction: "received", address: "grace@example.org", domain: "example.org" },
+    { title: "Re: Kernel", from: "Robin Example", received: "2026-12-15T12:00:00Z", unread: false, direction: "sent", address: "Kim@Example.net", domain: "example.net" },
+    { title: "Invoice 42", from: "Example, Sam", received: "2026-12-13T08:15:30Z", unread: true, direction: "received", address: "grace@example.org", domain: "example.org" },
   ]);
   expect(asked.result.columns.map((column: { key: string }) => column.key)).toContain("address");
   expect(asked.result.next).toBeNull();
