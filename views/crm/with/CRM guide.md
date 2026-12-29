@@ -20,7 +20,7 @@ Plain text is what a note holds. A tag with a mark on it, such as when the last 
 
 ## Routines
 
-The notes in Routines do work by themselves when something new comes in. They come turned off. Turn one on in Ryra under Routines, or with `ryra routines on "Routines/New person.md"`. What is there already is left alone.
+The notes in Routines do work by themselves when something new comes in. They come turned off. Open one and press Turn on beside its `when`, or run `ryra routines on "Routines/New person.md"`. What is there already is left alone.
 
 - New person: somebody who is not in People writes to you. They get a note, with who they are, what they want and their mail.
 - New company: such a person writes from a domain no company here has. The company gets a note, named by the domain until you rename it.
@@ -36,7 +36,7 @@ A task is yours unless its routine has an `assignee`. Choose Claude there before
 - A CRM that others can change runs no routines.
 - Gmail is not answering when you turn on New person: there is too much mail to go through at once. Write `newer_than:2d` in that `search`.
 
-One of your own is a view that lists what should start it, and a routine. For invoices, save this as Invoices.base:
+One of your own is a view that lists what should start it, and a note that follows that view. For invoices, save this as Invoices.base:
 
 ```yaml
 from:
@@ -49,7 +49,7 @@ views:
     order: [from, received]
 ```
 
-Then `ryra routines add "Handle invoice" --when Invoices.base --task "Check the amount, then pay it"` makes a task of each new one.
+Then open the view's settings, choose When something new appears and New note, write what is to be done and turn it on. Or `ryra routines add "Handle invoice" --when Invoices.base --task "Check the amount, then pay it"` does the same.
 
 ## Sharing
 
