@@ -27,7 +27,6 @@
         // { base = builtins.readFile (./views + "/${name}/view.base"); }
       ) (builtins.readDir ./views);
     };
-    server = builtins.fromJSON (builtins.readFile ./server.json);
     auth.hostinger = {
       label = "Hostinger";
       why = "Let your agents and tools use your Hostinger account: its servers, domains, DNS and websites.";
