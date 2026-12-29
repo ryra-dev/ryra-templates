@@ -2513,7 +2513,7 @@
         "server": {
           "keep": "server",
           "look": {
-            "at": "/[hostname={name}]/id",
+            "at": "/[hostname={name}.internal]/id",
             "get": "/vps/v1/virtual-machines"
           },
           "make": {
@@ -2522,7 +2522,7 @@
               "item_id": "{size}",
               "setup": {
                 "data_center_id": "{place}",
-                "hostname": "{name}",
+                "hostname": "{name}.internal",
                 "ssh_keys": [
                   "{public_key}"
                 ],
@@ -2536,7 +2536,7 @@
           "cents": true,
           "currency": "/currency",
           "first": "/first_period_price",
-          "get": "/billing/v1/catalog?category=VPS",
+          "get": "/billing/v1/catalog?category=VPS&name=KVM*",
           "id": "/id",
           "name": "/name",
           "name_ends": " (",

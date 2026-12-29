@@ -6,7 +6,7 @@
   "refused": "/message",
   "how": "Open your profile, then API. Make a token and give it a short expiry.",
   "sizes": {
-    "get": "/billing/v1/catalog?category=VPS",
+    "get": "/billing/v1/catalog?category=VPS&name=KVM*",
     "rows": "/*/prices",
     "only": {
       "/period": 1,
@@ -39,7 +39,7 @@
     "keep": "server",
     "look": {
       "get": "/vps/v1/virtual-machines",
-      "at": "/[hostname={name}]/id"
+      "at": "/[hostname={name}.internal]/id"
     },
     "make": {
       "post": "/vps/v1/virtual-machines",
@@ -48,7 +48,7 @@
         "setup": {
           "template_id": "{image}",
           "data_center_id": "{place}",
-          "hostname": "{name}",
+          "hostname": "{name}.internal",
           "ssh_keys": [
             "{public_key}"
           ]
