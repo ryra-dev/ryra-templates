@@ -5,9 +5,9 @@ description: Operating and backing up a Ryra-managed Linkding.
 
 # Linkding
 
-The default address is `http://127.0.0.1:8081` on the service machine. Reach it
-through Ryra's encrypted machine connection. Public access uses a declared domain
-with automatic HTTPS. The backend remains on loopback port 9090.
+The default address is `https://linkding.MACHINE.home.arpa`, which opens in Ryra's
+browser and on the machine itself and nowhere else. Public access uses a declared domain
+with automatic HTTPS. The backend remains on loopback port 812.
 
 Linkding handles browser logins and API tokens itself. The initial administrator
 credentials come from the `linkding-admin` vault secret, delivered as an

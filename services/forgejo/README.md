@@ -8,6 +8,6 @@ Returning to `auth.mode = "none"` disables shared sign-in while preserving its a
 
 Native login remains available if Forgejo restarts while the issuer is offline. With Forgejo 15, the first shared sign-in after the issuer returns can fail while discovery refreshes; retry sign-in.
 
-The private web port is 8085 and the loopback backend port is 3001. Set `web.port` or `settings.port` if needed. For Git from another machine, use a reachable HTTPS address or forward the private port through SSH. A Ryra browser connection only carries browser traffic.
+The private web port is 804 and the loopback backend port is 813. "Only through Ryra" opens Forgejo in Ryra's browser and on the machine itself, where Git reaches it at the same address. For Git from another computer, choose Tailscale or a public address. Git over SSH is off.
 
 Hourly encrypted backups briefly stop Forgejo and capture `/var/lib/forgejo`, including repositories, SQLite, attachments and generated encryption keys. The service restarts even if a backup fails. Use `sudo ryra-backup-forgejo backup`, `snapshots`, and `restore SNAPSHOT`. Restore to an empty state directory with the same Forgejo version first; restoring over existing files does not remove newer repositories. Keep the declaration and backup password with your recovery materials.

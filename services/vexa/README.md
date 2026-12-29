@@ -2,7 +2,7 @@ Vexa sends meeting bots into video calls, transcribes them with a local Whisper 
 
 Plan for about 4 GB of memory and a few GB of disk for the Whisper model and recordings. `settings.model` selects the Whisper model (default `Systran/faster-whisper-base`).
 
-The web UI uses the Ryra web contract: private by default on port 8086, with optional public HTTPS or Tailscale access. Vexa's own login is the only one, so set `web.externalUrl` or public HTTPS before exposing it. The REST API listens on loopback port 18056 (`settings.apiPort`); the UI backend on 13000 (`settings.uiPort`). Neither is public.
+The web UI uses the Ryra web contract: private by default on port 806, with optional public HTTPS or Tailscale access. Vexa's own login is the only one, so set `web.externalUrl` or public HTTPS before exposing it. The REST API listens on loopback port 819 (`settings.apiPort`); the UI backend on 820 (`settings.uiPort`). Neither is public.
 
 The `vexa-environment` secret holds the internal credentials as an environment file: `DB_PASSWORD`, `ADMIN_TOKEN`, `INTERNAL_API_SECRET`, `NEXTAUTH_SECRET`, `MINIO_ACCESS_KEY` and `MINIO_SECRET_KEY`. Use independent random values. `ADMIN_TOKEN` is the key for Vexa's admin API; create users and their API tokens with it. `settings.environmentFile` supplies a runtime file instead of the declared secret.
 

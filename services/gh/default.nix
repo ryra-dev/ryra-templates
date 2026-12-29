@@ -21,7 +21,7 @@
 {
   package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "gh"; };
   meta = {
-    title = "GitHub";
+    title = "GitHub CLI";
     # Views only, with no `files`: a Ryra older than views passes over an adapter without files
     # and refuses the whole catalogue over a key it does not know on one with them.
     adapters.github = {

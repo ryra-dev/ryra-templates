@@ -27,7 +27,7 @@ poll = { interval = 3, attempts = 10 }
 [[tests.checks]]
 action = "shell"
 name = "listens on loopback only"
-run = "ss -tlnp 2>/dev/null | grep -q '127.0.0.1:9090' && ! ss -tlnp 2>/dev/null | grep -qE '(0\\.0\\.0\\.0|\\*):9090'"
+run = "ss -tlnp 2>/dev/null | grep -q '127.0.0.1:812 ' && ! ss -tlnp 2>/dev/null | grep -qE '(0\\.0\\.0\\.0|\\*):812 '"
 
 # The service owns the path; whether it sits under the base Btrfs state
 # subvolume or on an optional ZFS dataset is a host-provider check, not an

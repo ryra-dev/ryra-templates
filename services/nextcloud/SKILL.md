@@ -33,8 +33,8 @@ go again.
 
 ## Access and accounts
 
-The default address is `http://127.0.0.1:8082` on the service machine, reached
-through Ryra's encrypted connection. Public access uses a declared domain with
+The default address is `https://nextcloud.MACHINE.home.arpa`, which opens in Ryra's
+browser and on the machine itself and nowhere else. Public access uses a declared domain with
 automatic HTTPS. PostgreSQL, Redis and PHP are configured by the native NixOS
 module. Nextcloud keeps its own users and login; no separate identity service
 is required. The initial `admin` password is the `nextcloud-adminpass` vault

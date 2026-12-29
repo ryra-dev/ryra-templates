@@ -20,13 +20,13 @@ timeout = 120
 [[tests.checks]]
 action = "http"
 name = "API health"
-url = "http://127.0.0.1:18056/health"
+url = "http://127.0.0.1:819/health"
 status = 200
 
 [[tests.checks]]
 action = "http"
 name = "API refuses an anonymous visitor"
-url = "http://127.0.0.1:18056/meetings"
+url = "http://127.0.0.1:819/meetings"
 status = 401
 
 [[tests.checks]]
@@ -39,7 +39,7 @@ status = 200
 [[tests.checks]]
 action = "shell"
 name = "backends listen on loopback only"
-run = "for p in 18056 18057 18083 13000; do ss -tln | grep -q \"127.0.0.1:$p \" && ! ss -tln | grep -qE \"(0\\.0\\.0\\.0|\\*|\\[::\\]):$p \"; done"
+run = "for p in 817 818 819 820; do ss -tln | grep -q \"127.0.0.1:$p \" && ! ss -tln | grep -qE \"(0\\.0\\.0\\.0|\\*|\\[::\\]):$p \"; done"
 
 [[tests.checks]]
 action = "shell"
