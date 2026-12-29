@@ -1,7 +1,7 @@
 {
   package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "shopify"; };
   meta = {
-    title = "Shopify";
+    title = "Shopify CLI";
     summary = "The Shopify CLI, and the orders and products of your store";
     tags = [ "sales" ];
     url = "https://www.shopify.com";

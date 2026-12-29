@@ -1,7 +1,7 @@
 {
   package = pkgs: import ../../adapters/package.nix { inherit pkgs; service = "supabase"; };
   meta = {
-    title = "Supabase";
+    title = "Supabase CLI";
     summary = "The Supabase CLI, and the projects of your Supabase account";
     tags = [ "development" "cloud" ];
     url = "https://supabase.com";
