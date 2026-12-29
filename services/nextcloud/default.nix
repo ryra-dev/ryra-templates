@@ -98,7 +98,10 @@
           database.createLocally = true;
           configureRedis = true;
           nginx.enableFastcgiRequestBuffering = true;
+          maxUploadSize = "16G";
+          phpOptions.memory_limit = lib.mkForce "512M";
           extraApps = {
+            inherit (cfg.package.packages.apps) calendar contacts;
             # Nextcloud blocks private addresses by default, including the configured tailnet issuer.
             user_oidc = if !oidc then oidcApp else oidcApp.overrideAttrs (old: {
               postPatch = (old.postPatch or "") + ''
@@ -119,6 +122,8 @@
           };
           settings = {
             default_phone_region = settings.phoneRegion or "NO";
+            maintenance_window_start = 1;
+            default_certificates_bundle_path = lib.mkForce "/etc/ssl/certs/ca-certificates.crt";
             trusted_domains = lib.optionals (web.access != "public") ([ "127.0.0.1" "localhost" ]
               ++ lib.optional (web.externalUrl != null) (lib.removePrefix "https://" web.externalUrl));
             "overwrite.cli.url" = web.url;
