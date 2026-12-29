@@ -1,5 +1,6 @@
 import { z, AdapterError, credential, MAX_DOWNLOAD, serve, type Column, type Condition, type FailureCode, type File, type FileId, type Handlers, type Row } from "../../adapters/src/index.ts";
 import { acted, bytes, get, httpsHost, json } from "../../adapters/src/http.ts";
+import { described, Part, words as wordsOf } from "./words.ts";
 
 const token = () => credential("GOOGLE_ACCESS_TOKEN");
 const base = "https://www.googleapis.com/drive/v3/";
@@ -86,9 +87,14 @@ function bounds(where: Condition[]): { from?: number; until?: number } {
   return { from, until };
 }
 
-async function events(parameters: Record<string, string>, where: Condition[], words: string | undefined, next: string | null) {
+function calendar(parameters: Record<string, string>): string {
   const named = parameters.calendar?.trim() || "primary";
   if (named === "." || named === ".." || /[\x00-\x1f\x7f]/.test(named)) throw new AdapterError("invalid_request");
+  return `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(named)}/events`;
+}
+
+async function events(parameters: Record<string, string>, where: Condition[], words: string | undefined, next: string | null) {
+  const url = new URL(calendar(parameters));
   // A page token carries on one list, so it comes with the day that list began from.
   const since = next === null ? dayOf(Date.now() - BACK) : next.slice(0, 10);
   const after = next === null ? null : next.slice(11);
@@ -100,7 +106,6 @@ async function events(parameters: Record<string, string>, where: Condition[], wo
   if (begin !== undefined && until !== undefined && begin >= until) {
     return { operation: "rows.list" as const, columns: eventColumns, rows: [], next: null };
   }
-  const url = new URL(`calendars/${encodeURIComponent(named)}/events`, "https://www.googleapis.com/calendar/v3/");
   url.search = new URLSearchParams({
     singleEvents: "true", orderBy: "startTime", maxResults: "500",
     fields: "timeZone,nextPageToken,items(id,summary,htmlLink,location,start,end,organizer(displayName,email))",
@@ -127,6 +132,14 @@ async function events(parameters: Record<string, string>, where: Condition[], wo
   return { operation: "rows.list" as const, columns: eventColumns, rows, next: page.nextPageToken ? `${since} ${page.nextPageToken}` : null };
 }
 
+// Reads what was listed, or nothing where it is gone since.
+async function there<T>(asked: Promise<T>): Promise<T | null> {
+  try { return await asked; } catch (error) {
+    if (error instanceof AdapterError && error.code === "not_found") return null;
+    throw error;
+  }
+}
+
 const Message = z.object({
   id: z.string(), threadId: z.string(), labelIds: z.array(z.string()).optional(), internalDate: z.string().optional(),
   payload: z.object({ headers: z.array(z.object({ name: z.string(), value: z.string() })).optional() }).optional(),
@@ -137,6 +150,10 @@ const messageColumns: Column[] = [
   { key: "unread", label: "Unread", kind: "checkbox" },
   // Whether the account wrote it or was written to.
   { key: "direction", label: "Direction", kind: { choice: ["received", "sent"] } },
+  // Who wrote it, or beside notes the address it was asked for.
+  { key: "address", label: "Address", kind: "text" },
+  // The company's, so none where the address is at a provider of mailboxes.
+  { key: "domain", label: "Domain", kind: "text" },
 ];
 // Gmail lists messages by id alone, and reading one for its sender and subject costs 20 of the
 // 6000 units a person has each minute. So a page is fifty messages, read ten at a time, and a
@@ -164,6 +181,30 @@ function sender(header: string): string | null {
   return (named ? named[1] || named[2] : header.trim())?.slice(0, 65536) || null;
 }
 
+function author(header: string): string | null {
+  const bare = header.replace(/"(?:[^"\\]|\\.)*"/g, "");
+  const found = (/<([^<>]*)>/.exec(bare)?.[1] ?? bare).trim().toLowerCase();
+  return /^[^\s<>@]{1,256}@[^\s<>@]{1,256}$/.test(found) ? found : null;
+}
+
+const mailboxes = /^(?:(?:gmail|googlemail|msn|ymail|aol|icloud|me|mac|protonmail)\.com|proton\.me|pm\.me|online\.no|(?:outlook|hotmail|live|yahoo|gmx)\.(?:com|net|[a-z]{2}|com?\.[a-z]{2}))$/;
+function domainOf(address: string | null): string | null {
+  const domain = address?.slice(address.lastIndexOf("@") + 1).toLowerCase();
+  return domain && !mailboxes.test(domain) ? domain : null;
+}
+
+const gmail = "https://gmail.googleapis.com/gmail/v1/users/me/";
+
+// Ten at a time, each a request or two of Google.
+async function each<T>(of: T[], one: (given: T) => Promise<Row | null>): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (let at = 0; at < of.length; at += TOGETHER) {
+    const some = await Promise.all(of.slice(at, at + TOGETHER).map(one));
+    rows.push(...some.filter((row) => row !== null));
+  }
+  return rows;
+}
+
 const Listed = z.object({
   messages: z.array(z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/) })).optional(),
   nextPageToken: z.string().optional(),
@@ -175,22 +216,18 @@ async function messages(parameters: Record<string, string>, where: Condition[], 
     if (key !== "unread" || test !== "is" || (value !== "true" && value !== "false")) throw new AdapterError("invalid_request");
     return (value === "true") !== not ? "is:unread" : "-is:unread";
   });
-  const mail = "https://gmail.googleapis.com/gmail/v1/users/me/";
   const q = [parameters.search?.trim(), ...narrowed].filter(Boolean).join(" ");
   const account = encodeURIComponent(credential("GOOGLE_ACCOUNT_EMAIL"));
   const read = async (id: string): Promise<Row | null> => {
-    const url = new URL(`messages/${id}`, mail);
+    const url = new URL(`messages/${id}`, gmail);
     url.search = new URLSearchParams({ format: "metadata", fields: "id,threadId,labelIds,internalDate,payload/headers" }).toString();
     for (const name of ["From", "Subject"]) url.searchParams.append("metadataHeaders", name);
-    let one: z.infer<typeof Message>;
-    try { one = await json(url, token(), Message, undefined, pastLimit); } catch (error) {
-      // Gone since it was listed.
-      if (error instanceof AdapterError && error.code === "not_found") return null;
-      throw error;
-    }
+    const one = await there(json(url, token(), Message, undefined, pastLimit));
+    if (!one) return null;
     const header = (name: string) => one.payload?.headers?.find((each) => each.name.toLowerCase() === name)?.value;
     const received = new Date(one.internalDate ? Number(one.internalDate) : NaN);
     const labels = one.labelIds ?? [];
+    const address = author(header("from") ?? "");
     return {
       id: one.id,
       title: (header("subject")?.trim() || "(no subject)").slice(0, 4096),
@@ -201,17 +238,9 @@ async function messages(parameters: Record<string, string>, where: Condition[], 
         received: Number.isNaN(received.getTime()) ? null : received.toISOString().replace(/\.\d{3}Z$/, "Z"),
         unread: labels.includes("UNREAD"),
         direction: labels.includes("SENT") ? "sent" : "received",
+        address, domain: domainOf(address),
       },
     };
-  };
-  // Ten at a time, each a request or two of Gmail.
-  const each = async <T>(of: T[], one: (given: T) => Promise<Row | null>): Promise<Row[]> => {
-    const rows: Row[] = [];
-    for (let at = 0; at < of.length; at += TOGETHER) {
-      const some = await Promise.all(of.slice(at, at + TOGETHER).map(one));
-      rows.push(...some.filter((row) => row !== null));
-    }
-    return rows;
   };
   if (matching.length > 0) {
     // What a view of people asks: the newest message to or from each address, and how many
@@ -223,27 +252,50 @@ async function messages(parameters: Record<string, string>, where: Condition[], 
     const newest = async (address: string): Promise<Row | null> => {
       // Only an address is searched for: Gmail would read anything else as a search of its own.
       if (!/^[^\s"'(){}<>,;:\\@]+@[^\s"'(){}<>,;:\\@]+$/.test(address)) return null;
-      const list = new URL("messages", mail);
+      const list = new URL("messages", gmail);
       list.searchParams.set("maxResults", String(COUNTED));
       list.searchParams.set("fields", "messages/id");
       list.searchParams.set("q", [`{from:${address} to:${address}}`, q].filter(Boolean).join(" "));
       const listed = (await json(list, token(), Listed, undefined, pastLimit)).messages ?? [];
       counts[address] = listed.length;
       const row = listed[0] ? await read(listed[0].id) : null;
-      return row && { ...row, values: { ...row.values, address } };
+      return row && { ...row, values: { ...row.values, address, domain: domainOf(address) } };
     };
     const rows = await each(matching, newest);
     rows.sort((a, b) => String(b.values.received ?? "").localeCompare(String(a.values.received ?? "")));
-    const columns: Column[] = [...messageColumns, { key: "address", label: "Address", kind: "text" }];
-    return { operation: "rows.list" as const, columns, rows, next: null, counts };
+    return { operation: "rows.list" as const, columns: messageColumns, rows, next: null, counts };
   }
-  const list = new URL("messages", mail);
+  const list = new URL("messages", gmail);
   list.searchParams.set("maxResults", String(PAGE));
   if (next !== null) list.searchParams.set("pageToken", next);
   if (q) list.searchParams.set("q", q);
   const listed = await json(list, token(), Listed, undefined, pastLimit);
   const rows = await each((listed.messages ?? []).map((one) => one.id), read);
   return { operation: "rows.list" as const, columns: messageColumns, rows, next: listed.nextPageToken ?? null };
+}
+
+// The words of each row asked for by its id, which a view lists without them. One that is gone
+// is no row.
+async function texts(ids: string[], next: string | null, read: (id: string) => Promise<Row | null>) {
+  if (next !== null || ids.length === 0 || !ids.every((id) => /^[A-Za-z0-9_-]{1,1024}$/.test(id))) throw new AdapterError("invalid_request");
+  const columns: Column[] = [{ key: "text", label: "Text", kind: "text" }];
+  return { operation: "rows.list" as const, columns, rows: await each(ids, read), next: null };
+}
+
+async function message(id: string): Promise<Row | null> {
+  const url = new URL(`messages/${id}`, gmail);
+  url.search = new URLSearchParams({ format: "full", fields: "payload" }).toString();
+  const one = await there(json(url, token(), z.object({ payload: Part.optional() }), MAX_DOWNLOAD, pastLimit));
+  return one && { id, title: "", link: null, values: { text: wordsOf(one.payload ?? {}) } };
+}
+
+const Described = z.object({ status: z.string().optional(), description: z.string().optional() });
+async function description(parameters: Record<string, string>, id: string): Promise<Row | null> {
+  const url = new URL(`${calendar(parameters)}/${id}`);
+  url.searchParams.set("fields", "status,description");
+  const one = await there(json(url, token(), Described, undefined, pastLimit));
+  if (!one || one.status === "cancelled") return null;
+  return { id, title: "", link: null, values: { text: described(one.description ?? "") } };
 }
 
 // What a header carries of words that are not plain ASCII: RFC 2047 encoded words, each short
@@ -283,7 +335,7 @@ async function write(values: Record<string, unknown>) {
   ].join("\r\n");
   // Read before anything is sent: nothing that can fail stands between the send and its answer.
   const account = encodeURIComponent(credential("GOOGLE_ACCOUNT_EMAIL"));
-  const sent = await acted(new URL("https://gmail.googleapis.com/gmail/v1/users/me/messages/send"), token(), { raw: Buffer.from(mail, "utf8").toString("base64url") }, Sent);
+  const sent = await acted(new URL("messages/send", gmail), token(), { raw: Buffer.from(mail, "utf8").toString("base64url") }, Sent);
   if (!sent) return { operation: "rows.act" as const, outcome: "unconfirmed" as const, link: null };
   return { operation: "rows.act" as const, outcome: "done" as const, link: `https://mail.google.com/mail/?authuser=${account}#all/${encodeURIComponent(sent.threadId)}` };
 }
@@ -294,9 +346,13 @@ const handlers: Handlers = {
     return write(values);
   },
   "rows.list": async ({ view, parameters, where, words, matching, next }) => {
-    if (view === "events") return events(parameters, where, words, next);
-    if (view !== "messages") throw new AdapterError("invalid_request");
-    return messages(parameters, where, matching, next);
+    switch (view) {
+      case "events": return events(parameters, where, words, next);
+      case "description": return texts(matching, next, (id) => description(parameters, id));
+      case "messages": return messages(parameters, where, matching, next);
+      case "text": return texts(matching, next, message);
+      default: throw new AdapterError("invalid_request");
+    }
   },
   "files.list": async ({ location, next }) => {
     let q: string;

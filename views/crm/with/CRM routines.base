@@ -1,0 +1,26 @@
+properties:
+  company:
+    displayName: Company
+  contact:
+    displayName: Contact
+  about:
+    displayName: About
+  domain:
+    displayName: Domain
+  value:
+    displayName: Value
+  next:
+    displayName: Next
+views:
+  - type: table
+    name: New people
+    filters: file.folder.endsWith("People") && origin
+    order: [file.name, company, about]
+  - type: table
+    name: New domains
+    filters: file.folder.endsWith("People") && origin && domain
+    order: [file.name, domain]
+  - type: table
+    name: Proposal
+    filters: file.folder.endsWith("Deals") && stage == "Proposal"
+    order: [file.name, company, contact, value, next]

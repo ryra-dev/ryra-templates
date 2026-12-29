@@ -1630,6 +1630,11 @@
               "parameters": {
                 "search": "what Gmail searches for among them, such as in:inbox from:ada"
               }
+            },
+            "text": {
+              "label": "The words of a message",
+              "parameters": {},
+              "text_of": "messages"
             }
           }
         },
@@ -1647,6 +1652,13 @@
           },
           "label": "Google Calendar",
           "views": {
+            "description": {
+              "label": "The description of an event",
+              "parameters": {
+                "calendar": "the calendar the event is in, or your own where none is given"
+              },
+              "text_of": "events"
+            },
             "events": {
               "filters": {
                 "start": [
@@ -4443,17 +4455,47 @@
       "title": "CRM",
       "summary": "Companies, their people and the deals with them as folders of notes: a pipeline, people by company, and the last mail with each",
       "directory": "views/crm",
-      "base": "joins:\n  mail:\n    from:\n      gmail.messages: {}\n    on: if(email, email, contact.asFile().properties.email)\n    shared: true\n  people:\n    from:\n      notes:\n        filters: file.folder.endsWith(\"People\")\n        key: company\n  deals:\n    from:\n      notes:\n        filters: file.folder.endsWith(\"Deals\") && stage != \"Won\" && stage != \"Lost\"\n        key: company\nproperties:\n  company:\n    displayName: Company\n  contact:\n    displayName: Contact\n  role:\n    displayName: Role\n  email:\n    displayName: Email\n  status:\n    displayName: Status\n  domain:\n    displayName: Domain\n  stage:\n    displayName: Stage\n  value:\n    displayName: Value\n  next:\n    displayName: Next\n  scheduled:\n    displayName: When\n  mail.received:\n    displayName: Last mail\n  mail.count:\n    displayName: Mails\n  people.count:\n    displayName: People\n  deals.count:\n    displayName: Open deals\nviews:\n  - type: kanban\n    name: Pipeline\n    filters: file.folder.endsWith(\"Deals\")\n    order: [file.name, company, contact, value, next, scheduled, mail.received]\n    groupBy:\n      property: note.stage\n      direction: ASC\n    groupOrder: [Lead, Talking, Proposal, Won, Lost]\n    summaries:\n      value: Sum\n  - type: table\n    name: People\n    filters: file.folder.endsWith(\"People\")\n    order: [file.name, role, email, mail.received, mail.count]\n    groupBy:\n      property: note.company\n      direction: ASC\n  - type: table\n    name: Companies\n    filters: file.folder.endsWith(\"Companies\")\n    order: [file.name, status, domain, people.count, deals.count]\n    summaries:\n      people.count: Sum\n      deals.count: Sum\n  - type: list\n    name: Gone quiet\n    filters:\n      and:\n        - file.folder.endsWith(\"Deals\")\n        - 'stage != \"Won\" && stage != \"Lost\"'\n        - 'mail.received < today() - \"14d\"'\n    order: [file.name, contact, mail.received]\n    sort:\n      - property: mail.received\n        direction: ASC\n",
+      "base": "joins:\n  mail:\n    from:\n      gmail.messages: {}\n    on: if(email, email, contact.asFile().properties.email)\n    shared: true\n  people:\n    from:\n      notes:\n        filters: file.folder.endsWith(\"People\")\n        key: company\n  deals:\n    from:\n      notes:\n        filters: file.folder.endsWith(\"Deals\") && stage != \"Won\" && stage != \"Lost\"\n        key: company\nformulas:\n  turn: if(mail.direction == \"received\" && stage != \"Won\" && stage != \"Lost\", \"Your turn\", \"\")\nproperties:\n  company:\n    displayName: Company\n  contact:\n    displayName: Contact\n  role:\n    displayName: Role\n  email:\n    displayName: Email\n  status:\n    displayName: Status\n  domain:\n    displayName: Domain\n  stage:\n    displayName: Stage\n  value:\n    displayName: Value\n  next:\n    displayName: Next\n  scheduled:\n    displayName: When\n  formula.turn:\n    displayName: Turn\n  mail.received:\n    displayName: Last mail\n  mail.count:\n    displayName: Mails\n  people.count:\n    displayName: People\n  deals.count:\n    displayName: Open deals\nviews:\n  - type: kanban\n    name: Pipeline\n    filters: file.folder.endsWith(\"Deals\")\n    order: [file.name, company, contact, value, next, scheduled, formula.turn, mail.received]\n    groupBy:\n      property: note.stage\n      direction: ASC\n    groupOrder: [Lead, Talking, Proposal, Won, Lost]\n    summaries:\n      value: Sum\n  - type: table\n    name: People\n    filters: file.folder.endsWith(\"People\")\n    order: [file.name, role, email, mail.received, mail.count]\n    groupBy:\n      property: note.company\n      direction: ASC\n  - type: table\n    name: Companies\n    filters: file.folder.endsWith(\"Companies\")\n    order: [file.name, status, domain, people.count, deals.count]\n    summaries:\n      people.count: Sum\n      deals.count: Sum\n  - type: list\n    name: Gone quiet\n    filters:\n      and:\n        - file.folder.endsWith(\"Deals\")\n        - 'stage != \"Won\" && stage != \"Lost\"'\n        - 'mail.received < today() - \"14d\"'\n    order: [file.name, contact, formula.turn, mail.received]\n    sort:\n      - property: mail.received\n        direction: ASC\n  - type: list\n    name: Tasks\n    filters: file.folder.endsWith(\"Tasks\") && done != true\n    order: [done, file.name, scheduled, assignee]\n    sort:\n      - property: scheduled\n        direction: ASC\n",
       "brings": [
         {
           "path": "CRM guide.md",
           "kind": "file",
-          "text": "A folder is a table, a note is a row and its properties are the columns. Open CRM for the Pipeline, the People by company, the Companies and the deals Gone quiet.\n\n- A company is a note in Companies: its `domain`, and a `status` of Prospect, Customer or Past. Companies counts its people and its open deals, and sums both under the table.\n- A person is a note in People: `company`, a link to the company's note, then `email` and `role`.\n- A deal is a note in Deals: `company` and `contact` as links, a `stage`, a `value`, what is `next`, and `scheduled`, the day that is due.\n- A call or a meeting is a note in Log: `contact` and `company` as links, the `deal` it was about where it was about one, its `date`, and what was said as its text. Mail and calendar are read for you, so write down only what they cannot know.\n- A deal moves when its card is dragged to another column of the Pipeline or its `stage` is changed: Lead, Talking, Proposal, Won or Lost. Each column is headed by how many deals it has and what their `value` comes to.\n\nA link is written `company: \"[[Loomstack]]\"`. A new person, company or deal starts with the lines that show what belongs to it: a person's timeline and deals, a company's people, deals and timeline, and what the log says of a deal. A note made before the CRM was added gets them by hand:\n\n```\n![[Timeline.base]]\n\n![[Related.base#Deals]]\n```\n\nA view says under its rows what it could not use: \"3 notes have no company\" where a person names none, with a button that shows those notes. Nothing guesses that another property was meant, so rename it in those notes.\n\nPlain text is what a note holds. A tag with a mark on it, such as when the last mail was and how many there have been, is read from Gmail or Google Calendar as you look. Mails counts as far as 500. Gone quiet lists the open deals whose contact has had no mail for 14 days.\n\nA team that shares the CRM can share when the last mail with each person was and how many there have been, with a link to that mail which opens for whoever it is from, and nothing else of anybody's mail: no subject and no text. Each person is asked under a view, and one who says yes keeps that for the people here in the CRM, where a tag then says whose it is: \"Yesterday, from Kari\". A person added later is shared only once you say so, and Stop sharing takes yours out again. A person's timeline is their own mail and calendar and is never shared.\n\nApollo is not read. To see each person's job title there beside their `role`, connect Apollo, add a join named `apollo` of `apollo.contacts` on `email` to CRM, and `apollo.job` to the columns of People.\n"
+          "text": "A folder is a table, a note is a row and its properties are the columns. Open CRM for the Pipeline, the People by company, the Companies, the deals Gone quiet and the Tasks that routines make.\n\n- A company is a note in Companies: its `domain`, that domain again under `aliases`, and a `status` of Prospect, Customer or Past. Companies counts its people and its open deals, and sums both under the table.\n- A person is a note in People: `company`, a link to the company's note, then `email` and `role`.\n- A deal is a note in Deals: `company` and `contact` as links, a `stage`, a `value`, what is `next`, and `scheduled`, the day that is due.\n- A call or a meeting is a note in Log: `contact` and `company` as links, the `deal` it was about where it was about one, its `date`, and what was said as its text. Mail and calendar are read for you, so write down only what they cannot know.\n- A deal moves when its card is dragged to another column of the Pipeline or its `stage` is changed: Lead, Talking, Proposal, Won or Lost. Each column is headed by how many deals it has and what their `value` comes to. An open deal says Your turn when the last mail with its contact came from them.\n\nA link is written `company: \"[[Loomstack]]\"`. A new person, company or deal starts with the lines that show what belongs to it: a person's timeline and deals, a company's people, deals and timeline, and what the log says of a deal. A note made before the CRM was added gets them by hand:\n\n```\n![[Timeline.base]]\n\n![[Related.base#Deals]]\n```\n\nA view says under its rows what it could not use: \"3 notes have no company\" where a person names none, with a button that shows those notes. Nothing guesses that another property was meant, so rename it in those notes.\n\nPlain text is what a note holds. A tag with a mark on it, such as when the last mail was and how many there have been, is read from Gmail or Google Calendar as you look. Mails counts as far as 500. Gone quiet lists the open deals whose contact has had no mail for 14 days.\n\n## Routines\n\nThe notes in Routines do work by themselves when something new comes in. They come turned off. Turn one on in Ryra under Routines, or with `ryra routines on \"Routines/New person.md\"`. What is there already is left alone.\n\n- New person: somebody who is not in People writes to you. They get a note, with who they are, what they want and their mail.\n- New company: such a person writes from a domain no company here has. The company gets a note, named by the domain until you rename it.\n- Answer: a new person becomes a task, with what they want and a draft of the reply.\n- Next step: a deal is moved to Proposal and becomes a task to write it. For another stage, copy the routine and its view in CRM routines, and change the stage in both.\n\nThe first three belong together: turn on all of them. New person looks for mail every five minutes, and the others follow a minute or two after it.\n\nA task is yours unless its routine has an `assignee`. Choose Claude there before you turn on Answer or Next step, and Claude does the task. On a deal you moved it starts by itself. Where the words of somebody else are in the task it waits until you press Start. No mail is sent before you have said yes to it.\n\n- A company named by you and not by its domain: its domain under `aliases` is how a new person from there finds it. Keep it there when you rename one.\n- Mail that should start nothing, such as from your colleagues: add `-from:` and their domain to `search` in CRM mail.\n- A CRM that others can change runs no routines.\n- Gmail is not answering when you turn on New person: there is too much mail to go through at once. Write `newer_than:2d` in that `search`.\n\nOne of your own is a view that lists what should start it, and a routine. For invoices, save this as Invoices.base:\n\n```yaml\nfrom:\n  gmail.messages:\n    search: in:inbox newer_than:7d has:attachment (invoice OR faktura)\nfilters: direction == \"received\"\nviews:\n  - type: table\n    name: Invoices\n    order: [from, received]\n```\n\nThen `ryra routines add \"Handle invoice\" --when Invoices.base --task \"Check the amount, then pay it\"` makes a task of each new one.\n\n## Sharing\n\nA team that shares the CRM can share when the last mail with each person was, whether it came from them and how many there have been, with a link to that mail which opens for whoever it is from, and nothing else of anybody's mail: no subject and no text. Each person is asked under a view, and one who says yes keeps that for the people here in the CRM, where a tag then says whose it is: \"Yesterday, from Kari\". A person added later is shared only once you say so, and Stop sharing takes yours out again. A person's timeline is their own mail and calendar and is never shared.\n\nApollo is not read. To see each person's job title there beside their `role`, connect Apollo, add a join named `apollo` of `apollo.contacts` on `email` to CRM, and `apollo.job` to the columns of People.\n"
+        },
+        {
+          "path": "CRM mail.base",
+          "kind": "file",
+          "text": "from:\n  gmail.messages:\n    search: in:inbox newer_than:7d -category:promotions -category:social -category:updates -category:forums -from:noreply -from:no-reply\nfilters: 'direction == \"received\" && address'\nformulas:\n  person: if(from.contains(\" \") || from.lower() == address, from, from + \" (\" + address + \")\")\nviews:\n  - type: table\n    name: From people\n    order: [from, address, domain, received]\n"
+        },
+        {
+          "path": "CRM routines.base",
+          "kind": "file",
+          "text": "properties:\n  company:\n    displayName: Company\n  contact:\n    displayName: Contact\n  about:\n    displayName: About\n  domain:\n    displayName: Domain\n  value:\n    displayName: Value\n  next:\n    displayName: Next\nviews:\n  - type: table\n    name: New people\n    filters: file.folder.endsWith(\"People\") && origin\n    order: [file.name, company, about]\n  - type: table\n    name: New domains\n    filters: file.folder.endsWith(\"People\") && origin && domain\n    order: [file.name, domain]\n  - type: table\n    name: Proposal\n    filters: file.folder.endsWith(\"Deals\") && stage == \"Proposal\"\n    order: [file.name, company, contact, value, next]\n"
         },
         {
           "path": "Related.base",
           "kind": "file",
           "text": "filters: file.hasLink(this.file.path)\nproperties:\n  role:\n    displayName: Role\n  email:\n    displayName: Email\n  stage:\n    displayName: Stage\n  value:\n    displayName: Value\n  date:\n    displayName: Date\nviews:\n  - type: table\n    name: People\n    filters: file.folder.endsWith(\"People\")\n    order: [file.name, role, email]\n  - type: table\n    name: Deals\n    filters: file.folder.endsWith(\"Deals\")\n    order: [file.name, stage, value]\n  - type: table\n    name: Log\n    filters: file.folder.endsWith(\"Log\")\n    order: [file.name, date]\n    sort:\n      - property: date\n        direction: DESC\n"
+        },
+        {
+          "path": "Routines/Answer.md",
+          "kind": "file",
+          "text": "---\nwhen: \"[[CRM routines.base#New people]]\"\nmakes: Tasks/Answer {{title}}\nperson: \"[[{{title}}]]\"\nscheduled: \"{{date}}\"\nassignee:\ndone: false\n---\n{{\"What they want and what they need to know, in two sentences\"}}\n\nA first draft of the reply:\n\n> {{\"A short and friendly reply to them, in the language they wrote in, with a gap in [square brackets] for whatever only I can know\"}}\n\nRead the note of [[{{title}}]] and what is here about their company. Finish the reply and show it to me: it is sent only when I have said yes to it.\n"
+        },
+        {
+          "path": "Routines/New company.md",
+          "kind": "file",
+          "text": "---\nwhen: \"[[CRM routines.base#New domains]]\"\nmakes: Companies/{{domain}}\nonce: domain\ndomain: \"{{domain}}\"\nstatus: Prospect\n---\n"
+        },
+        {
+          "path": "Routines/New person.md",
+          "kind": "file",
+          "text": "---\nwhen: \"[[CRM mail.base#From people]]\"\nmakes: People/{{formula.person}}\nonce: email\ncompany: \"[[{{domain}}]]\"\nemail: \"{{address}}\"\ndomain: \"{{domain}}\"\nrole: '{{\"Their job title, where the mail says it\"}}'\nabout: '{{\"Who they are and what they want, in one sentence\"}}'\n---\nWrote first in [{{title}}]({{link}}).\n\n{{text}}\n"
+        },
+        {
+          "path": "Routines/Next step.md",
+          "kind": "file",
+          "text": "---\nwhen: \"[[CRM routines.base#Proposal]]\"\nmakes: Tasks/Proposal for {{title}}\ndeal: \"[[{{title}}]]\"\nassignee:\ndone: false\n---\n[[{{title}}]] was moved to Proposal. Read the deal, its company, its contact and what the Log says of it, and write the proposal as a note in Log with a link to the deal. Then set what is `next` on the deal and when. Send nothing to anybody.\n"
         },
         {
           "path": "Timeline.base",
@@ -4477,6 +4519,10 @@
           "kind": "folder"
         },
         {
+          "path": "Routines",
+          "kind": "folder"
+        },
+        {
           "path": "Companies",
           "kind": "start",
           "text": "![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
@@ -4494,17 +4540,17 @@
         {
           "path": "Companies/Fjell.md",
           "kind": "example",
-          "text": "---\ndomain: fjell.example\nstatus: Past\n---\n\n![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
+          "text": "---\ndomain: fjell.example\naliases: [fjell.example]\nstatus: Past\n---\n\n![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
         },
         {
           "path": "Companies/Harbor.md",
           "kind": "example",
-          "text": "---\ndomain: harbor.example\nstatus: Prospect\n---\n\n![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
+          "text": "---\ndomain: harbor.example\naliases: [harbor.example]\nstatus: Prospect\n---\n\n![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
         },
         {
           "path": "Companies/Loomstack.md",
           "kind": "example",
-          "text": "---\ndomain: loomstack.example\nstatus: Customer\n---\n\n![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
+          "text": "---\ndomain: loomstack.example\naliases: [loomstack.example]\nstatus: Customer\n---\n\n![[Related.base#People]]\n\n![[Related.base#Deals]]\n\n![[Timeline.base]]\n"
         },
         {
           "path": "Deals/Fjell renewal.md",

@@ -14,6 +14,8 @@ joins:
       notes:
         filters: file.folder.endsWith("Deals") && stage != "Won" && stage != "Lost"
         key: company
+formulas:
+  turn: if(mail.direction == "received" && stage != "Won" && stage != "Lost", "Your turn", "")
 properties:
   company:
     displayName: Company
@@ -35,6 +37,8 @@ properties:
     displayName: Next
   scheduled:
     displayName: When
+  formula.turn:
+    displayName: Turn
   mail.received:
     displayName: Last mail
   mail.count:
@@ -47,7 +51,7 @@ views:
   - type: kanban
     name: Pipeline
     filters: file.folder.endsWith("Deals")
-    order: [file.name, company, contact, value, next, scheduled, mail.received]
+    order: [file.name, company, contact, value, next, scheduled, formula.turn, mail.received]
     groupBy:
       property: note.stage
       direction: ASC
@@ -75,7 +79,14 @@ views:
         - file.folder.endsWith("Deals")
         - 'stage != "Won" && stage != "Lost"'
         - 'mail.received < today() - "14d"'
-    order: [file.name, contact, mail.received]
+    order: [file.name, contact, formula.turn, mail.received]
     sort:
       - property: mail.received
+        direction: ASC
+  - type: list
+    name: Tasks
+    filters: file.folder.endsWith("Tasks") && done != true
+    order: [done, file.name, scheduled, assignee]
+    sort:
+      - property: scheduled
         direction: ASC

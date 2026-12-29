@@ -68,6 +68,11 @@ in
           filters.start = [ "greater" "at_least" "less" "at_most" ];
           finds = true;
         };
+        views.description = {
+          label = "The description of an event";
+          parameters.calendar = "the calendar the event is in, or your own where none is given";
+          text_of = "events";
+        };
         examples.google-calendar-events = example "google-calendar-events";
       };
       gmail = {
@@ -97,6 +102,13 @@ in
             matched = "to";
             permission = { id = "gmail"; choices = [ "write" ]; };
           };
+        };
+        # Messages are listed without their words. Ryra asks for those of one, by its id, when a
+        # routine is at work on it.
+        views.text = {
+          label = "The words of a message";
+          parameters = { };
+          text_of = "messages";
         };
         examples.gmail-unread = example "gmail-unread";
       };

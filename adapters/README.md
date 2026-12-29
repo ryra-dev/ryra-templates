@@ -175,6 +175,24 @@ count: leave it out.
 views.messages = { label = "Messages"; parameters = { }; matches = { key = "address"; asked = true; counts = 500; }; };
 ```
 
+## The words of a row
+
+A row is one line: Ryra makes every value it lists plain and flat. Where a row has more to
+read, such as a mail's text or an event's description, declare a view of its own that gives
+it, naming the view whose rows it is for:
+
+```nix
+views.text = { label = "The words of a message"; parameters = { }; text_of = "messages"; };
+```
+
+A routine that needs the words of one row, for its script or for `{{text}}` in the note it
+makes, asks this view: `rows.list` with the row's id alone in `matching`, and those of the
+listed view's parameters this one declares too. Answer the row of that id with its words
+under a column `text`, as plain text of at most 65536 characters, line breaks kept. Where the
+row is gone answer no row. Check the id before it is part of an address. Two adapters that run one command each name theirs differently, since a
+request says the view and not the adapter: Gmail's is `text` and Google Calendar's
+`description`.
+
 ## What a view does for a row
 
 A view can do something for one of its rows at a person's word: write to somebody, close a

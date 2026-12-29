@@ -1,5 +1,6 @@
 ---
 domain: loomstack.example
+aliases: [loomstack.example]
 status: Customer
 ---
 
