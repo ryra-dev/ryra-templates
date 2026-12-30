@@ -43,9 +43,11 @@ adapters() {
     && tools bun run --cwd adapters test && rust adapters/tests.rs
 }
 checks() {
+  # Alone: on an empty Nix store, several copying the same source at once fail each other.
+  run flake nix flake check --no-build --all-systems path:.
+  wait
   run catalog tools bash scripts/catalog.sh --check
   run validate validate
-  run flake nix flake check --no-build --all-systems path:.
   for file in access organization templates shared-folders updates guided-network; do
     run "$file" evaluate --file "tests/$file.nix"
   done
