@@ -23,6 +23,10 @@ run() {
 tools() { nix shell --inputs-from . nixpkgs#jq nixpkgs#python3 nixpkgs#rustc nixpkgs#gcc nixpkgs#openssl nixpkgs#bun --command "$@"; }
 evaluate() { nix eval --impure --json "$@" >/dev/null; }
 validate() { nix eval --json .#validate | tools jq -e '. == []' >/dev/null; }
+# `--no-build` writes nothing to the Nix store, and so fails on a source nothing has copied there yet.
+outputs() {
+  nix eval --raw path:.#checks.x86_64-linux.computer-control.drvPath && nix flake check --no-build --all-systems path:.
+}
 # A server with an app Ryra has stopped offering is told so before anything is built for it.
 retired() {
   local said
@@ -44,7 +48,7 @@ adapters() {
 }
 checks() {
   # Alone: on an empty Nix store, several copying the same source at once fail each other.
-  run flake nix flake check --no-build --all-systems path:.
+  run flake outputs
   wait
   run catalog tools bash scripts/catalog.sh --check
   run validate validate
