@@ -2,7 +2,7 @@
   meta = {
     title = "GDAL";
     summary = "Convert, reproject and cut map data between formats such as GeoPackage, Shapefile, GeoJSON and GeoTIFF";
-    tags = [ "design" ];
+    tags = [ "programs" "design" ];
     url = "https://gdal.org";
 
     optionRoot = [ ];

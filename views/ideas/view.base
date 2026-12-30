@@ -1,8 +1,0 @@
-filters: file.inFolder(this.file.folder)
-properties:
-  tags:
-    displayName: Tags
-views:
-  - type: list
-    name: Ideas
-    order: [file.name, tags]

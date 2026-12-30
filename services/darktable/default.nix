@@ -2,7 +2,7 @@
   meta = {
     title = "darktable";
     summary = "Develop RAW photos, and give a whole folder the same look from the command line";
-    tags = [ "design" ];
+    tags = [ "programs" "design" ];
     url = "https://www.darktable.org";
 
     optionRoot = [ ];

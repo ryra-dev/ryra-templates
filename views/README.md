@@ -2,7 +2,7 @@
 
 Property views a new `.base` file can start from. Ryra lists them under
 **New view** and in `ryra catalog --only views`, and
-`ryra files --create NAME --view ryra/tasks` makes one from the command line.
+`ryra files --create NAME --view ryra/task-list` makes one from the command line.
 
 Each folder is one template:
 

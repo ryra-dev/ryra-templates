@@ -2,7 +2,7 @@
   meta = {
     title = "QGIS";
     summary = "Make maps and analyse geographic data, which an agent can script without a screen";
-    tags = [ "design" ];
+    tags = [ "programs" "design" ];
     url = "https://qgis.org";
 
     optionRoot = [ ];

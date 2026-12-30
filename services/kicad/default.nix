@@ -2,7 +2,7 @@
   meta = {
     title = "KiCad";
     summary = "Schematics and circuit boards, with exports from the command line";
-    tags = [ "design" ];
+    tags = [ "programs" "design" ];
     url = "https://www.kicad.org";
 
     optionRoot = [ ];
