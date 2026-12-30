@@ -2,7 +2,7 @@
 # Runs the checks of this repository, several at once. `machine NAME`, `flake NAME SYSTEM` and `apps`,
 # a server with every app, build one thing whole.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
 jobs=${RYRA_CHECK_JOBS:-$((($(nproc) + 1) / 2))}
