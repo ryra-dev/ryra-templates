@@ -214,6 +214,7 @@
             proxy_set_header Host ${if web.externalUrl != null then lib.removePrefix "https://" web.externalUrl else if web.access == "private" then "$host$ryra_linkding_port" else web.hostName};
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Server $hostname;
             proxy_set_header X-Forwarded-Proto ${if web.externalUrl != null then "https" else "$scheme"};
             proxy_set_header X-Forwarded-Host ${if web.externalUrl != null then lib.removePrefix "https://" web.externalUrl else if web.access == "private" then "$host$ryra_linkding_port" else web.hostName};
           '';

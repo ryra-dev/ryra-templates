@@ -3,6 +3,12 @@
 {
   imports = [ (modulesPath + "/virtualisation/azure-common.nix") ];
 
+  # Nixpkgs looks for the package's own metadata under "waagent", and Microsoft calls it WALinuxAgent.
+  # An overlay, because its udev rules are taken from pkgs whatever services.waagent.package is.
+  nixpkgs.overlays = [ (_: previous: {
+    waagent = previous.waagent.overridePythonAttrs { dontCheckPythonMetadata = true; };
+  }) ];
+
   # Ryra retains the template's hostname and certificate-managed accounts. Azure's
   # agent remains available for fabric health and extensions; cloud-init must not
   # recreate the old image's users, SSH keys or host keys on this existing VM.

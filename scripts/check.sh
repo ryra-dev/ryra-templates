@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the checks of this repository, several at once. `machine NAME` and `flake NAME SYSTEM` build
-# one thing whole.
+# Runs the checks of this repository, several at once. `machine NAME`, `flake NAME SYSTEM` and `apps`,
+# a server with every app, build one thing whole.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 logs=$(mktemp -d)
@@ -65,13 +65,15 @@ checks() {
   run certificate rust lib/certificate-test.rs
   run update-runtime nix build --impure --no-link --file tests/update-runtime.nix
   run gateway-http nix build --impure --no-link --file tests/service-access.nix --arg httpCheck true
+  run proxy nix build --impure --no-link --file tests/apps.nix proxy
   run supplied-certificate nix build --impure --no-link --file tests/service-access.nix --arg certificateCheck true
 }
 case "${1:-checks}" in
   checks) checks ;;
   machine) run "$*" nix build --impure --no-link -L --file tests/machines.nix "${2:?Name a machine}.config.system.build.toplevel" ;;
   flake) run "$*" nix build --no-link -L ".#checks.${3:?Name a system}.${2:?Name a check}" ;;
-  *) echo 'Use checks, machine NAME or flake NAME SYSTEM.' >&2; exit 2 ;;
+  apps) run apps nix build --impure --no-link -L --file tests/apps.nix whole ;;
+  *) echo 'Use checks, machine NAME, flake NAME SYSTEM or apps.' >&2; exit 2 ;;
 esac
 wait
 if [ -e "$logs/failed" ]; then

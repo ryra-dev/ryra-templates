@@ -5,6 +5,11 @@ let
     mkdir -p "$out/share/gnome-shell/extensions"
     cp -r ${cuaGnomeExtension} "$out/share/gnome-shell/extensions/winrects@cua"
   '';
+  # The libspa crate it pins does not compile against the bindings clang 23 makes of PipeWire.
+  clang21 = pkgs.rustPlatform.bindgenHook.overrideAttrs {
+    clang = pkgs.llvmPackages_21.clang;
+    libclang = lib.getLib pkgs.llvmPackages_21.clang.cc;
+  };
   driver = pkgs.writeShellApplication {
     name = "cua-driver";
     runtimeInputs = with pkgs; [ coreutils systemd imagemagick glib ];
@@ -22,6 +27,9 @@ in {
     package = lib.mkOption {
       type = lib.types.package;
       default = cuaDriver.overrideAttrs (old: {
+        buildInputs = old.buildInputs ++ [ pkgs.zstd ];
+        nativeBuildInputs = map (input: if input == pkgs.rustPlatform.bindgenHook then clang21 else input)
+          old.nativeBuildInputs;
         patches = (old.patches or []) ++ [ ./desktop/cua-gnome-shell.patch ];
       });
       description = "Cua Driver package wrapped to use the current user's Ryra desktop.";
