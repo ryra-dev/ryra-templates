@@ -110,7 +110,11 @@ let
               inactive|failed) ;;
               *) echo "Backup service is busy ($state); retry restore after it finishes." >&2; exit 1 ;;
             esac
-            restic-${name} cat snapshot "$2" > /dev/null
+            # `cat snapshot` does not know "latest".
+            if ! restic-${name} snapshots --json "$2" | jq -e 'length > 0' > /dev/null; then
+              echo "No backup called $2." >&2
+              exit 1
+            fi
             ${lib.concatStringsSep "\n" requests.${name}.beforeRestore}
             restic-${name} restore "$2" --target /
             ${lib.concatStringsSep "\n" requests.${name}.afterRestore}
