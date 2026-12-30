@@ -128,12 +128,7 @@ See [Machine networking](../NETWORKING.md) for optional Tailscale and private SS
 Validation:
 
 ```sh
-python3 tests/check_templates.py
-nix eval --impure --json --file tests/organization.nix
-python3 tests/check_access.py
-python3 tests/check_shared_folders.py
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
-nix flake check --no-build --all-systems path:.
+bash scripts/check.sh
 ```
 
 The template check also initializes a configuration in a temporary directory and

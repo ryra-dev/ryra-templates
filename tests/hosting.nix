@@ -4,6 +4,7 @@ let
   services = if serviceSource == null then templates
     else builtins.getFlake serviceSource;
   lib = templates.inputs.nixpkgs.lib;
+  ports = import ../lib/ports.nix;
   machine = web: templates.lib.mkMachine {
     self = machineDir;
     inputs.ryra-template = services;
@@ -19,8 +20,8 @@ let
   c = (machine {}).nixosConfigurations.machine.config;
   p = (machine { linkding = { access = "public"; domain = "bookmarks.example.com"; externalUrl = null; }; }).nixosConfigurations.machine.config;
   privateWeb = {
-    nextcloud = { privateHttps = true; externalUrl = "https://apps.example.com:8443"; };
-    grafana = { privateHttps = true; externalUrl = "https://apps.example.com:8444"; };
+    nextcloud = { privateHttps = true; externalUrl = "https://nextcloud.machine.home.arpa"; };
+    grafana = { privateHttps = true; externalUrl = "https://grafana.machine.home.arpa"; };
   };
   tls = (machine privateWeb).nixosConfigurations.machine.config;
   independent = (machine { nextcloud.externalUrl = "https://proxy.example.com"; }).nixosConfigurations.machine.config;
@@ -36,13 +37,13 @@ let
     }];
   }).nixosConfigurations.machine.config;
 in
-assert failures == [];
-assert builtins.all (a: a.assertion) managed.assertions;
+assert lib.assertMsg (failures == []) (lib.concatStringsSep "\n" failures);
+assert lib.assertMsg (builtins.all (a: a.assertion) managed.assertions) (lib.concatStringsSep "\n" (map (a: a.message) (builtins.filter (a: !a.assertion) managed.assertions)));
 assert managed.ryra.services.auth.provider.credentialService == "ryra-auth-credentials.service";
 assert builtins.elem "ryra-auth-credentials.service" managed.systemd.services.grafana.requires;
 assert builtins.elem "ryra-auth-credentials.service" managed.systemd.services.grafana.after;
 assert builtins.elem "oidc-client:/var/lib/ryra-auth/clients/grafana/secret" managed.systemd.services.grafana.serviceConfig.LoadCredential;
-assert managed.services.grafana.settings."auth.generic_oauth".role_attribute_path == "('Viewer')";
+assert managed.services.grafana.settings."auth.generic_oauth".role_attribute_path == "(groups && (contains(groups, 'service_admins') && 'Admin' || 'Viewer'))";
 assert builtins.all (a: a.assertion) p.assertions;
 assert c.services.nginx.enable && c.services.postgresql.enable;
 assert c.services.nextcloud.database.createLocally;
@@ -67,10 +68,10 @@ assert c.services.restic.backups.nextcloud.repository == "s3:https://s3.example.
 assert c.services.restic.backups.nextcloud.environmentFile == "/run/secrets/backup-nextcloud";
 assert c.ryra.services.auth.provider.enable == builtins.hasAttr c.ryra.services.auth.provider.instance c.services.authelia.instances;
 assert c.services.nginx.virtualHosts."linkding.localhost".listen == [
-  { addr = "127.0.0.1"; port = 8081; ssl = false; extraParameters = []; proxyProtocol = false; }
+  { addr = "127.0.0.1"; port = ports.linkding.frontDoor; ssl = false; extraParameters = []; proxyProtocol = false; }
 ];
 assert c.services.nginx.virtualHosts."nextcloud.localhost".listen == [
-  { addr = "127.0.0.1"; port = 8082; ssl = false; extraParameters = []; proxyProtocol = false; }
+  { addr = "127.0.0.1"; port = ports.nextcloud.frontDoor; ssl = false; extraParameters = []; proxyProtocol = false; }
 ];
 assert !(builtins.elem 80 c.networking.firewall.allowedTCPPorts);
 assert !(builtins.elem 443 c.networking.firewall.allowedTCPPorts);
@@ -82,38 +83,32 @@ assert builtins.elem 80 p.networking.firewall.allowedTCPPorts;
 assert builtins.elem 443 p.networking.firewall.allowedTCPPorts;
 assert p.ryra.services.web.nextcloud.access == "private";
 assert builtins.all (a: a.assertion) tls.assertions;
-assert tls.services.nginx.virtualHosts."nextcloud.localhost".serverName == "apps.example.com";
-assert tls.services.nginx.virtualHosts."grafana.localhost".serverName == "apps.example.com";
+assert tls.services.nginx.virtualHosts."nextcloud.localhost".serverName == "nextcloud.machine.home.arpa";
+assert tls.services.nginx.virtualHosts."grafana.localhost".serverName == "grafana.machine.home.arpa";
 assert builtins.all (name: tls.services.nginx.virtualHosts.${name}.onlySSL &&
-  tls.services.nginx.virtualHosts.${name}.useACMEHost == "apps.example.com") [ "nextcloud.localhost" "grafana.localhost" ];
+  tls.services.nginx.virtualHosts.${name}.sslCertificate == "/var/lib/ryra/local-https/leaf.pem") [ "nextcloud.localhost" "grafana.localhost" ];
 assert tls.services.nginx.virtualHosts."nextcloud.localhost".listen == [
-  { addr = "127.0.0.1"; port = 8443; ssl = true; extraParameters = []; proxyProtocol = false; }
+  { addr = "127.0.0.1"; port = 443; ssl = true; extraParameters = []; proxyProtocol = false; }
 ];
 assert tls.services.nginx.virtualHosts."grafana.localhost".listen == [
-  { addr = "127.0.0.1"; port = 8444; ssl = true; extraParameters = []; proxyProtocol = false; }
+  { addr = "127.0.0.1"; port = 443; ssl = true; extraParameters = []; proxyProtocol = false; }
 ];
-assert builtins.attrNames tls.security.acme.certs == [ "apps.example.com" ];
-assert tls.security.acme.certs."apps.example.com".extraDomainNames == [];
-assert tls.security.acme.certs."apps.example.com".webroot == "/var/lib/acme/acme-challenge";
-assert tls.security.acme.certs."apps.example.com".dnsProvider == null;
-assert tls.security.acme.certs."apps.example.com".reloadServices == [ "nginx.service" ];
-assert tls.systemd.timers."acme-renew-apps.example.com".timerConfig.OnCalendar == "daily";
-assert tls.services.nginx.virtualHosts."ryra-acme-apps.example.com".locations."/".return == "404";
-assert builtins.all (listen: listen.port == 80 && !listen.ssl)
-  tls.services.nginx.virtualHosts."ryra-acme-apps.example.com".listen;
-assert builtins.elem "apps.example.com" tls.networking.hosts."127.0.0.1";
-assert builtins.elem 80 tls.networking.firewall.allowedTCPPorts;
+assert tls.security.acme.certs == {};
+assert tls.systemd.services.ryra-local-https.serviceConfig.Type == "oneshot";
+assert builtins.elem "nextcloud.machine.home.arpa" tls.networking.hosts."127.0.0.1";
+assert !(builtins.elem 80 tls.networking.firewall.allowedTCPPorts);
 assert !builtins.any (port: builtins.elem port tls.networking.firewall.allowedTCPPorts) [ 443 8443 8444 ];
 assert independent.services.nginx.virtualHosts."nextcloud.localhost".useACMEHost == null;
 assert !independent.services.nginx.virtualHosts."nextcloud.localhost".onlySSL;
 assert independent.security.acme.certs == {};
 assert refused { nextcloud.privateHttps = true; };
 assert refused { nextcloud = { privateHttps = true; access = "public"; domain = "apps.example.com"; }; };
-assert refused { nextcloud = { privateHttps = true; externalUrl = "https://apps.example.com:0"; }; };
-assert refused { nextcloud = { privateHttps = true; externalUrl = "https://apps.example.com:65536"; }; };
-assert refused { nextcloud = { privateHttps = true; externalUrl = "https://apps.example.com/path"; }; };
-assert refused { nextcloud = { privateHttps = true; externalUrl = "https://app.test.ts.net:8443"; }; };
-assert refused (privateWeb // { grafana = { privateHttps = true; externalUrl = "https://apps.example.com:8443"; }; });
+assert refused { nextcloud = { privateHttps = true; externalUrl = "https://nextcloud.machine.home.arpa:0"; }; };
+assert refused { nextcloud = { privateHttps = true; externalUrl = "https://nextcloud.machine.home.arpa:65536"; }; };
+assert refused { nextcloud = { privateHttps = true; externalUrl = "https://nextcloud.machine.home.arpa/path"; }; };
+assert refused { nextcloud = { privateHttps = true; externalUrl = "https://nextcloud.example.com"; }; };
+assert refused { nextcloud = { privateHttps = true; externalUrl = "https://app.test.ts.net"; }; };
+assert refused (privateWeb // { grafana = { privateHttps = true; externalUrl = "https://nextcloud.machine.home.arpa"; }; });
 {
   inherit failures;
   apps = builtins.fromJSON c.environment.etc."ryra/apps.json".text;

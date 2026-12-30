@@ -59,12 +59,14 @@ case "$1" in
   *) exit 2 ;;
 esac
 MOCK
+sed -i "1c#!$(command -v bash)" "$work/bin/nix"
 cat > "$work/bin/nix-env" <<'MOCK'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$1" == --profile && "$3" == --set ]]
 ln -sfn "$4" "$2"
 MOCK
+sed -i "1c#!$(command -v bash)" "$work/bin/nix-env"
 chmod +x "$work/bin/"*
 export PATH="$work/bin:$PATH"
 ln -s "$RYRA_UPDATE_TEST_TARGET" "$RYRA_CURRENT_SYSTEM"

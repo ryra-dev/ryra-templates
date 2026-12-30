@@ -291,6 +291,11 @@ in {
         message = "Two private Ryra apps use the same port. Choose separate ports before applying.";
       }
       {
+        assertion = let addresses = map (site: "${(origin site).host}:${toString (portOf site)}") (lib.attrValues privateHttps);
+          in builtins.length addresses == builtins.length (lib.unique addresses);
+        message = "Two private Ryra apps use the same address. Choose a separate address for each app.";
+      }
+      {
         assertion = builtins.all (site: portOf site != 80 &&
           (portOf site != 443 || (site.privateHttps && public == {}))) (lib.attrValues private);
         message = "Private Ryra app ports cannot overlap public HTTP or HTTPS listeners.";

@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Runs the checks of this repository, several at once. `machine NAME` and `flake NAME SYSTEM` build
+# one thing whole.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+jobs=${RYRA_CHECK_JOBS:-$((($(nproc) + 1) / 2))}
+run() {
+  local name=$1; shift
+  while (($(jobs -rp | wc -l) >= jobs)); do wait -n; done
+  {
+    started=$SECONDS
+    log=$(mktemp "$logs/log.XXXXXX")
+    if "$@" > "$log" 2>&1; then
+      echo "ok $name, $((SECONDS - started))s"
+    else
+      echo "$name" >> "$logs/failed"
+      printf 'FAILED %s, %ss\n%s\n' "$name" "$((SECONDS - started))" "$(tail -n 60 "$log")"
+    fi
+  } &
+}
+tools() { nix shell --inputs-from . nixpkgs#jq nixpkgs#python3 nixpkgs#rustc nixpkgs#gcc nixpkgs#openssl nixpkgs#bun --command "$@"; }
+evaluate() { nix eval --impure --json "$@" >/dev/null; }
+validate() { nix eval --json .#validate | tools jq -e '. == []' >/dev/null; }
+rust() {
+  local out status
+  out=$(mktemp -d)
+  tools rustc --edition=2021 --test "$1" -o "$out/test" && tools "$out/test"
+  status=$?
+  rm -rf "$out"
+  return $status
+}
+adapters() {
+  tools bun install --frozen-lockfile --cwd adapters && tools bun run --cwd adapters check \
+    && tools bun run --cwd adapters test && rust adapters/tests.rs
+}
+checks() {
+  run catalog tools bash scripts/catalog.sh --check
+  run validate validate
+  run flake nix flake check --no-build --all-systems path:.
+  for file in access organization templates shared-folders updates guided-network; do
+    run "$file" evaluate --file "tests/$file.nix"
+  done
+  for file in hosting service-access; do
+    run "$file" evaluate --expr "import ./tests/$file.nix {}"
+  done
+  for file in services/*/check.nix; do
+    run "$file" evaluate --file "$file"
+  done
+  for file in check_access check_shared_folders check_templates; do
+    run "$file" tools python3 "tests/$file.py"
+  done
+  run unittest tools env PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
+  run adapters adapters
+  run desktop-control rust tests/control.rs
+  run certificate rust lib/certificate-test.rs
+  run update-runtime nix build --impure --no-link --file tests/update-runtime.nix
+  run gateway-http nix build --impure --no-link --file tests/service-access.nix --arg httpCheck true
+  run supplied-certificate nix build --impure --no-link --file tests/service-access.nix --arg certificateCheck true
+}
+case "${1:-checks}" in
+  checks) checks ;;
+  machine) run "$*" nix build --impure --no-link -L --file tests/machines.nix "${2:?Name a machine}.config.system.build.toplevel" ;;
+  flake) run "$*" nix build --no-link -L ".#checks.${3:?Name a system}.${2:?Name a check}" ;;
+  *) echo 'Use checks, machine NAME or flake NAME SYSTEM.' >&2; exit 2 ;;
+esac
+wait
+if [ -e "$logs/failed" ]; then
+  sed 's/^/Failed: /' "$logs/failed"
+  exit 1
+fi
+echo 'Every check passes.'
