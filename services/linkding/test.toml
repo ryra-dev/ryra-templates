@@ -1,7 +1,6 @@
 # Checks for linkding, run against a machine that is already serving.
 #
-# Reads only. See services/nextcloud/test.toml for why that is a property of
-# the schema rather than a habit.
+# Reads only: `[[tests.checks]]` refuses to deserialize an `add` or a `remove`.
 
 [[tests]]
 name = "linkding"

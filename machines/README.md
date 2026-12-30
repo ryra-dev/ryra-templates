@@ -101,9 +101,9 @@ In `modules/ryra/settings.nix`, `auth.provider` maps to the published
       ldapJwtSecretFile = "/run/secrets/lldap-jwt";
       ldapKeySeedEnvironmentFile = "/run/secrets/lldap.env";
     };
-    clientSecrets.nextcloud = {
-      clientSecretFile = "/run/secrets/nextcloud-oidc";
-      secretHashFile = "/run/secrets/nextcloud-oidc-hash";
+    clientSecrets.forgejo = {
+      clientSecretFile = "/run/secrets/forgejo-oidc";
+      secretHashFile = "/run/secrets/forgejo-oidc-hash";
     };
   };
 }
@@ -112,7 +112,7 @@ In `modules/ryra/settings.nix`, `auth.provider` maps to the published
 Supply runtime secret files through the declaration's existing secrets flow,
 including each OIDC app's plaintext client-secret file and matching hash file.
 Never put secret contents in settings or the Nix store. Enabled supported apps
-automatically select OIDC; set `"ryra/nextcloud".auth.mode = "none"` to opt out.
+automatically select OIDC; set `"ryra/forgejo".auth.mode = "none"` to opt out.
 Declare stable HTTPS app origins through the existing web configuration, and
 declare directory bootstrap, access policy and HTTPS routing in machine modules.
 

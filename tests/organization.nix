@@ -11,7 +11,7 @@ let
     assert c.services.ryra-update.reviewedSource == project;
     assert organization.ryraCatalog.${name} ? ryra;
     assert organization.ryraCatalog.${name}.ryra.flake == "path:${flake.outPath}";
-    assert organization.ryraCatalog.${name}.ryra.index.services.nextcloud.deployable;
+    assert organization.ryraCatalog.${name}.ryra.index.services.forgejo.deployable;
     assert organization.ryraCatalog.${name}.ryra.index.machines.base.directory == "machines/base";
     { host = c.networking.hostName; shared = c.environment.etc."shared-content".text; };
   # A flake of somebody's own: its hosts, one of them a machine the organization declares without

@@ -2,15 +2,15 @@
 # This function returns a module because imports cannot depend on config.
 {
   # Registry name -> path to a registry root. The key is the namespace:
-  # `{ ryra = ...; acme = ...; }` makes "ryra/nextcloud" and "acme/nextcloud"
+  # `{ ryra = ...; acme = ...; }` makes "ryra/forgejo" and "acme/forgejo"
   # both addressable, and distinct.
   registries,
 
-  # Services to run, keyed by QUALIFIED name: "ryra/nextcloud".
+  # Services to run, keyed by QUALIFIED name: "ryra/forgejo".
   #
   # No unqualified form here on purpose. A config is read far more often than
   # written, usually by someone (or something) that did not write it, and
-  # `nextcloud = { }` answers "from where?" only by knowing an unwritten rule.
+  # `forgejo = { }` answers "from where?" only by knowing an unwritten rule.
   services,
 
   stateProvider ? null,
@@ -65,7 +65,7 @@ let
 
   contracts = import ./contracts { inherit lib; };
 
-  # "ryra/nextcloud" -> { registry = "ryra"; service = "nextcloud"; }
+  # "ryra/forgejo" -> { registry = "ryra"; service = "forgejo"; }
   #
   # Purely syntactic, and it never falls back. An unknown namespace is an
   # error, not a search across the other registries: adding a registry must not
@@ -120,7 +120,7 @@ let
       svc = if ref.ok then registry.ryraServices.${ref.service} or null else null;
 
       # The running thing is named for the SERVICE, not for the registry that
-      # defined it. `ryra-nextcloud.tailnet.ts.net` would be absurd as a URL,
+      # defined it. `ryra-forgejo.tailnet.ts.net` would be absurd as a URL,
       # and moving a definition between registries must not rewrite the data
       # paths under a live box.
       name = opts.name or ref.service or qualified;
@@ -143,12 +143,18 @@ let
 
   resolved = mapAttrsToList resolve services;
 
+  # A server may still name an app Ryra has stopped offering. Evaluation ends before a deploy has
+  # touched the server, so its app and data stay.
+  retired = {
+    nextcloud = "Ryra no longer has Nextcloud, which this server uses, so nothing was deployed: Nextcloud, its files and everything else on the server are as they were. To leave the server as it is, put back the flake.lock from before the update. To update it, first save what is in Nextcloud somewhere else, then remove Nextcloud from this server in Ryra and deploy again.";
+  };
+
   # Every complaint about the enable list, gathered before anything is wired.
   problems =
     map (s: "ryra.services: ${s.ref.problem}") (builtins.filter (s: !s.ref.ok) resolved)
     ++ map (
       s:
-      "ryra.services: registry `${s.registry}` has no service `${s.service}`. It offers: ${
+      retired.${s.service} or "ryra.services: registry `${s.registry}` has no service `${s.service}`. It offers: ${
         lib.concatStringsSep ", " (builtins.attrNames (registries.${s.registry}.ryraServices or { }))
       }."
     ) (builtins.filter (s: s.ref.ok && s.svc == null) resolved)

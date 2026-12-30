@@ -316,7 +316,7 @@
     },
     "authelia": {
       "deployable": true,
-      "description": "# Authelia\n\nOptional shared sign-in backed by a private LLDAP directory. Application accounts and custom OIDC providers work independently of this service.\n\nSetup collects your initial username, email and password in the organization's vault. Choose a stable HTTPS origin through the app's reviewed private access route or a public domain. Internal keys and app client credentials are generated on the machine and retained with the directory and sign-in databases under `/var/lib/ryra-auth`. Keep the service backup and its vault encryption password together: losing the signing or storage keys cannot be repaired by generating replacements.\n\nThe initial person belongs to `service_users`, `service_admins` and `lldap_admin`. The generated directory administrator and Authelia reader cannot sign in to ordinary apps. Setup preserves established human passwords on retry. Initial setup does not delete other people or groups.\n\nManage people and change passwords with the same human login in LLDAP's private UI: People on the app's page in Ryra opens it, at `http://127.0.0.1:816` on the machine itself. The directory port stays on loopback and is never published. Add ordinary people to `service_users`; use `service_admins` only for app administration. Directory management additionally requires `lldap_admin`.\n\nBackups briefly stop both authentication services, snapshot both SQLite databases and preserve every generated key and client credential. Restores keep the writers stopped while restoring the complete set, then restart and require Authelia's health check to succeed. Filesystem notifications are retained locally by default; set `settings.notifier` explicitly before enabling email password reset.\n",
+      "description": "# Authelia\n\nOptional shared sign-in backed by a private LLDAP directory. Application accounts and custom OIDC providers work independently of this service.\n\nSetup collects your initial username, email and password in the organization's vault. Choose a stable HTTPS origin through the app's reviewed private access route or a public domain. Internal keys and app client credentials are generated on the machine and retained with the directory and sign-in databases under `/var/lib/ryra-auth`. Keep the service backup and its vault encryption password together: losing the signing or storage keys cannot be repaired by generating replacements.\n\nThe initial person belongs to `service_users`, `service_admins` and `lldap_admin`. The generated directory administrator and Authelia reader cannot sign in to ordinary apps. Setup preserves established human passwords on retry. Initial setup does not delete other people or groups.\n\nManage people and change passwords with the same human login in LLDAP's private UI: People on the app's page in Ryra opens it, at `http://127.0.0.1:816` on the machine itself. The directory port stays on loopback and is never published. Add ordinary people to `service_users`; use `service_admins` only for app administration. Directory management additionally requires `lldap_admin`.\n\nBackups briefly stop both authentication services, snapshot both SQLite databases and preserve every generated key and client credential. Restores keep the writers stopped while restoring the complete set, then restart and require Authelia's health check to succeed. Filesystem notifications are retained locally by default; set `settings.notifier` explicitly before enabling email password reset.\n\n## Checking shared sign-in\n\n`lib.checkAuth { config = evaluated.config; lib = nixpkgs.lib; }` checks an evaluated machine before it is deployed. `bash scripts/auth-smoke.sh ISSUER APP_URL linkding|grafana|forgejo CREDENTIALS_JSON EXPECTED_USER` signs in to a running app: the protected JSON file holds `username` and `password` of a one-factor test identity whose consent is granted or implicit, and the script deletes its cookies and copies. `lib.authLiveTest { issuerUrl = ...; linkdingUrl = ...; cookieDomain = ...; }` is a module with Linkding and a provider for a disposable guest, which supplies the runtime credentials in `credentialDirectory`, the directory's people and the HTTPS routes.\n",
       "needs": [
         "secrets",
         "backup"
@@ -1207,7 +1207,7 @@
     },
     "forgejo": {
       "deployable": true,
-      "description": "Forgejo hosts Git repositories, issues and pull requests. It uses SQLite and the Ryra web contract: private access by default, with optional public HTTPS or Tailscale access. Clone and push over HTTP(S); SSH and public registration are disabled.\n\nThe initial administrator is `ryra-admin`, with a generated password in `forgejo-adminpass`. Sign in and change that password, then create other accounts from Forgejo's administration page. `settings.adminUser` and `settings.adminEmail` select the initial account; Forgejo reserves the username `admin`. `settings.adminPasswordFile` can supply a runtime password file. Restarting or applying again preserves an existing account and its password.\n\nNative accounts are the default. Optionally set `auth.mode = \"oidc\"` to reuse the machine's Authelia and LLDAP sign-in, as with Nextcloud and Grafana. This registers the client and supplies its runtime credentials; it does not install a shared provider. Configure a stable HTTPS URL with `web.externalUrl` or public HTTPS first. An external OIDC provider can instead be supplied through `auth.external`. Shared users get ordinary Forgejo accounts on first sign-in; linking an existing account requires signing into it. The native administrator remains available. Git clients use Forgejo access tokens generated after signing in.\n\nReturning to `auth.mode = \"none\"` disables shared sign-in while preserving its accounts and links for re-enabling. Shared-only accounts cannot sign in while it is disabled. Keep the same issuer for existing accounts; replacing the identity provider requires migrating its account mappings.\n\nNative login remains available if Forgejo restarts while the issuer is offline. With Forgejo 15, the first shared sign-in after the issuer returns can fail while discovery refreshes; retry sign-in.\n\nThe private web port is 804 and the loopback backend port is 813. \"Only through Ryra\" opens Forgejo in Ryra's browser and on the machine itself, where Git reaches it at the same address. For Git from another computer, choose Tailscale or a public address. Git over SSH is off.\n\nHourly encrypted backups briefly stop Forgejo and capture `/var/lib/forgejo`, including repositories, SQLite, attachments and generated encryption keys. The service restarts even if a backup fails. Use `sudo ryra-backup-forgejo backup`, `snapshots`, and `restore SNAPSHOT`. Restore to an empty state directory with the same Forgejo version first; restoring over existing files does not remove newer repositories. Keep the declaration and backup password with your recovery materials.\n",
+      "description": "Forgejo hosts Git repositories, issues and pull requests. It uses SQLite and the Ryra web contract: private access by default, with optional public HTTPS or Tailscale access. Clone and push over HTTP(S); SSH and public registration are disabled.\n\nThe initial administrator is `ryra-admin`, with a generated password in `forgejo-adminpass`. Sign in and change that password, then create other accounts from Forgejo's administration page. `settings.adminUser` and `settings.adminEmail` select the initial account; Forgejo reserves the username `admin`. `settings.adminPasswordFile` can supply a runtime password file. Restarting or applying again preserves an existing account and its password.\n\nNative accounts are the default. Optionally set `auth.mode = \"oidc\"` to reuse the machine's Authelia and LLDAP sign-in, as with Grafana. This registers the client and supplies its runtime credentials; it does not install a shared provider. Configure a stable HTTPS URL with `web.externalUrl` or public HTTPS first. An external OIDC provider can instead be supplied through `auth.external`. Shared users get ordinary Forgejo accounts on first sign-in; linking an existing account requires signing into it. The native administrator remains available. Git clients use Forgejo access tokens generated after signing in.\n\nReturning to `auth.mode = \"none\"` disables shared sign-in while preserving its accounts and links for re-enabling. Shared-only accounts cannot sign in while it is disabled. Keep the same issuer for existing accounts; replacing the identity provider requires migrating its account mappings.\n\nNative login remains available if Forgejo restarts while the issuer is offline. With Forgejo 15, the first shared sign-in after the issuer returns can fail while discovery refreshes; retry sign-in.\n\nThe private web port is 804 and the loopback backend port is 813. \"Only through Ryra\" opens Forgejo in Ryra's browser and on the machine itself, where Git reaches it at the same address. For Git from another computer, choose Tailscale or a public address. Git over SSH is off.\n\nHourly encrypted backups briefly stop Forgejo and capture `/var/lib/forgejo`, including repositories, SQLite, attachments and generated encryption keys. The service restarts even if a backup fails. Use `sudo ryra-backup-forgejo backup`, `snapshots`, and `restore SNAPSHOT`. Restore to an empty state directory with the same Forgejo version first; restoring over existing files does not remove newer repositories. Keep the declaration and backup password with your recovery materials.\n",
       "needs": [
         "secrets",
         "backup"
@@ -3175,50 +3175,6 @@
       ],
       "title": "Microsoft 365",
       "url": "https://www.microsoft.com/microsoft-365"
-    },
-    "nextcloud": {
-      "deployable": true,
-      "description": "# Nextcloud\n\nShared files, calendars and contacts hosted on your organization's machines.\n\nRyra configures the database, backups and private access when you install it. Choose a public domain to enable automatic HTTPS. Each machine gets a separate installation with its own Nextcloud accounts. See [operational notes](SKILL.md).\n\nSet `auth.mode = \"oidc\"` for shared login and `auth.mode = \"none\"` for Nextcloud's own accounts. Enabling a provider alone does not select OIDC for an app. A custom OIDC provider uses `auth.external`, with its issuer, client ID and runtime client-secret file. Private OIDC requires `web.externalUrl`, a stable HTTPS origin supplied by the machine's access route. Nextcloud inherits the NixOS package default, installs its matching `user_oidc` package and reconciles the Ryra provider after setup. Local accounts remain available alongside OIDC; DAV and mobile clients use Nextcloud's own app passwords.\n\nThe provider module is exported as `nixosModules.auth-authelia-lldap`. It accepts runtime secret paths, issuer and directory settings, instance and storage paths, and `extraClients` for applications such as Grafana. Directory bootstrap, access rules, notifier and HTTPS routes belong to the machine configuration. Reuse `lib.checkAuth { config = evaluated.config; lib = nixpkgs.lib; }` before deployment. `bash scripts/auth-smoke.sh ISSUER APP_URL nextcloud CREDENTIALS_JSON EXPECTED_USER` verifies an actual login; use `linkding` to verify that application's authenticated session. The protected runtime JSON file contains `username` and `password`. Run this with a one-factor test identity whose consent is already granted or explicitly implicit. The script deletes its temporary cookies and credential copies. `auth-runtime-check.sh` checks Linkding's evaluated credential script for interrupted-write recovery and empty-secret refusal.\n\n`lib.authLiveTest { issuerUrl = ...; nextcloudUrl = ...; linkdingUrl = ...; cookieDomain = ...; }` supplies both applications and a provider for a disposable guest. It accepts `credentialDirectory` (default `/run/ryra-auth-test`), optional `credentialsReadyUnit` and `directoryBootstrapUnit`. The guest supplies runtime credentials, directory users and HTTPS routes; the fixture uses a filesystem notifier. For a fresh guest, use `system.stateVersion = \"26.05\"` so the native package default selects Nextcloud33 on the tested pins.\n\nThe live smoke uses its test user's native login-v2 app password for WebDAV, CalDAV and CardDAV, writes and deletes a unique file, then revokes that password. The Linkding branch creates a native API token and bookmark canary and removes both. Credential material stays in protected scratch files. Linkding's preferences API does not expose identity; verify its account id and email in the service database across repeated login and restarts.\n",
-      "needs": [
-        "secrets",
-        "backup"
-      ],
-      "optionRoot": [
-        "ryra",
-        "nextcloud"
-      ],
-      "provides": [],
-      "secretAliases": {},
-      "secrets": {
-        "nextcloud-adminpass": {
-          "generate": {
-            "bytes": 32,
-            "format": "hex"
-          },
-          "purpose": "Nextcloud admin account password"
-        },
-        "restic-nextcloud": {
-          "generate": {
-            "bytes": 32,
-            "format": "base64"
-          },
-          "owner": "nextcloud",
-          "purpose": "Encryption password for Nextcloud's backup repository"
-        }
-      },
-      "summary": "Files, calendar and contacts",
-      "tags": [
-        "productivity"
-      ],
-      "title": "Nextcloud",
-      "url": "https://nextcloud.com",
-      "web": {
-        "authModes": [
-          "none",
-          "oidc"
-        ],
-        "port": 803
-      }
     },
     "notion": {
       "adapters": {

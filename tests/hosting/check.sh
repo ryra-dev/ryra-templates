@@ -8,53 +8,6 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 trap 'printf "Hosting check failed at line %s\n" "$LINENO" >&2; for log in "$work"/linkding*.log; do if [[ -f "$log" ]]; then tail -n 20 "$log" >&2; fi; done; systemctl show restic-backups-linkding.service -p ActiveState -p Result >&2; journalctl --no-pager -n 30 -u restic-backups-linkding.service >&2' ERR
 start=$SECONDS
-if [[ ${1:-} == cron-firstinstall ]]; then
-  for _ in {1..300}; do
-    state=$(systemctl show nextcloud-cron.service -p ActiveState --value)
-    if [[ "$state" == inactive || "$state" == failed ]]; then break; fi
-    sleep 1
-  done
-  systemctl show nextcloud-cron.service -p ActiveState -p Result -p ExecMainStatus -p ExecMainStartTimestampMonotonic
-  systemctl show nextcloud-setup.service -p Result -p ExecMainStatus -p ExecMainExitTimestampMonotonic
-  journalctl --no-pager -b -n 40 -u nextcloud-cron.service
-  test "$(systemctl show nextcloud-cron.service -p ActiveState --value)" = inactive
-  test "$(systemctl show nextcloud-cron.service -p Result --value)" = success
-  test "$(systemctl show nextcloud-cron.service -p ExecMainStatus --value)" = 0
-  test "$(systemctl show nextcloud-setup.service -p Result --value)" = success
-  test "$(systemctl show nextcloud-setup.service -p ExecMainStatus --value)" = 0
-  systemctl show nextcloud-cron.service -p Requires --value | grep -qw nextcloud-setup.service
-  read -r signature trigger < <(busctl get-property org.freedesktop.systemd1 \
-    /org/freedesktop/systemd1/unit/nextcloud_2dcron_2etimer org.freedesktop.systemd1.Timer LastTriggerUSecMonotonic)
-  test "$signature" = t
-  setup_exit=$(systemctl show nextcloud-setup.service -p ExecMainExitTimestampMonotonic --value)
-  cron_start=$(systemctl show nextcloud-cron.service -p ExecMainStartTimestampMonotonic --value)
-  test "$trigger" -gt 0
-  test "$setup_exit" -gt "$trigger"
-  test "$cron_start" -ge "$setup_exit"
-  printf 'Expired timer triggered at %s; required setup completed at %s; actual cron.php began at %s and exited0.\n' "$trigger" "$setup_exit" "$cron_start"
-  exit 0
-fi
-check_nextcloud_cron() {
-  local failed=false
-  if ! systemctl start --wait nextcloud-cron.service; then failed=true; fi
-  systemctl show nextcloud-cron.service -p ActiveState -p Result -p ExecMainCode -p ExecMainStatus -p ExecMainStartTimestampMonotonic
-  journalctl --no-pager -b -n 40 -u nextcloud-cron.service
-  test "$failed" = false
-  test "$(systemctl show nextcloud-cron.service -p Result --value)" = success
-  test "$(systemctl show nextcloud-cron.service -p ExecMainStatus --value)" = 0
-  test "$(systemctl show nextcloud-cron.service -p ExecMainStartTimestampMonotonic --value)" -gt 0
-  echo 'Nextcloud cron: actual cron.php completed successfully after native occ ExecCondition.'
-}
-if [[ ${1:-} == cron-coldboot ]]; then
-  check_nextcloud_cron
-  exit 0
-fi
-backup_failure() {
-  cat "$1" >&2
-  systemctl status restic-backups-nextcloud.service --no-pager --lines=15 >&2 || true
-  journalctl -u restic-backups-nextcloud.service --no-pager -n 30 >&2
-  exit 1
-}
 assert_linkding_stopped() {
   if systemctl is-active --quiet linkding.service linkding-background-tasks.service; then
     echo 'A Linkding writer restarted before restore succeeded.' >&2
@@ -75,10 +28,8 @@ wait_for_health() {
 base=$(readlink -f /run/current-system)
 export SSL_CERT_FILE=/var/lib/pebble-trust/bundle.pem
 wait_for_health
-check_nextcloud_cron
 test "$(jq -r '.linkding.access' /etc/ryra/apps.json)" = private
-test "$(jq -r '.nextcloud.access' /etc/ryra/apps.json)" = private
-curl -fsS http://127.0.0.1:8082/status.php | jq -e '.installed and (.maintenance | not)' >/dev/null
+test "$(jq -r '.forgejo.access' /etc/ryra/apps.json)" = private
 
 login() {
   local url=$1 authority=$2 origin=$3
@@ -170,25 +121,6 @@ ryra-backup-linkding restore latest > "$work/linkding-recovery.log" 2>&1
 login http://127.0.0.1:8081 127.0.0.1:18081 http://127.0.0.1:18081
 rm -rf "$overlap"
 echo 'Backup-first overlap refused before restore hooks; failed restore retained stopped writers; valid restore recovered native login.'
-printf 'Ryra VM persistence check\n' > "$work/content"
-curl -fsS --user 'admin:only-for-this-disposable-guest' --upload-file "$work/content" \
-  http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-check.txt
-curl -fsS --user 'admin:only-for-this-disposable-guest' \
-  http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-check.txt | cmp "$work/content" -
-cat "$work/content" | curl -fsS --user 'admin:only-for-this-disposable-guest' --upload-file - \
-  http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-streamed-check.txt
-curl -fsS --user 'admin:only-for-this-disposable-guest' \
-  http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-streamed-check.txt | cmp "$work/content" -
-echo 'Nextcloud authenticated finite and unknown-length streamed uploads: exact bytes passed before backup'
-
-ryra-backup-nextcloud backup > "$work/backup.log" 2>&1 || backup_failure "$work/backup.log"
-curl -fsS --user 'admin:only-for-this-disposable-guest' -X DELETE \
-  http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-check.txt
-ryra-backup-nextcloud restore latest > "$work/restore.log" 2>&1 || backup_failure "$work/restore.log"
-curl -fsS --user 'admin:only-for-this-disposable-guest' \
-  http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-check.txt | cmp "$work/content" -
-echo 'Nextcloud file and database restore: passed'
-
 "$base/specialisation/privateHttps/bin/switch-to-configuration" test > "$work/tls.log" 2>&1 || {
   cat "$work/tls.log" >&2; exit 1;
 }
@@ -206,7 +138,7 @@ printf 'private challenge only\n' > "$challenge"
 curl -fsS --resolve "apps.example.test:80:$guest_address" http://apps.example.test/.well-known/acme-challenge/ryra-private-fixture-token \
   | grep -qx 'private challenge only'
 rm -f "$challenge"
-for path in / /login /status.php /api/user /remote.php/dav/ /.well-known/acme-challenge/missing; do
+for path in / /login /api/user /.well-known/acme-challenge/missing; do
   test "$(curl -sS --resolve "apps.example.test:80:$guest_address" -o /dev/null -w '%{http_code}' "http://apps.example.test$path")" = 404
 done
 test "$(curl -sS -H 'Host: unrelated.example.test' -o /dev/null -w '%{http_code}' "http://$guest_address/")" = 404
@@ -217,18 +149,9 @@ for port in 443 8443 8444; do
   fi
 done
 test "$(ss -ltnH | awk '$4 ~ /:844[34]$/ {print $4}' | sort)" = $'127.0.0.1:8443\n127.0.0.1:8444'
-nc=https://apps.example.test:8443
+forgejo=https://apps.example.test:8443
 grafana=https://apps.example.test:8444
-curl -fsS -c "$work/nc-cookies" "$nc/login" > "$work/nc-login"
-sed -n 's/.*data-requesttoken="\([^"]*\)".*/requesttoken: \1/p' "$work/nc-login" > "$work/nc-csrf"
-test -s "$work/nc-csrf"
-curl -fsS --location -b "$work/nc-cookies" -c "$work/nc-cookies" --header "@$work/nc-csrf" \
-  --header "Origin: $nc" \
-  --data-urlencode 'user=admin' --data-urlencode 'password=only-for-this-disposable-guest' \
-  "$nc/login" > "$work/nc-authenticated"
-curl -fsS -b "$work/nc-cookies" -H 'OCS-APIRequest: true' "$nc/ocs/v2.php/cloud/user?format=json" \
-  | jq -e '.ocs.meta.statuscode == 200 and .ocs.data.id == "admin"' >/dev/null
-awk '$6 == "oc_sessionPassphrase" && $4 == "TRUE" {found=1} END {exit !found}' "$work/nc-cookies"
+curl -fsS --user 'ryra-admin:only-for-this-disposable-guest' "$forgejo/api/v1/user" | jq -e '.login == "ryra-admin"' >/dev/null
 printf '{"user":"admin","password":"only-for-this-disposable-guest"}' > "$work/grafana-login"
 curl -fsS -c "$work/grafana-cookies" -H 'Content-Type: application/json' \
   --data-binary "@$work/grafana-login" "$grafana/login" > "$work/grafana-session"
@@ -243,7 +166,7 @@ after=$(openssl x509 -in /var/lib/acme/apps.example.test/cert.pem -noout -serial
 test "$before" != "$after"
 wait_for_certificate apps.example.test 8443
 wait_for_certificate apps.example.test 8444
-curl -fsS "$nc/status.php" | jq -e '.installed and (.maintenance | not)' >/dev/null
+curl -fsS "$forgejo/api/healthz" >/dev/null
 curl -fsS "$grafana/api/health" | jq -e '.database == "ok"' >/dev/null
 echo 'Private HTTPS: trusted CA, shared exact hostname, native secure-cookie logins, Grafana local repository restore, challenge-only ingress and renewal passed'
 

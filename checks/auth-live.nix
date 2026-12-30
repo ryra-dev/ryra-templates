@@ -1,6 +1,5 @@
 {
   issuerUrl,
-  nextcloudUrl,
   linkdingUrl,
   cookieDomain,
   credentialDirectory ? "/run/ryra-auth-test",
@@ -10,21 +9,13 @@
 { lib, ... }:
 let
   file = name: "${credentialDirectory}/${name}";
-  gatedUnits = [ "lldap" "authelia-main" "nextcloud-setup" "nextcloud-oidc" "linkding-setup" "linkding-oidc" ];
+  gatedUnits = [ "lldap" "authelia-main" "linkding-setup" "linkding-oidc" ];
 in {
   imports = [ (import ../lib/services-module.nix {
     registries.ryra.ryraServices = {
-      nextcloud = import ../services/nextcloud;
       linkding = import ../services/linkding;
     };
     services = {
-      "ryra/nextcloud" = {
-        web.externalUrl = nextcloudUrl;
-        settings.adminPasswordFile = file "nextcloud-adminpass";
-        auth.mode = "oidc";
-        auth.consentMode = "explicit";
-        auth.authorizationPolicy = "service_users";
-      };
       "ryra/linkding" = {
         web.externalUrl = linkdingUrl;
         settings.environmentFile = file "linkding-admin.env";
@@ -63,7 +54,7 @@ in {
       ldapJwtSecretFile = file "lldap-jwt";
       ldapKeySeedEnvironmentFile = file "lldap.env";
     };
-    clientSecrets = lib.genAttrs [ "nextcloud" "linkding" ] (name: {
+    clientSecrets = lib.genAttrs [ "linkding" ] (name: {
       clientSecretFile = file "${name}-oidc";
       secretHashFile = file "${name}-oidc-hash";
     });

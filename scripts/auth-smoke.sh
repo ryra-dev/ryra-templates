@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ $# != 5 ]]; then
-  echo 'Usage: bash scripts/auth-smoke.sh ISSUER APP_URL nextcloud|linkding|grafana|forgejo CREDENTIALS_JSON EXPECTED_USER' >&2
+  echo 'Usage: bash scripts/auth-smoke.sh ISSUER APP_URL linkding|grafana|forgejo CREDENTIALS_JSON EXPECTED_USER' >&2
   exit 2
 fi
 issuer=${1%/}
@@ -9,7 +9,7 @@ app=${2%/}
 kind=$3
 credentials=$4
 expected_user=$5
-case "$kind" in nextcloud|linkding|grafana|forgejo) ;; *) echo 'Unsupported auth smoke service.' >&2; exit 2 ;; esac
+case "$kind" in linkding|grafana|forgejo) ;; *) echo 'Unsupported auth smoke service.' >&2; exit 2 ;; esac
 [[ "$issuer" == https://* && "$app" == https://* ]] || { echo 'Auth smoke requires stable HTTPS origins.' >&2; exit 2; }
 umask 077
 scratch=$(mktemp -d)
@@ -17,20 +17,6 @@ phase='provider discovery'
 cleanup() {
   smoke_status=$?
   if [[ "$smoke_status" != 0 ]]; then echo "Auth smoke failed during $phase." >&2; fi
-  if [[ "$smoke_status" != 0 && -f "$scratch/approved" ]]; then
-    grep -oE 'CSRF check failed|Password confirmation required|State token missing|State token does not match|Your login token is invalid or has expired' "$scratch/approved" >&2 || true
-  fi
-  if [[ -f "$scratch/dav-auth" && -f "$scratch/canary-url" ]]; then
-    curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 30 \
-      --header "@$scratch/dav-auth" --config "$scratch/canary-url" --request DELETE --output /dev/null \
-      || echo 'Failed to clean up the DAV smoke canary.' >&2
-  fi
-  if [[ -f "$scratch/dav-auth" ]]; then
-    curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 30 \
-      --header "@$scratch/dav-auth" --header 'OCS-APIRequest: true' --request DELETE \
-      "$app/ocs/v2.php/core/apppassword" --output /dev/null \
-      || echo 'Failed to revoke the login-v2 smoke app password.' >&2
-  fi
   if [[ -f "$scratch/bookmark-id" && -f "$scratch/linkding-auth" ]]; then
     client_fetch --header "@$scratch/linkding-auth" --request DELETE \
       "$app/api/bookmarks/$(cat "$scratch/bookmark-id")/" --output /dev/null \
@@ -88,10 +74,6 @@ authorize() {
     --write-out '%{url_effective}' > "$scratch/final-url" || return 1
   jq -eR --arg app "$app" 'startswith($app + "/")' "$scratch/final-url" >/dev/null
 }
-initial_state() {
-  sed -n "s/.*id=\"initial-state-core-$1\" value=\"\([^\"]*\)\".*/\1/p" "$2" \
-    | jq --raw-input '@base64d | fromjson'
-}
 fetch "$issuer/.well-known/openid-configuration" > "$scratch/discovery"
 jq -e --arg issuer "$issuer" '.issuer == $issuer' "$scratch/discovery" >/dev/null
 phase='first-factor authentication'
@@ -129,81 +111,6 @@ case "$kind" in
     phase='Grafana anonymous access denial'
     status=$(client_fetch --output /dev/null --write-out '%{http_code}' "$app/api/user" || true)
     [[ "$status" == 401 ]] || { echo 'Anonymous Grafana user API did not return 401.' >&2; exit 1; }
-    ;;
-  nextcloud)
-    phase='Nextcloud login page'
-    fetch --location "$app/login" > "$scratch/login-page"
-    initial_logins=$(sed -n 's/.*id="initial-state-core-alternativeLogins" value="\([^"]*\)".*/\1/p' "$scratch/login-page")
-    login_path=$(printf '%s' "$initial_logins" | jq --raw-input --raw-output '
-      @base64d | fromjson | map(.href | select(test("^/(index.php/)?apps/user_oidc/login/[0-9]+$"))) | first // empty')
-    [[ -n "$login_path" ]] || { echo 'Nextcloud login page has no native OIDC login link.' >&2; exit 1; }
-    phase='Nextcloud OAuth authorization and callback'
-    if ! authorize "$app$login_path"; then
-      printf 'Nextcloud OAuth final endpoint: ' >&2
-      sed -E 's/[?#].*$//' "$scratch/final-url" >&2
-      exit 1
-    fi
-    phase='Nextcloud identity verification'
-    fetch --header 'OCS-APIRequest: true' "$app/ocs/v2.php/cloud/user?format=json" > "$scratch/profile"
-    jq -e --arg user "$expected_user" '.ocs.meta.statuscode == 200 and .ocs.data.id == $user' "$scratch/profile" >/dev/null
-    status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-      --proto '=https' --connect-timeout 10 --max-time 30 "$app/remote.php/dav/")
-    [[ "$status" == 401 ]] || { echo 'Anonymous DAV did not return 401.' >&2; exit 1; }
-
-    phase='login-v2 initiation'
-    client_fetch --request POST --header 'User-Agent: Ryra auth smoke' "$app/login/v2" > "$scratch/flow"
-    jq -e --arg app "$app" '.login | startswith($app + "/")' "$scratch/flow" >/dev/null
-    jq -r '"url = " + (.login | tojson)' "$scratch/flow" > "$scratch/flow-url"
-    phase='login-v2 browser landing'
-    fetch --location --config "$scratch/flow-url" > "$scratch/flow-page"
-    initial_state loginFlowAuth "$scratch/flow-page" > "$scratch/flow-auth"
-    jq -e --arg app "$app" '.loginRedirectUrl | startswith($app + "/")' "$scratch/flow-auth" >/dev/null
-    jq -r '"url = " + (.loginRedirectUrl | tojson)' "$scratch/flow-auth" > "$scratch/grant-url"
-    phase='login-v2 grant page'
-    fetch --location --config "$scratch/grant-url" > "$scratch/grant-page"
-    initial_state loginFlowGrant "$scratch/grant-page" > "$scratch/grant"
-    jq -e --arg app "$app" --arg user "$expected_user" \
-      '.userId == $user and (.actionUrl | startswith($app + "/"))' "$scratch/grant" >/dev/null
-    jq -r '"url = " + (.actionUrl | tojson)' "$scratch/grant" > "$scratch/grant-url"
-    jq -j '"stateToken=" + (.stateToken | @uri)' "$scratch/grant" > "$scratch/grant-body"
-    sed -n 's/.*data-requesttoken="\([^"]*\)".*/requesttoken: \1/p' "$scratch/grant-page" > "$scratch/csrf-header"
-    [[ -s "$scratch/csrf-header" ]] || { echo 'Login-v2 grant page has no CSRF token.' >&2; exit 1; }
-    phase='login-v2 browser approval'
-    fetch --header "@$scratch/csrf-header" --header "Origin: $app" \
-      --data-binary "@$scratch/grant-body" --config "$scratch/grant-url" > "$scratch/approved"
-    jq -e --arg app "$app" '.poll.endpoint | startswith($app + "/")' "$scratch/flow" >/dev/null
-    jq -r '"url = " + (.poll.endpoint | tojson)' "$scratch/flow" > "$scratch/poll-url"
-    jq -j '"token=" + (.poll.token | @uri)' "$scratch/flow" > "$scratch/poll-body"
-    phase='login-v2 credential poll'
-    client_fetch --data-binary "@$scratch/poll-body" --config "$scratch/poll-url" > "$scratch/app-password"
-    jq -e --arg app "$app" --arg user "$expected_user" \
-      '.server == $app and .loginName == $user and (.appPassword | type == "string" and length > 0)' "$scratch/app-password" >/dev/null
-    jq -r '"Authorization: Basic " + ((.loginName + ":" + .appPassword) | @base64)' "$scratch/app-password" > "$scratch/dav-auth"
-    user_path=$(printf '%s' "$expected_user" | jq --raw-input --raw-output '@uri')
-    for collection in "files/$user_path" "calendars/$user_path" "addressbooks/users/$user_path"; do
-      phase="DAV collection $collection"
-      status=$(curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 60 \
-        --header "@$scratch/dav-auth" --header 'Depth: 0' --request PROPFIND \
-        --output "$scratch/dav-response" --write-out '%{http_code}' "$app/remote.php/dav/$collection/")
-      [[ "$status" == 207 ]] || { echo 'Authenticated DAV collection did not return 207.' >&2; exit 1; }
-    done
-    phase='DAV write/read/delete'
-    canary="ryra-auth-smoke-$(basename "$scratch").txt"
-    printf 'url = "%s/remote.php/dav/files/%s/%s"\n' "$app" "$user_path" "$canary" > "$scratch/canary-url"
-    printf 'Ryra native login-v2 DAV smoke\n' > "$scratch/canary"
-    curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 60 \
-      --header "@$scratch/dav-auth" --header 'If-None-Match: *' --config "$scratch/canary-url" \
-      --upload-file "$scratch/canary" --output /dev/null
-    curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 60 \
-      --header "@$scratch/dav-auth" --config "$scratch/canary-url" --output "$scratch/canary-read"
-    cmp "$scratch/canary" "$scratch/canary-read"
-    curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 60 \
-      --header "@$scratch/dav-auth" --config "$scratch/canary-url" --request DELETE --output /dev/null
-    rm "$scratch/canary-url"
-    curl --silent --show-error --fail --proto '=https' --connect-timeout 10 --max-time 60 \
-      --header "@$scratch/dav-auth" --header 'OCS-APIRequest: true' --request DELETE \
-      "$app/ocs/v2.php/core/apppassword" --output /dev/null
-    rm "$scratch/dav-auth"
     ;;
   linkding)
     phase='Linkding OIDC login and profile'
@@ -260,8 +167,6 @@ if [[ "$kind" == forgejo ]]; then
   echo 'Forgejo OIDC identity, ordinary account and anonymous API denial passed.'
 elif [[ "$kind" == grafana ]]; then
   echo 'Grafana OIDC identity, Viewer role, no server administration and anonymous API denial passed.'
-elif [[ "$kind" == nextcloud ]]; then
-  echo 'Nextcloud OIDC identity, native login-v2 approval, WebDAV/CalDAV/CardDAV 207 and DAV write/read/delete passed; smoke app password revoked.'
 else
   echo 'Linkding OIDC session and native token API create/read/delete passed; revoked token returned 401. Confirm identity mapping in the service database.'
 fi

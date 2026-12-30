@@ -220,7 +220,7 @@ in {
         firstAccount = lib.mkOption {
           type = lib.types.nullOr (lib.types.attrsOf lib.types.str);
           default = null;
-          example = { user = "admin"; secret = "nextcloud-adminpass"; };
+          example = { user = "admin"; secret = "grafana-adminpass"; };
           description = "The account made with the app and the key of its password among the machine's secrets, for Ryra to show. Null when people sign in another way.";
         };
         people = lib.mkOption {

@@ -23,10 +23,6 @@
     frontDoor = 802;
     backend = 812;
   };
-  nextcloud = {
-    # The backend is a php-fpm unix socket, which no login can take, so there is no port.
-    frontDoor = 803;
-  };
   forgejo = {
     frontDoor = 804;
     backend = 813;

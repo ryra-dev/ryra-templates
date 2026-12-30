@@ -18,13 +18,13 @@ export RYRA_HOSTING_TEMPLATES
 RYRA_HOSTING_TEMPLATES=$(cd "$(dirname "$0")/../.." && pwd)
 export RYRA_HOSTING_SOURCE="${1:-}"
 export RYRA_HOSTING_MANAGED="${2:-}"
-[[ -z "$RYRA_HOSTING_MANAGED" || "$RYRA_HOSTING_MANAGED" == managed || "$RYRA_HOSTING_MANAGED" == cron ]] || { echo 'Unknown hosting fixture.' >&2; exit 2; }
+[[ -z "$RYRA_HOSTING_MANAGED" || "$RYRA_HOSTING_MANAGED" == managed ]] || { echo 'Unknown hosting fixture.' >&2; exit 2; }
 work=$(mktemp -d /var/tmp/ryra-hosting.XXXXXX)
 runner=
 guest=()
 cleanup() {
   if [[ "$?" != 0 && ${#guest[@]} != 0 ]]; then
-    "${guest[@]}" -n 'systemctl show ryra-auth-credentials ryra-auth-bootstrap authelia-main lldap grafana nextcloud-oidc linkding-oidc acme-order-renew-apps.example.test -p Id -p ActiveState -p SubState -p Result -p ExecMainStatus; journalctl --no-pager -n 70 -u ryra-auth-credentials -u ryra-auth-bootstrap -u authelia-main -u lldap -u grafana -u nextcloud-oidc -u linkding-oidc; journalctl --no-pager -n 35 -u acme-order-renew-apps.example.test' \
+    "${guest[@]}" -n 'systemctl show ryra-auth-credentials ryra-auth-bootstrap authelia-main lldap grafana linkding-oidc acme-order-renew-apps.example.test -p Id -p ActiveState -p SubState -p Result -p ExecMainStatus; journalctl --no-pager -n 70 -u ryra-auth-credentials -u ryra-auth-bootstrap -u authelia-main -u lldap -u grafana -u linkding-oidc; journalctl --no-pager -n 35 -u acme-order-renew-apps.example.test' \
       | sed -E 's/authelia_at_[a-zA-Z0-9._-]+/[redacted access token]/g' >&2 || true
   fi
   if [[ -n "$runner" ]]; then
@@ -50,10 +50,10 @@ cat > "$work/secrets-plain.yaml" <<'SECRETS'
 linkding-admin: |
   LD_SUPERUSER_NAME=hosting-check
   LD_SUPERUSER_PASSWORD=only-for-this-disposable-guest
-nextcloud-adminpass: only-for-this-disposable-guest
 grafana-secret-key: only-for-this-disposable-guest-encryption-key
 restic-linkding: only-for-this-disposable-guest
-restic-nextcloud: only-for-this-disposable-guest
+forgejo-adminpass: only-for-this-disposable-guest
+restic-forgejo: only-for-this-disposable-guest
 restic-grafana: only-for-this-disposable-guest
 authelia-admin: |
   INITIAL_USERNAME=hosting-person
@@ -72,7 +72,6 @@ nix "${nix_args[@]}" build --impure --out-link "$work/vm" --expr '
   import (builtins.getEnv "RYRA_HOSTING_TEMPLATES" + "/tests/hosting/vm.nix") {
     secretsDirectory = builtins.getEnv "RYRA_HOSTING_KEYS";
     managedAuth = builtins.getEnv "RYRA_HOSTING_MANAGED" == "managed";
-    cronOrdering = builtins.getEnv "RYRA_HOSTING_MANAGED" == "cron";
     serviceSource = let source = builtins.getEnv "RYRA_HOSTING_SOURCE";
       in if source == "" then null else source;
   }'
@@ -90,8 +89,6 @@ done
 if [[ "$ready" != true ]]; then cat "$work/ready.log" >&2; tail -40 "$work/console.log" >&2; exit 1; fi
 if [[ "$RYRA_HOSTING_MANAGED" == managed ]]; then
   "${guest[@]}" bash -s < "$RYRA_HOSTING_TEMPLATES/tests/hosting/managed-check.sh"
-elif [[ "$RYRA_HOSTING_MANAGED" == cron ]]; then
-  "${guest[@]}" bash -s -- cron-firstinstall < "$RYRA_HOSTING_TEMPLATES/tests/hosting/check.sh"
 else
   "${guest[@]}" bash -s < "$RYRA_HOSTING_TEMPLATES/tests/hosting/check.sh"
 fi
@@ -106,10 +103,7 @@ done
 [[ "$ready" == true ]] || { cat "$work/ready.log" >&2; exit 1; }
 if [[ "$RYRA_HOSTING_MANAGED" == managed ]]; then
   "${guest[@]}" bash -s -- coldboot < "$RYRA_HOSTING_TEMPLATES/tests/hosting/managed-check.sh"
-elif [[ "$RYRA_HOSTING_MANAGED" == cron ]]; then
-  "${guest[@]}" bash -s -- cron-firstinstall < "$RYRA_HOSTING_TEMPLATES/tests/hosting/check.sh"
 else
-  "${guest[@]}" bash -s -- cron-coldboot < "$RYRA_HOSTING_TEMPLATES/tests/hosting/check.sh"
-  "${guest[@]}" -n "curl -fsS --user 'admin:only-for-this-disposable-guest' http://127.0.0.1:8082/remote.php/dav/files/admin/hosting-check.txt" | grep -qx 'Ryra VM persistence check'
-  echo 'Cold boot and restored file persistence: passed'
+  test "$("${guest[@]}" -n sqlite3 -readonly /var/lib/linkding/db.sqlite3 "'SELECT value FROM ryra_backup_canary;'")" = before-backup
+  echo 'Cold boot and restored data persistence: passed'
 fi

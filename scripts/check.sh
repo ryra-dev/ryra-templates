@@ -23,6 +23,13 @@ run() {
 tools() { nix shell --inputs-from . nixpkgs#jq nixpkgs#python3 nixpkgs#rustc nixpkgs#gcc nixpkgs#openssl nixpkgs#bun --command "$@"; }
 evaluate() { nix eval --impure --json "$@" >/dev/null; }
 validate() { nix eval --json .#validate | tools jq -e '. == []' >/dev/null; }
+# A server with an app Ryra has stopped offering is told so before anything is built for it.
+retired() {
+  local said
+  if said=$(nix eval --impure --raw --file tests/retired.nix 2>&1); then echo 'It was evaluated without the app.'; return 1; fi
+  echo "$said"
+  grep -q 'Ryra no longer has Nextcloud' <<< "$said"
+}
 rust() {
   local out status
   out=$(mktemp -d)
@@ -51,6 +58,7 @@ checks() {
   for file in check_access check_shared_folders check_templates; do
     run "$file" tools python3 "tests/$file.py"
   done
+  run retired retired
   run unittest tools env PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
   run adapters adapters
   run desktop-control rust tests/control.rs

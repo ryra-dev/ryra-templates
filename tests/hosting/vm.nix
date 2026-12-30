@@ -1,4 +1,4 @@
-{ serviceSource ? null, secretsDirectory, managedAuth ? false, cronOrdering ? false }:
+{ serviceSource ? null, secretsDirectory, managedAuth ? false }:
 let
   templates = builtins.getFlake ("path:" + toString ../..);
   services = if serviceSource == null then templates else builtins.getFlake serviceSource;
@@ -10,7 +10,7 @@ let
     inputs.ryra-template = services;
     modules = [
       ({ lib, ... }: {
-        systemd.services = lib.genAttrs [ "grafana" "authelia-main" "linkding" "linkding-setup" "linkding-background-tasks" "nextcloud-oidc" "phpfpm-nextcloud" ] (_: lib.mkIf managedAuth {
+        systemd.services = lib.genAttrs [ "grafana" "authelia-main" "linkding" "linkding-setup" "linkding-background-tasks" "forgejo" ] (_: lib.mkIf managedAuth {
           after = [ "pebble-trust.service" ];
           requires = [ "pebble-trust.service" ];
           environment = {
@@ -22,12 +22,6 @@ let
       (nixpkgs + "/nixos/modules/virtualisation/qemu-vm.nix")
       ({ config, lib, pkgs, ... }: {
         system.stateVersion = lib.mkForce "26.05";
-        systemd.services.nextcloud-setup = lib.mkIf cronOrdering {
-          wantedBy = lib.mkForce [];
-          preStart = "${pkgs.coreutils}/bin/sleep 5";
-        };
-        sops.secrets.nextcloud-adminpass.restartUnits = lib.mkIf cronOrdering (lib.mkForce []);
-        systemd.timers.nextcloud-cron.timerConfig.OnBootSec = lib.mkIf cronOrdering (lib.mkForce "0");
         virtualisation = {
           memorySize = 3072;
           cores = 2;
@@ -40,12 +34,11 @@ let
           sharedDirectories.keys = { source = secretsDirectory; target = "/run/testkeys"; };
         };
         boot.loader.grub.enable = lib.mkForce false;
-        services.restic.backups.nextcloud = {
-          repository = lib.mkForce "/srv/backups/nextcloud";
+        services.restic.backups.forgejo = {
+          repository = lib.mkForce "/srv/backups/forgejo";
           environmentFile = lib.mkForce null;
         };
         services.restic.backups.grafana.repository = lib.mkForce "/srv/backups/grafana";
-        systemd.tmpfiles.rules = [ "d /srv/backups/nextcloud 0750 nextcloud root - -" ];
         ryra.services.backup.requests.linkding.beforeRestore = lib.mkAfter [ ''
           if [[ -p /run/ryra-backup-overlap/restore-ready ]]; then
             printf 'ready\n' > /run/ryra-backup-overlap/restore-ready
@@ -114,10 +107,6 @@ let
           '';
         };
         environment.etc."ssl/certs/ca-certificates.crt".source = lib.mkForce "/var/lib/pebble-trust/bundle.pem";
-        services.nextcloud.phpOptions = lib.mkIf managedAuth {
-          "openssl.cafile" = lib.mkForce "/var/lib/pebble-trust/bundle.pem";
-          "curl.cainfo" = "/var/lib/pebble-trust/bundle.pem";
-        };
         services.authelia.instances.main.settings.log.level = lib.mkIf managedAuth (lib.mkForce "info");
         systemd.services.nginx.after = [ "pebble-trust.service" ];
         environment.systemPackages = [ pkgs.curl pkgs.openssl pkgs.jq pkgs.socat pkgs.openldap pkgs.sqlite ];
@@ -138,15 +127,15 @@ let
 
         specialisation.customAuth = lib.mkIf managedAuth { configuration = {
           # The fixture provider registers the client; the app consumes only an external result.
-          ryra.nextcloud.auth.result = lib.mkForce {
-            inherit (config.ryra.nextcloud.auth.result) issuerUrl clientId;
-            clientSecretFile = "/run/ryra-nextcloud-custom-oidc";
+          ryra.forgejo.auth.result = lib.mkForce {
+            inherit (config.ryra.forgejo.auth.result) issuerUrl clientId;
+            clientSecretFile = "/run/ryra-forgejo-custom-oidc";
           };
         }; };
 
         specialisation.ownAuth = lib.mkIf managedAuth { configuration = {
           ryra.services.auth.modes = {
-            nextcloud = lib.mkForce "none";
+            forgejo = lib.mkForce "none";
             grafana = lib.mkForce "none";
           };
           ryra.services.auth.requests = lib.mkForce {
@@ -156,7 +145,7 @@ let
 
         specialisation.privateHttps = lib.mkIf (!managedAuth) { configuration = {
           ryra.services.web = {
-            nextcloud = { privateHttps = true; externalUrl = "https://apps.example.test:8443"; };
+            forgejo = { privateHttps = true; externalUrl = "https://apps.example.test:8443"; };
             grafana = { privateHttps = true; externalUrl = "https://apps.example.test:8444"; };
           };
           security.acme.certs."apps.example.test" = {

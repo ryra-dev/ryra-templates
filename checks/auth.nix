@@ -25,10 +25,6 @@ assert lib.assertMsg (builtins.all (name:
 ) (builtins.attrNames selected)) "An OIDC app has missing registration, runtime secrets, canonical callbacks or private loopback listeners.";
 assert lib.assertMsg (c.services.lldap.settings.ldap_host == "127.0.0.1" && c.services.lldap.settings.http_host == "127.0.0.1") "The directory must remain on loopback.";
 assert lib.assertMsg (c.systemd.services.lldap.serviceConfig.WorkingDirectory == provider.lldapStatePath) "The directory working directory must match its configured persistent storage.";
-assert lib.assertMsg (!(selected ? nextcloud) ||
-  (c.services.nextcloud.extraApps ? user_oidc && lib.hasInfix "--clientsecret-file=" c.systemd.services.nextcloud-oidc.script
-   && requests.nextcloud.tokenEndpointAuthMethod == "client_secret_post"
-   && c.services.nextcloud.settings.user_oidc.use_pkce)) "Nextcloud must install user_oidc, load its client secret from a runtime file, use PKCE and register its supported POST token authentication method.";
 assert lib.assertMsg (!(selected ? linkding) ||
   (c.services.linkding.settings.LD_ENABLE_OIDC == "True"
    && !(c.services.linkding.settings ? OIDC_RP_CLIENT_SECRET)

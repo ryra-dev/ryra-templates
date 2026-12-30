@@ -37,7 +37,7 @@ let
     ];
   };
   system = makeSystem {
-    "ryra/nextcloud".web = { access = "tailnet"; domain = "apps.example.ts.net"; };
+    "ryra/forgejo".web = { access = "tailnet"; domain = "apps.example.ts.net"; };
     "ryra/grafana".web = { access = "tailnet"; domain = "apps.example.ts.net"; };
   };
   c = system.config;
@@ -45,9 +45,9 @@ let
   refused = module: builtins.any (a: !a.assertion) (system.extendModules { modules = [ module ]; }).config.assertions;
   namedSystem = system.extendModules { modules = [ {
     ryra.services.web = {
-      nextcloud = {
+      forgejo = {
         access = lib.mkOverride 60 "tailnet_service";
-        domain = lib.mkOverride 60 "files.example.ts.net";
+        domain = lib.mkOverride 60 "code.example.ts.net";
         hostTags = [ "tag:ryra" ];
       };
       grafana = {
@@ -71,7 +71,7 @@ let
     };
   } ]; }).config;
   gatewaySystem = system.extendModules { modules = [ {
-    ryra.services.web = lib.genAttrs [ "nextcloud" "grafana" ] (name: {
+    ryra.services.web = lib.genAttrs [ "forgejo" "grafana" ] (name: {
       access = lib.mkOverride 60 "gateway";
       provider = "fixture/gateway";
       domain = lib.mkOverride 60 "${name}.example.com";
@@ -84,7 +84,7 @@ let
   gatewayFailures = map (a: a.message) (builtins.filter (a: !a.assertion) g.assertions);
   refusedGateway = module: builtins.any (a: !a.assertion) (gatewaySystem.extendModules { modules = [ module ]; }).config.assertions;
   directSystem = access: certificate: system.extendModules { modules = [ {
-    ryra.services.web = lib.genAttrs [ "nextcloud" "grafana" ] (name: {
+    ryra.services.web = lib.genAttrs [ "forgejo" "grafana" ] (name: {
       access = lib.mkOverride 60 access;
       domain = lib.mkOverride 60 "${name}.example.com";
       privateHttps = access == "private";
@@ -109,7 +109,7 @@ let
     modules = [ { ryra.services.web.grafana.certificate = certificate; } ];
   }).config.assertions;
   switched = (gatewaySystem.extendModules { modules = [ {
-    ryra.services.web = lib.genAttrs [ "nextcloud" "grafana" ] (_: {
+    ryra.services.web = lib.genAttrs [ "forgejo" "grafana" ] (_: {
       access = lib.mkForce "private";
       provider = lib.mkForce null;
       domain = lib.mkForce null;
@@ -146,11 +146,6 @@ let
             proxyPass = "http://unix:@work@/upstream.sock";
           };
         }) proxyHosts // {
-          "nextcloud.example.com" = {
-            listen = [ { addr = "unix:@work@/nextcloud.sock"; port = null; } ];
-            inherit (g.services.nginx.virtualHosts."nextcloud.example.com") extraConfig;
-            locations."/remote" = g.services.nginx.virtualHosts."nextcloud.example.com".locations."/remote";
-          };
           upstream = {
             listen = [ { addr = "unix:@work@/upstream.sock"; port = null; } ];
             locations."/".return = ''200 "$http_host|$http_x_forwarded_proto|$http_x_forwarded_host|$http_upgrade"'';
@@ -192,13 +187,10 @@ else if httpCheck then pkgs.runCommand "ryra-gateway-http-check" {
   done
   test "$(curl --fail --silent --show-error --max-time 5 --unix-socket private.sock \
     -H 'X-Forwarded-Proto: https' http://private.example.com/)" = 'private.example.com|http|private.example.com|'
-  test "$(curl --silent --show-error --max-time 5 --unix-socket nextcloud.sock \
-    -H 'X-Forwarded-Proto: https' --output /dev/null --write-out '%{http_code} %header{location}' \
-    'http://nextcloud.example.com/remote/path?x=1')" = '301 /remote.php/remote/path?x=1'
   touch "$out"
 '' else
 assert lib.assertMsg (failures == []) (lib.concatStringsSep "\n" failures);
-assert c.ryra.services.web.nextcloud.url == "https://apps.example.ts.net:${toString ports.nextcloud.frontDoor}";
+assert c.ryra.services.web.forgejo.url == "https://apps.example.ts.net:${toString ports.forgejo.frontDoor}";
 assert c.ryra.services.web.grafana.url == "https://apps.example.ts.net:${toString ports.grafana.frontDoor}";
 assert builtins.all (name:
   builtins.all (listen: listen.addr == "127.0.0.1" && !listen.ssl)
@@ -206,28 +198,28 @@ assert builtins.all (name:
   lib.hasInfix "--bg=false" c.systemd.services."ryra-serve-${name}".script &&
   !(lib.hasInfix "funnel" c.systemd.services."ryra-serve-${name}".script) &&
   c.systemd.services."ryra-serve-${name}".serviceConfig.Restart == "always"
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert builtins.sort builtins.lessThan c.networking.firewall.interfaces.tailscale0.allowedTCPPorts
-  == builtins.sort builtins.lessThan [ ports.nextcloud.frontDoor ports.grafana.frontDoor ];
+  == builtins.sort builtins.lessThan [ ports.forgejo.frontDoor ports.grafana.frontDoor ];
 assert c.networking.firewall.allowedTCPPorts == [];
 assert c.security.acme.certs == {};
-assert builtins.elem "apps.example.ts.net:${toString ports.nextcloud.frontDoor}" c.services.nextcloud.settings.trusted_domains;
+assert c.services.forgejo.settings.server.ROOT_URL == "https://apps.example.ts.net:${toString ports.forgejo.frontDoor}/";
 assert refused { services.tailscale.enable = lib.mkForce false; };
 assert refused { ryra.services.web.grafana.domain = lib.mkForce "apps.example.com"; };
 assert refused { ryra.services.web.grafana.privateHttps = true; };
 assert c.services.restic.backups == {};
-assert !(c.sops.secrets ? restic-nextcloud);
+assert !(c.sops.secrets ? restic-forgejo);
 assert !(c.sops.secrets ? restic-grafana);
-assert !(c.systemd.services ? restic-backups-nextcloud);
+assert !(c.systemd.services ? restic-backups-forgejo);
 assert !(c.systemd.services ? restic-backups-grafana);
-assert c.ryra.nextcloud.backup.result.backupService == null;
+assert c.ryra.forgejo.backup.result.backupService == null;
 assert c.ryra.grafana.backup.result.restoreScript == null;
 assert lib.assertMsg (namedFailures == []) (lib.concatStringsSep "\n" namedFailures);
-assert n.ryra.services.web.nextcloud.url == "https://files.example.ts.net";
+assert n.ryra.services.web.forgejo.url == "https://code.example.ts.net";
 assert n.ryra.services.web.grafana.url == "https://metrics.example.ts.net";
-assert n.ryra.services.web.nextcloud.port == ports.nextcloud.frontDoor;
+assert n.ryra.services.web.forgejo.port == ports.forgejo.frontDoor;
 assert n.ryra.services.web.grafana.port == ports.grafana.frontDoor;
-assert n.ryra.services.web.nextcloud.audience == "machine_users";
+assert n.ryra.services.web.forgejo.audience == "machine_users";
 assert n.ryra.services.web.grafana.audience == "tailnet_members";
 assert builtins.all (name:
   let unit = n.systemd.services."ryra-serve-${name}";
@@ -258,26 +250,26 @@ assert builtins.all (name:
   builtins.elem "multi-user.target" unit.wantedBy &&
   builtins.all (dependency: builtins.elem dependency unit.after && builtins.elem dependency unit.partOf &&
     builtins.elem dependency unit.wantedBy) [ "tailscaled.service" "nginx.service" ]
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert n.networking.firewall.interfaces.tailscale0.allowedTCPPorts == [];
 assert n.networking.firewall.allowedTCPPorts == [];
 assert n.security.acme.certs == {};
-assert builtins.elem "files.example.ts.net" n.services.nextcloud.settings.trusted_domains;
+assert n.services.forgejo.settings.server.ROOT_URL == "https://code.example.ts.net/";
 assert n.services.grafana.settings.server.root_url == "https://metrics.example.ts.net/";
 assert builtins.attrNames n.sops.secrets == builtins.attrNames c.sops.secrets;
 assert mixed.networking.firewall.interfaces.tailscale0.allowedTCPPorts == [ ports.grafana.frontDoor ];
 assert mixed.ryra.services.web.grafana.url == "https://apps.example.ts.net:${toString ports.grafana.frontDoor}";
-assert mixed.ryra.services.web.nextcloud.url == "https://files.example.ts.net";
+assert mixed.ryra.services.web.forgejo.url == "https://code.example.ts.net";
 assert !(removed.systemd.services ? ryra-serve-grafana);
-assert removed.systemd.services ? ryra-serve-nextcloud;
+assert removed.systemd.services ? ryra-serve-forgejo;
 assert refusedNamed { services.tailscale.enable = lib.mkForce false; };
 assert refusedNamed { ryra.services.web.grafana.domain = lib.mkForce "metrics.example.com"; };
-assert refusedNamed { ryra.services.web.grafana.domain = lib.mkForce "files.example.ts.net"; };
+assert refusedNamed { ryra.services.web.grafana.domain = lib.mkForce "code.example.ts.net"; };
 assert refusedNamed { ryra.services.web.grafana.hostTags = lib.mkForce []; };
 assert refusedNamed { ryra.services.web.grafana.hostTags = lib.mkForce [ "ryra" ]; };
 assert refusedNamed { ryra.services.web.grafana.externalUrl = "https://metrics.example.ts.net:${toString ports.grafana.frontDoor}"; };
 assert refusedNamed { ryra.services.web.grafana.privateHttps = true; };
-assert refusedNamed { ryra.services.web.grafana.port = ports.nextcloud.frontDoor; };
+assert refusedNamed { ryra.services.web.grafana.port = ports.forgejo.frontDoor; };
 assert lib.assertMsg (gatewayFailures == []) (lib.concatStringsSep "\n" gatewayFailures);
 assert builtins.all (name:
   g.ryra.services.web.${name}.url == "https://${name}.example.com" &&
@@ -285,10 +277,10 @@ assert builtins.all (name:
   builtins.all (listen: listen.addr == "127.0.0.1" && listen.port == g.ryra.services.web.${name}.port && !listen.ssl)
     g.services.nginx.virtualHosts."${name}.example.com".listen &&
   !(g.systemd.services ? "ryra-serve-${name}")
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert g.networking.firewall.allowedTCPPorts == [];
 assert g.security.acme.certs == {};
-assert builtins.elem "nextcloud.example.com" g.services.nextcloud.settings.trusted_domains;
+assert g.services.forgejo.settings.server.ROOT_URL == "https://forgejo.example.com/";
 assert g.services.grafana.settings.server.root_url == "https://grafana.example.com/";
 assert !g.services.nginx.virtualHosts."grafana.example.com".locations."/".recommendedProxySettings;
 assert c.services.nginx.virtualHosts."grafana.localhost".locations."/".recommendedProxySettings;
@@ -299,15 +291,15 @@ assert builtins.all (name:
     builtins.length (lib.splitString "proxy_set_header Host ${name}.example.com;" location.extraConfig) == 2
 ) [ "authelia" "linkding" ];
 assert g.ryra.services.state == c.ryra.services.state;
-assert g.services.nextcloud.home == c.services.nextcloud.home;
+assert g.services.forgejo.stateDir == c.services.forgejo.stateDir;
 assert g.services.grafana.dataDir == c.services.grafana.dataDir;
 assert refusedGateway { ryra.services.web.grafana.provider = lib.mkForce null; };
 assert refusedGateway { ryra.services.web.grafana.provider = lib.mkForce "fixture/missing"; };
 assert refusedGateway { ryra.services.web.grafana.provider = lib.mkForce "ryra/grafana"; };
 assert refusedGateway { ryra.services.web.grafana.domain = lib.mkForce null; };
 assert refusedGateway { ryra.services.web.grafana.domain = lib.mkForce "http://metrics.example.com"; };
-assert refusedGateway { ryra.services.web.grafana.domain = lib.mkForce "nextcloud.example.com"; };
-assert refusedGateway { ryra.services.web.grafana.port = ports.nextcloud.frontDoor; };
+assert refusedGateway { ryra.services.web.grafana.domain = lib.mkForce "forgejo.example.com"; };
+assert refusedGateway { ryra.services.web.grafana.port = ports.forgejo.frontDoor; };
 assert refusedGateway { ryra.services.web.grafana.port = 443; };
 assert refusedGateway { ryra.services.web.grafana.privateHttps = true; };
 assert refusedGateway { ryra.services.web.grafana.externalUrl = "https://elsewhere.example.com"; };
@@ -333,16 +325,16 @@ assert builtins.all (name:
   d.security.acme.certs."${name}.example.com".webroot == null &&
   d.security.acme.certs."${name}.example.com".group == d.services.nginx.group &&
   d.security.acme.certs."${name}.example.com".reloadServices == [ "nginx.service" ]
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert d.networking.firewall.allowedTCPPorts == [ 443 ];
 assert h.networking.firewall.allowedTCPPorts == [];
-assert h.networking.hosts."127.0.0.1" == [ "grafana.machine.home.arpa" "nextcloud.machine.home.arpa" ];
+assert h.networking.hosts."127.0.0.1" == [ "forgejo.machine.home.arpa" "grafana.machine.home.arpa" ];
 assert h.security.acme.certs == {};
 assert builtins.all (name:
   h.services.nginx.virtualHosts."${name}.localhost".sslCertificate == "/var/lib/ryra/local-https/leaf.pem" &&
   builtins.all (listen: listen.addr == "127.0.0.1" && listen.ssl)
     h.services.nginx.virtualHosts."${name}.localhost".listen
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert h.ryra.services.state == c.ryra.services.state;
 assert builtins.elem "nginx.service" h.systemd.services.ryra-local-https.wantedBy;
 assert refusedDns { credentialsFile = lib.mkForce null; };
@@ -360,7 +352,7 @@ assert builtins.all (name:
   defaultSupplied.ryra.services.web.${name}.certificate.certificateFile == "/var/lib/ryra/certificates/${name}.example.com/fullchain.pem" &&
   defaultSupplied.ryra.services.web.${name}.certificate.keyFile == "/var/lib/ryra/certificates/${name}.example.com/key.pem" &&
   builtins.elem "d /var/lib/ryra/certificates/${name}.example.com 0750 root nginx -" defaultSupplied.systemd.tmpfiles.rules
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert builtins.all (config:
   lib.hasInfix "ryra-check-certificates" config.services.nginx.preStart &&
   lib.hasSuffix "/bin/ryra-check-certificates" (builtins.head config.systemd.services.nginx.serviceConfig.ExecReload) &&
@@ -376,13 +368,13 @@ assert builtins.all (name:
     host.useACMEHost == null && host.sslCertificate == supplied.certificateFile && host.sslCertificateKey == supplied.keyFile) &&
   switched.ryra.services.web.${name}.url == "http://127.0.0.1:${toString c.ryra.services.web.${name}.port}" &&
   switched.ryra.services.web.${name}.externalUrl == null
-) [ "nextcloud" "grafana" ];
+) [ "forgejo" "grafana" ];
 assert builtins.all (config:
   config.ryra.services.state == c.ryra.services.state &&
-  config.services.nextcloud.home == c.services.nextcloud.home &&
+  config.services.forgejo.stateDir == c.services.forgejo.stateDir &&
   config.services.grafana.dataDir == c.services.grafana.dataDir &&
   builtins.attrNames config.sops.secrets == builtins.attrNames c.sops.secrets &&
-  config.services.nextcloud.settings."overwrite.cli.url" == config.ryra.services.web.nextcloud.url &&
+  config.services.forgejo.settings.server.ROOT_URL == "${config.ryra.services.web.forgejo.url}/" &&
   config.services.grafana.settings.server.root_url == "${config.ryra.services.web.grafana.url}/"
 ) [ n g p h d s switched ];
 assert refusedSupplied { keyFile = lib.mkForce null; };

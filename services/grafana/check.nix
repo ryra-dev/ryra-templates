@@ -7,7 +7,7 @@ let
     (lib.nixosSystem {
       system = "x86_64-linux";
       modules = [ (import ../../lib/services-module.nix {
-        registries.ryra.ryraServices = { grafana = import ./.; nextcloud = import ../nextcloud; };
+        registries.ryra.ryraServices = { grafana = import ./.; forgejo = import ../forgejo; };
         services = { "ryra/grafana" = {
           settings = { adminPasswordFile = file "admin"; secretKeyFile = file "key"; } // settings;
           web = lib.optionalAttrs shared { externalUrl = "https://grafana.test.invalid"; } // web;
@@ -50,15 +50,15 @@ let
   customer = evaluate customerOptions;
   mixed = evaluate {
     shared = true;
-    others."ryra/nextcloud" = {
-      settings.adminPasswordFile = file "nextcloud-admin";
-      web.externalUrl = "https://files.customer.test";
+    others."ryra/forgejo" = {
+      settings.adminPasswordFile = file "forgejo-admin";
+      web.externalUrl = "https://code.customer.test";
       auth = {
         mode = "oidc";
         external = {
-          issuerUrl = "https://identity.customer.test/realms/files/";
-          clientId = "external-nextcloud";
-          clientSecretFile = file "external-nextcloud";
+          issuerUrl = "https://identity.customer.test/realms/code/";
+          clientId = "external-forgejo";
+          clientSecretFile = file "external-forgejo";
         };
       };
     };
@@ -68,10 +68,10 @@ in
 assert lib.assertMsg (builtins.all (c: failures c == []) [ native oidc optOut custom roles customer mixed ]) "An authentication configuration failed NixOS assertions.";
 assert builtins.attrNames mixed.ryra.services.auth.requests == [ "grafana" ];
 assert mixed.ryra.grafana.auth.result.issuerUrl == "https://auth.test.invalid";
-assert mixed.ryra.nextcloud.auth.result.issuerUrl == "https://identity.customer.test/realms/files/";
-assert lib.hasInfix "https://identity.customer.test/realms/files/.well-known/openid-configuration" mixed.systemd.services.nextcloud-oidc.script;
-assert builtins.stringLength mixed.systemd.services.nextcloud-oidc.serviceConfig.ExecStart > 0;
-assert !(builtins.elem "ryra-auth-credentials.service" mixed.systemd.services.nextcloud-oidc.requires);
+assert mixed.ryra.forgejo.auth.result.issuerUrl == "https://identity.customer.test/realms/code/";
+assert lib.hasInfix "https://identity.customer.test/realms/code/.well-known/openid-configuration" mixed.systemd.services.forgejo.preStart;
+assert builtins.stringLength mixed.systemd.services.forgejo.serviceConfig.ExecStart > 0;
+assert !(builtins.elem "ryra-auth-credentials.service" mixed.systemd.services.forgejo.requires);
 assert builtins.all (c: builtins.stringLength c.systemd.services.grafana.serviceConfig.ExecStart > 0) [ native oidc optOut custom roles ];
 assert native.ryra.services.auth.requests == {};
 assert !native.services.grafana.settings.auth.disable_login_form;

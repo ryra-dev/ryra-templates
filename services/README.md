@@ -1,7 +1,7 @@
 # Services and connections
 
 Services for Ryra, including external accounts and applications you can deploy.
-Deployable services use names like `ryra/nextcloud`.
+Deployable services use names like `ryra/forgejo`.
 
 Service definitions and operational notes live beside each service.
 For Gmail access through a saved connection, see the [Google guide](google/README.md).
@@ -161,13 +161,13 @@ provider URL without fields for an ordinary API key. Format checks do not verify
 remote API permissions or expiry. Use `owner` and `restart` where the consuming
 service needs them; existing secret aliases still share the same stored value.
 
-Linkding demonstrates the form; Nextcloud declares generation for its initial
+Linkding demonstrates the form; Forgejo declares generation for its initial
 administrator password. This metadata needs a Ryra client
 that supports credential forms; it does not change the services' runtime paths.
 
 ## Web apps
 
-Linkding and Nextcloud use native NixOS modules and nginx. Installing either app
+Linkding and Forgejo use native NixOS modules and nginx. Installing either app
 also configures its required database, private credentials and backups. Each app
 keeps its own login. Installing it does not sign every machine user into that account.
 
@@ -243,5 +243,5 @@ Ryra draws an SVG of at most 256 KiB and nothing else.
 | `gh` | [GitHub logos](https://brand.github.com/foundations/logo), `GitHub_Invertocat_White_Clearspace.svg` | GitHub permits its logo "to inform others that your project integrates with GitHub". White, unchanged, and no more prominent than Ryra's own name. |
 
 Not included, because their owners require permission or do not say: Claude, Cloudflare, Codex
-and OpenAI, Gemini and Google, Grafana, Linkding, Microsoft, Nextcloud, Resend, Tailscale, Vexa
+and OpenAI, Gemini and Google, Grafana, Linkding, Microsoft, Resend, Tailscale, Vexa
 and X.

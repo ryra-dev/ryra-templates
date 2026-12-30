@@ -12,7 +12,7 @@ cleanup() {
   status=$?
   if [[ $status != 0 ]]; then
     echo "Managed auth check failed during $phase at line ${BASH_LINENO[0]}." >&2
-    systemctl show ryra-auth-credentials ryra-auth-bootstrap authelia-main lldap grafana nextcloud-oidc linkding-oidc \
+    systemctl show ryra-auth-credentials ryra-auth-bootstrap authelia-main lldap grafana linkding-oidc \
       -p Id -p ActiveState -p SubState -p Result -p ExecMainStatus >&2
     journalctl --no-pager -n 60 -u ryra-auth-bootstrap -u authelia-main -u lldap >&2
   fi
@@ -25,7 +25,7 @@ hash_keys() {
 }
 login_apps() {
   bash /etc/ryra/test/auth-smoke.sh "$issuer" https://apps.example.test:8444 grafana "$persist/human.json" hosting-person
-  bash /etc/ryra/test/auth-smoke.sh "$issuer" https://apps.example.test:8443 nextcloud "$persist/human.json" hosting-person
+  bash /etc/ryra/test/auth-smoke.sh "$issuer" https://apps.example.test:8443 forgejo "$persist/human.json" hosting-person
   bash /etc/ryra/test/auth-smoke.sh "$issuer" https://apps.example.test:8446 linkding "$persist/human.json" hosting-person
 }
 denied() {
@@ -56,7 +56,6 @@ change_password() {
 }
 systemctl start acme-order-renew-apps.example.test.service
 /etc/ryra/deploy/health
-nextcloud-occ security:certificates:import /var/lib/pebble-trust/root.pem
 if [[ ${1:-} == coldboot ]]; then
   phase='cold boot keys and fresh OIDC login'
   hash_keys > "$work/after-hashes"
@@ -102,7 +101,7 @@ done
 denied hosting-person "$work/original-password"
 login_apps
 phase='credential and application restarts'
-systemctl restart ryra-auth-credentials.service authelia-main.service grafana.service nextcloud-oidc.service \
+systemctl restart ryra-auth-credentials.service authelia-main.service grafana.service forgejo.service \
   linkding-oidc.service linkding-setup.service linkding.service linkding-background-tasks.service
 for _ in {1..30}; do
   if /etc/ryra/deploy/health >/dev/null 2>&1; then break; fi
@@ -126,19 +125,16 @@ cmp "$persist/keys.sha256" "$work/restored-hashes"
 login_apps
 echo 'Managed auth generation, literal-dollar login, eligibility, retained changed password, stable keys/client credentials and local provider restore passed.'
 base=$(readlink -f /run/current-system)
-phase='custom Nextcloud OIDC beside managed Grafana'
-install -m 0600 "$state/clients/nextcloud/secret" /run/ryra-nextcloud-custom-oidc
+phase='custom Forgejo OIDC beside managed Grafana'
+install -m 0600 "$state/clients/forgejo/secret" /run/ryra-forgejo-custom-oidc
 "$base/specialisation/customAuth/bin/switch-to-configuration" test > "$work/custom.log" 2>&1 || { cat "$work/custom.log" >&2; exit 1; }
 login_apps
-echo 'Nextcloud external OIDC result and runtime secret work beside managed Grafana.'
+echo 'Forgejo external OIDC result and runtime secret work beside managed Grafana.'
 phase='switch OIDC apps to their own login'
 "$base/specialisation/ownAuth/bin/switch-to-configuration" test > "$work/own.log" 2>&1 || { cat "$work/own.log" >&2; exit 1; }
-systemctl is-active --quiet nextcloud-oidc grafana
-nextcloud-occ user_oidc:provider --output=json | jq -e 'all(.[]; .identifier != "Ryra")' > /dev/null
-phase='Nextcloud own login page and authenticated DAV'
-curl -fsS https://apps.example.test:8443/login > "$work/nextcloud-own"
-curl -fsS -u 'admin:only-for-this-disposable-guest' -X PROPFIND -H 'Depth: 0' \
-  https://apps.example.test:8443/remote.php/dav/files/admin/ > /dev/null
+systemctl is-active --quiet forgejo grafana
+phase='Forgejo own password login'
+curl -fsS -u 'ryra-admin:only-for-this-disposable-guest' https://apps.example.test:8443/api/v1/user | jq -e '.login == "ryra-admin"' > /dev/null
 phase='Grafana own password login'
 jq -n --rawfile password /run/secrets/grafana-adminpass \
   '{user:"admin",password:($password|rtrimstr("\n"))}' > "$work/grafana-own.json"
@@ -149,9 +145,8 @@ phase='Grafana disabled OAuth route'
 redirect=$(curl -sS -o /dev/null -w '%{redirect_url}' https://apps.example.test:8444/login/generic_oauth)
 [[ "$redirect" == https://apps.example.test:8444/login* ]]
 phase='repeat own-login reconciliation'
-systemctl restart nextcloud-oidc
-nextcloud-occ user_oidc:provider --output=json | jq -e 'all(.[]; .identifier != "Ryra")' > /dev/null
+systemctl restart forgejo
 phase='switch back to OIDC and sign in again'
 "$base/bin/switch-to-configuration" test > "$work/oidc.log" 2>&1 || { cat "$work/oidc.log" >&2; exit 1; }
 login_apps
-echo 'Nextcloud and Grafana OIDC to own login, repeated cleanup, native authenticated access and OIDC re-enable passed.'
+echo 'Forgejo and Grafana OIDC to own login, repeated cleanup, native authenticated access and OIDC re-enable passed.'

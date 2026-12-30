@@ -7,7 +7,7 @@ let
     (lib.nixosSystem {
       system = "x86_64-linux";
       modules = [ (import ../../lib/services-module.nix {
-        registries.ryra.ryraServices = { linkding = import ./.; nextcloud = import ../nextcloud; };
+        registries.ryra.ryraServices = { linkding = import ./.; };
         services = { "ryra/linkding" = {
           settings = { environmentFile = file "admin"; };
           web = lib.optionalAttrs shared { externalUrl = "https://linkding.m1.home.arpa"; privateHttps = true; } // web;
