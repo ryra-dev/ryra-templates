@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the checks of this repository, several at once. `machine NAME`, `flake NAME SYSTEM` and `apps`,
-# a server with every app, build one thing whole.
+# a server with every app, build one thing whole. `self-update` has a server update itself for a night, in
+# a virtual machine, from what servers run now to what is here.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit
 logs=$(mktemp -d)
@@ -46,6 +47,14 @@ adapters() {
   tools bun install --frozen-lockfile --cwd adapters && tools bun run --cwd adapters check \
     && tools bun run --cwd adapters test && rust adapters/tests.rs
 }
+self_update() {
+  local old status=0
+  old=$(mktemp -d)
+  git archive "$(git rev-parse -q --verify refs/heads/checked || echo HEAD)" | tar -x -C "$old"
+  tests/self-update/run.sh "$old" . night || status=$?
+  rm -rf "$old"
+  return $status
+}
 checks() {
   # Alone: on an empty Nix store, several copying the same source at once fail each other.
   run flake outputs
@@ -78,8 +87,9 @@ case "${1:-checks}" in
   checks) checks ;;
   machine) run "$*" nix build --impure --no-link -L --file tests/machines.nix "${2:?Name a machine}.config.system.build.toplevel" ;;
   flake) run "$*" nix build --no-link -L ".#checks.${3:?Name a system}.${2:?Name a check}" ;;
+  self-update) run self-update self_update ;;
   apps) run apps nix build --impure --no-link -L --file tests/apps.nix whole ;;
-  *) echo 'Use checks, machine NAME, flake NAME SYSTEM or apps.' >&2; exit 2 ;;
+  *) echo 'Use checks, machine NAME, flake NAME SYSTEM, apps or self-update.' >&2; exit 2 ;;
 esac
 wait
 if [ -e "$logs/failed" ]; then

@@ -147,7 +147,25 @@ active. Existing service backup contracts run during preflight. Templates can ad
 also remain usable without a Ryra account. A failed backup or health check is a
 failed deployment, not a successful SSH connection.
 
-## Automatic updates
+## A server that updates itself
+
+`"updates": true` in `modules/ryra/hardware.json`, or `ryra.updates.enable`, lets a server
+take newer versions of this repository at night, without Git credentials or a changed
+folder. It follows the branch `checked`, which the weekly update workflow moves to a commit
+once all its checks passed, and never goes to an older version or to another major version
+of what keeps data. It builds from the source it was deployed from, takes the backups, switches, and
+goes back when something that worked no longer does. A new kernel is started once, and stays
+only when the server works with it. `/var/lib/ryra/updates` says what it did and why not.
+[tests/self-update/run.sh](../tests/self-update/run.sh) does this to a virtual machine:
+
+```sh
+KEEP=/var/tmp/self-update bash tests/self-update/run.sh OLD NEW night power_cut_in_the_switch
+```
+
+A folder's `deploy` script brings the newer version into `flake.lock` first. A machine whose
+folder follows a fork or its own copy keeps the updates below instead.
+
+## Updates that commit to the repository
 
 Updates are opt-in and use NixOS's upgrade timer, Git and SOPS. No Ryra session,
 GitHub API, or laptop scheduler is needed. In a copied machine configuration:

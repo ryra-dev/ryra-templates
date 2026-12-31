@@ -1,7 +1,8 @@
 name: NixOS updates
 
 # On GitHub's machines only: this repository is public. GitHub mails a failed run to whoever last
-# changed the schedule.
+# changed the schedule. The branch `checked` is what servers that update themselves take: it moves to
+# a commit only once every check below has passed on that very commit.
 on:
   schedule:
     - cron: '23 4 * * 1'
@@ -20,6 +21,7 @@ jobs:
     outputs:
       base: ${{ steps.raise.outputs.base }}
       changed: ${{ steps.raise.outputs.changed }}
+      needed: ${{ steps.raise.outputs.needed }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,7 +40,12 @@ jobs:
           nix shell --inputs-from . nixpkgs#jq --command \
             bash scripts/check-majors.sh "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"
           echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          git diff --quiet flake.lock || echo changed=true >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet flake.lock; then
+            echo changed=true >> "$GITHUB_OUTPUT"
+            echo needed=true >> "$GITHUB_OUTPUT"
+          elif [ "$(git ls-remote origin refs/heads/checked | cut -f1)" != "$(git rev-parse HEAD)" ]; then
+            echo needed=true >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: pins
@@ -47,7 +54,7 @@ jobs:
 
   check:
     needs: raise
-    if: needs.raise.outputs.changed == 'true'
+    if: needs.raise.outputs.needed == 'true'
     name: ${{ matrix.check }}
     runs-on: ${{ matrix.runner || 'ubuntu-latest' }}
     timeout-minutes: 240
@@ -64,6 +71,7 @@ jobs:
           - flake base-machine x86_64-linux
           - flake computer-control x86_64-linux
           - flake deployment-health x86_64-linux
+          - self-update
         include:
           - check: machine base-arm
             runner: ubuntu-24.04-arm
@@ -84,6 +92,12 @@ jobs:
       - uses: cachix/install-nix-action@v31
         with:
           extra_nix_config: experimental-features = nix-command flakes
+      - name: Get what servers run now, and room for a server's disk
+        if: matrix.check == 'self-update'
+        run: |
+          git fetch --depth 1 origin refs/heads/checked:refs/heads/checked || echo 'Nothing was checked before.'
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          df -h /
       - run: bash scripts/check.sh ${{ matrix.check }}
 
   commit:
@@ -95,12 +109,17 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ needs.raise.outputs.base }}
+          fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
           name: pins
-      - name: Put the checked pins on main, unless main has moved since
+      - name: Give servers what passed, and main its pins
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Servers get NixOS as it was on $(date -u +%F)" flake.lock
-          git push origin HEAD:refs/heads/main
+          git diff --quiet flake.lock ||
+            git commit -m "Servers get NixOS as it was on $(date -u +%F)" flake.lock
+          passed=$(git rev-parse HEAD)
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD || git merge -m 'Take in what main got meanwhile' origin/main
+          git push --atomic origin "$passed:refs/heads/checked" HEAD:refs/heads/main

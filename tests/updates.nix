@@ -6,7 +6,18 @@ let
     repository = "ssh://git@example.invalid/organization.git";
     gitKeyFile = "/run/secrets/update-git";
   }; }]; }).config;
+  chosen = hardware: (flake.lib.mkMachine { self = flake.inputs.nixpkgs.legacyPackages.x86_64-linux.runCommand "machine" {} (''
+    cp -r ${../machines/base} $out
+    chmod -R u+w $out
+    echo '${builtins.toJSON ({ system = "x86_64-linux"; } // hardware)}' > $out/modules/ryra/hardware.json
+  ''); }).nixosConfigurations.machine.config;
+  itself = chosen { updates = true; time_zone = "Europe/Oslo"; };
 in
+assert itself.time.timeZone == "Europe/Oslo";
+assert itself.systemd.timers.ryra-self-update.timerConfig.OnCalendar == "03:00";
+assert !(chosen { updates = false; }).systemd.services ? ryra-self-update;
+assert !(chosen { }).systemd.services ? ryra-self-update;
+assert !(chosen { platform = "confidential"; updates = true; }).ryra.updates.enable;
 assert c.services.ryra-update.inputs == [ "nixpkgs" "ryra-template" ];
 assert !c.systemd.timers.nixos-upgrade.timerConfig.Persistent;
 {

@@ -2,6 +2,7 @@
 {
   imports = [ ./own.nix ];
   ryra.desktop.enable = lib.mkDefault false;
+  ryra.updates.enable = lib.mkForce false;
 
   assertions = [
     {

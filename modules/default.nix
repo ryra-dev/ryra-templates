@@ -12,6 +12,7 @@
     ./memory.nix
     ./resources.nix
     ./ryra-cli.nix
+    ./self-update.nix
     ./services.nix
     ./sessions.nix
     ./shared-folders.nix

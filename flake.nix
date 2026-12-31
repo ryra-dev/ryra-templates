@@ -83,7 +83,9 @@
           platform = { nixpkgs.hostPlatform = nixpkgs.lib.mkIf (hardware ? system) hardware.system; }
             // nixpkgs.lib.optionalAttrs (hardware ? platform) { imports = [ sharedInputs.self.nixosModules.${hardware.platform} ]; }
             // nixpkgs.lib.optionalAttrs (hardware ? desktop) { ryra.desktop.enable = hardware.desktop; }
-            // nixpkgs.lib.optionalAttrs (hardware ? tailscale) { ryra.tailscale.enable = hardware.tailscale; };
+            // nixpkgs.lib.optionalAttrs (hardware ? tailscale) { ryra.tailscale.enable = hardware.tailscale; }
+            // nixpkgs.lib.optionalAttrs (hardware ? updates) { ryra.updates.enable = hardware.updates; }
+            // nixpkgs.lib.optionalAttrs (hardware ? time_zone) { time.timeZone = nixpkgs.lib.mkOverride 900 hardware.time_zone; };
           bootstrapPorts = machineDir + "/modules/ryra/https-bootstrap-ports.nix";
           make = phase: extraModules: nixpkgs.lib.nixosSystem {
             specialArgs = specialArgs // {
@@ -107,7 +109,10 @@
                 # In the closure, so garbage collection keeps the locked revision and a rebuild
                 # from /etc/nixos finds it in the store rather than on GitHub. nixpkgs keeps its
                 # own source the same way, through the flake registry.
-                system.extraDependencies = [ sharedInputs.self.outPath ];
+                # A server that updates itself reads the other inputs too, and may have no way to fetch one.
+                system.extraDependencies = [ sharedInputs.self.outPath ]
+                  ++ nixpkgs.lib.optionals config.ryra.updates.enable
+                    (map (input: input.outPath) (builtins.filter (input: input ? outPath) (builtins.attrValues inputs)));
               })
             ] ++ modules ++ extraModules ++ builtins.filter
               (path: path != machineDir + "/modules/ryra/settings.nix"
