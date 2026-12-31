@@ -33,6 +33,8 @@ cleanup() {
     echo "It ended in: ${here_now:-the start}"
     guest 'cat /var/lib/ryra/updates; systemctl --failed --no-legend; journalctl --no-pager -u ryra-self-update -u ryra-switch -u ryra-self-update-restart -n 120' || tail -n 40 "$run/console.log"
   fi
+  # Last, since whoever reads this is shown only the end.
+  [ -z "${not_so:-}" ] || echo "NOT SO: $not_so" >&2
   off
   [ -z "$server" ] || kill "$server" 2> /dev/null || true
   rm -rf "$run"
@@ -223,7 +225,7 @@ over() {
 }
 system() { guest 'readlink -f /run/current-system'; }
 said() { guest "sed -n 's/^$1=//p' /var/lib/ryra/updates"; }
-check() { if "${@:2}"; then echo "  ok: $1"; else echo "  NOT SO: $1" >&2; exit 1; fi; }
+check() { if "${@:2}"; then echo "  ok: $1"; else not_so="in ${here_now:-the start}, $1"; exit 1; fi; }
 same() { [ "$1" = "$2" ]; }
 kept() {
   wait_for 300 "$healthy"
@@ -245,6 +247,15 @@ gives_up() {
   echo "  $(said failed)"
   check "and why: $1" grep -qF "$1" <<< "$(said failed)"
 }
+# 1 when the version it runs starts with another kernel than $1, or changes what NixOS says only a restart may.
+restarts_from() {
+  guest "of() { readlink -f \$1/kernel \$1/initrd \$1/kernel-modules; }
+    held() { cat \$1/switch-inhibitors 2> /dev/null || echo '{}'; }
+    if [ \"\$(of $1)\" != \"\$(of /run/current-system)\" ] ||
+      jq -en --argjson old \"\$(held $1)\" --argjson new \"\$(held /run/current-system)\" \
+        'any(\$old | to_entries[]; .key as \$key | \$new | has(\$key) and .[\$key] != \$old[\$key])' > /dev/null
+    then echo 1; else echo 0; fi"
+}
 boots() { guest 'journalctl --list-boots --no-pager -q | wc -l'; }
 cut_power() {
   kill -9 "$machine"
@@ -260,7 +271,11 @@ night() {
   three_at_night
   wait_for 7200 "grep -qx 'revision=$(sha new)' /var/lib/ryra/updates && test ! -e /var/lib/ryra/update/pending"
   is_new 'as the templates are here' real
-  check 'it restarted once' same "$(boots)" $((started_before + 1))
+  local restarts
+  restarts=$(restarts_from "$before")
+  echo "  Restarts this update needs: $restarts"
+  check 'it restarted only when it had to' same "$(boots)" $((started_before + restarts))
+  check 'and runs the kernel of that version' guest 'test "$(readlink -f /run/booted-system/kernel)" = "$(readlink -f /run/current-system/kernel)"'
   guest 'uname -r; systemctl --version | head -n 1; cat /var/lib/ryra/updates; echo "Started $(journalctl --list-boots --no-pager -q | wc -l) times"; ls -l /nix/var/nix/profiles; df -h /boot /nix | cat'
   kept
 }
