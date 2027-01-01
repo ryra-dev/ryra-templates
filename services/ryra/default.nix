@@ -5,6 +5,6 @@
     description = builtins.readFile ./README.md;
     tags = [ "help" "ai" "development" "cloud" ];
     url = "https://ryra.com/companies";
-    help.channels.website = "https://ryra.com/contact";
+    help.website = "https://ryra.com/contact";
   };
 }

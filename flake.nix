@@ -276,8 +276,8 @@
           ];
           helps = nixpkgs.lib.optional (beside != [])
               "${name}: meta.help stands beside ${builtins.concatStringsSep ", " beside}. An organization that helps is nothing to install or sign in to."
-            ++ nixpkgs.lib.optional ((meta.help.channels or {}) == {})
-              "${name}: meta.help.channels names no way to reach it."
+            ++ nixpkgs.lib.optional (!nixpkgs.lib.hasPrefix "https://" (meta.help.website or ""))
+              "${name}: meta.help.website is no https:// address."
             ++ nixpkgs.lib.optional (nixpkgs.lib.take 1 (meta.tags or []) != [ "help" ])
               "${name}: the first of meta.tags is help for an organization that helps.";
         in missing "summary" ++ (if svc ? module then missing "optionRoot" else [])

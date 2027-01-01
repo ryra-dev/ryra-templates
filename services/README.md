@@ -31,8 +31,8 @@ oldest things there by name, and with no row rather than something that will sto
 ## Organizations that help
 
 An organization that helps others with their work, by building, running or advising, is an entry
-here like any other, with one key more: `meta.help`, which says how to reach it. Ryra lists it
-among the accounts, under Help, and shows its channels where an account has its sign-in. Its
+here like any other, with one key more: `meta.help`, which holds its website. Ryra lists it
+under Marketplace, apart from the apps, and its page opens that website. Its
 first tag is `help`, and the tags after it say what it delivers. How it charges, by the hour,
 at a fixed price or by the month, is words in its description.
 
@@ -45,20 +45,15 @@ at a fixed price or by the month, is words in its description.
     tags = [ "help" "finance" ];
     url = "https://acme.example";
     help = {
-      channels = {
-        email = "hello@acme.example";
-        website = "https://acme.example/contact";
-      };
+      website = "https://acme.example/contact";
       repository = "acme=github:acme/ryra-templates";
     };
   };
 }
 ```
 
-`channels` names at least one. Ryra opens `email` (an address), `website` (an `https://`
-address), `x` (a name there), `signal` (a number as `+4712345678`, or a `https://signal.me`
-link) and `whatsapp` (a number as `+4712345678`) on the person's own device, and sends nothing
-itself. Any other name is shown as text with its value, as `matrix = "@acme:acme.example"`.
+`website` is an `https://` address and the only way to reach it: Ryra opens it on the person's
+own device, and sends nothing itself.
 `repository` is optional: the organization's own repository of apps, views and machine
 templates, as `ryra org catalog add` takes it, which Ryra offers to add.
 

@@ -3485,9 +3485,7 @@
       "deployable": false,
       "description": "Rebuilding a whole company around AI is slow. A small new organization inside it, doing the same work and made for agents from the start, is faster to build and safe to try. Our engineers build it alongside your own team.\n\n1. **Pick one piece of work.** Something your company does every week, such as invoicing, reporting or onboarding. We look at the value it creates, not at how it is done today.\n2. **Build it together.** A few of your people and our engineers set it up in Ryra: tasks, AI agents and apps, on machines in your own cloud account.\n3. **Run it beside the old way.** Both run until the new one has proven itself. Then it takes over, and you pick the next piece.\n4. **You own all of it.** Ordinary Linux, declared in a repository you own. Stop working with us, or stop using Ryra, and everything keeps running.\n\nWe also tailor deployment and integrations, help with onboarding and operations, and scope security requirements and service levels together with you.\n\nPriced by agreement.\n",
       "help": {
-        "channels": {
-          "website": "https://ryra.com/contact"
-        }
+        "website": "https://ryra.com/contact"
       },
       "summary": "Our engineers build an AI-native organization inside the one you have, with your team",
       "tags": [
