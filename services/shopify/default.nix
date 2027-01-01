@@ -34,7 +34,12 @@
       connect = {
         kind = "token";
         page = "https://dev.shopify.com/dashboard/";
-        scopes = "Create an app in the organization that holds your store, give its version the access scopes it needs (read_orders and read_products for the views; read_orders shows the last 60 days), install it on the store, and copy its Client ID and Client secret from Settings. The shop is your store's address ending in .myshopify.com.";
+        scopes = ''
+          1. Create an app in the organization that holds your store.
+          2. Give its version the access scopes it needs: read_orders and read_products for the views. read_orders shows the last 60 days.
+          3. Install it on the store.
+          4. Copy its Client ID and Client secret from **Settings**. The shop is your store's address ending in .myshopify.com.
+        '';
         fields = [ "shop" "client_id" "client_secret" ];
       };
       # The address holds the shop, so the check is a read through the adapter. An app without

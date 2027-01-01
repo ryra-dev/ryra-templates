@@ -24,7 +24,11 @@ in
       connect = {
         kind = "token";
         page = "https://api.slack.com/apps?new_app=1&manifest_json=${encoded}";
-        scopes = "Create the app this page fills in, choose your workspace, install it under Install App and paste its User OAuth Token, which starts xoxp-. A workspace that approves apps asks an admin first.";
+        scopes = ''
+          1. Create the app this page fills in and choose your workspace. A workspace that approves apps asks an admin first.
+          2. Install it under **Install App**.
+          3. Paste its **User OAuth Token** below, which starts xoxp-.
+        '';
         fields = [ "token" ];
       };
       verify = {

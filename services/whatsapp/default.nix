@@ -20,7 +20,11 @@
       connect = {
         kind = "token";
         page = "https://developers.facebook.com/apps";
-        scopes = "Create an app for connecting with customers through WhatsApp and copy the phone number ID from API Setup. Then, in Meta Business Settings under System users, give a system user the app and the WhatsApp account, and generate a token with whatsapp_business_messaging and whatsapp_business_management.";
+        scopes = ''
+          1. Create an app for connecting with customers through WhatsApp and copy the phone number ID from **API Setup**.
+          2. In Meta Business Settings, under **System users**, give a system user the app and the WhatsApp account.
+          3. Generate a token with whatsapp_business_messaging and whatsapp_business_management, and paste it below.
+        '';
         fields = [ "phone_number_id" "token" ];
       };
       # The number is part of the address, so the check is a read through the adapter.

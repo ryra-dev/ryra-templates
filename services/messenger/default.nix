@@ -10,7 +10,11 @@
       connect = {
         kind = "token";
         page = "https://developers.facebook.com/apps";
-        scopes = "Create an app for engaging with customers on Messenger, connect your Page in its Messenger settings and generate the Page's token with pages_messaging, pages_manage_metadata and pages_read_engagement. For Instagram add instagram_basic and instagram_manage_messages. Until Meta approves the app for Advanced Access, it reaches only conversations with people who have a role on it or your business.";
+        scopes = ''
+          1. Create an app for engaging with customers on Messenger and connect your Page in its Messenger settings.
+          2. Generate the Page's token with pages_messaging, pages_manage_metadata and pages_read_engagement. For Instagram add instagram_basic and instagram_manage_messages.
+          3. Paste the token below. Until Meta approves the app for Advanced Access, it reaches only conversations with people who have a role on it or your business.
+        '';
         fields = [ "token" ];
       };
       # Only a Page has a category, so a person's own token is refused.

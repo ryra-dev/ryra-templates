@@ -32,8 +32,8 @@
         kind = "token";
         page = "https://dash.cloudflare.com/?to=/:account/api-tokens";
         scopes = ''
-          For web gateways, supply your Account ID and an API token with Account: Cloudflare Tunnel Edit for that account, plus Zone: DNS Edit, Zone Read, SSL and Certificates Read, and Zone Settings Read for only the intended zones. Gateways require active full zones with Universal SSL enabled and HTTPS enabled, using the zone apex or one subdomain label. Application authentication stays with the app or Authelia.
-          For other Cloudflare actions, grant only the permissions they need, such as Pages Edit or SSL and Certificates Edit.
+          - For web gateways, supply your Account ID and an API token with Account: Cloudflare Tunnel Edit for that account, plus Zone: DNS Edit, Zone Read, SSL and Certificates Read, and Zone Settings Read for only the intended zones. Gateways require active full zones with Universal SSL enabled and HTTPS enabled, using the zone apex or one subdomain label. Application authentication stays with the app or Authelia.
+          - For other Cloudflare actions, grant only the permissions they need, such as Pages Edit or SSL and Certificates Edit.
         '';
         fields = [ "account_id" "api_token" ];
       };

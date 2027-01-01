@@ -10,7 +10,12 @@
       connect = {
         kind = "token";
         page = "https://discord.com/developers/applications";
-        scopes = "Create an application. Under Bot, turn on Message Content Intent, without which messages read as empty, and copy the token from Reset Token. Under OAuth2, make a link with the scope bot and the permissions View Channels, Send Messages and Read Message History, and open it to add the bot to your server.";
+        scopes = ''
+          1. Create an application.
+          2. Under **Bot**, turn on **Message Content Intent**, without which messages read as empty, and copy the token from **Reset Token**.
+          3. Under **OAuth2**, make a link with the scope bot and the permissions View Channels, Send Messages and Read Message History, and open it to add the bot to your server.
+          4. Paste the token below.
+        '';
         fields = [ "token" ];
       };
       verify = {

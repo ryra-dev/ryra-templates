@@ -698,7 +698,7 @@
             ],
             "kind": "token",
             "page": "https://dash.cloudflare.com/?to=/:account/api-tokens",
-            "scopes": "For web gateways, supply your Account ID and an API token with Account: Cloudflare Tunnel Edit for that account, plus Zone: DNS Edit, Zone Read, SSL and Certificates Read, and Zone Settings Read for only the intended zones. Gateways require active full zones with Universal SSL enabled and HTTPS enabled, using the zone apex or one subdomain label. Application authentication stays with the app or Authelia.\nFor other Cloudflare actions, grant only the permissions they need, such as Pages Edit or SSL and Certificates Edit.\n"
+            "scopes": "- For web gateways, supply your Account ID and an API token with Account: Cloudflare Tunnel Edit for that account, plus Zone: DNS Edit, Zone Read, SSL and Certificates Read, and Zone Settings Read for only the intended zones. Gateways require active full zones with Universal SSL enabled and HTTPS enabled, using the zone apex or one subdomain label. Application authentication stays with the app or Authelia.\n- For other Cloudflare actions, grant only the permissions they need, such as Pages Edit or SSL and Certificates Edit.\n"
           },
           "driver": {
             "command": [
@@ -827,7 +827,7 @@
             ],
             "kind": "token",
             "page": "https://discord.com/developers/applications",
-            "scopes": "Create an application. Under Bot, turn on Message Content Intent, without which messages read as empty, and copy the token from Reset Token. Under OAuth2, make a link with the scope bot and the permissions View Channels, Send Messages and Read Message History, and open it to add the bot to your server."
+            "scopes": "1. Create an application.\n2. Under **Bot**, turn on **Message Content Intent**, without which messages read as empty, and copy the token from **Reset Token**.\n3. Under **OAuth2**, make a link with the scope bot and the permissions View Channels, Send Messages and Read Message History, and open it to add the bot to your server.\n4. Paste the token below.\n"
           },
           "environment": {
             "DISCORD_BOT_TOKEN": "token"
@@ -2883,7 +2883,7 @@
             ],
             "kind": "token",
             "page": "https://developers.facebook.com/apps",
-            "scopes": "Create an app for engaging with customers on Messenger, connect your Page in its Messenger settings and generate the Page's token with pages_messaging, pages_manage_metadata and pages_read_engagement. For Instagram add instagram_basic and instagram_manage_messages. Until Meta approves the app for Advanced Access, it reaches only conversations with people who have a role on it or your business."
+            "scopes": "1. Create an app for engaging with customers on Messenger and connect your Page in its Messenger settings.\n2. Generate the Page's token with pages_messaging, pages_manage_metadata and pages_read_engagement. For Instagram add instagram_basic and instagram_manage_messages.\n3. Paste the token below. Until Meta approves the app for Advanced Access, it reaches only conversations with people who have a role on it or your business.\n"
           },
           "environment": {
             "MESSENGER_PAGE_ACCESS_TOKEN": "token"
@@ -3592,7 +3592,7 @@
             ],
             "kind": "token",
             "page": "https://dev.shopify.com/dashboard/",
-            "scopes": "Create an app in the organization that holds your store, give its version the access scopes it needs (read_orders and read_products for the views; read_orders shows the last 60 days), install it on the store, and copy its Client ID and Client secret from Settings. The shop is your store's address ending in .myshopify.com."
+            "scopes": "1. Create an app in the organization that holds your store.\n2. Give its version the access scopes it needs: read_orders and read_products for the views. read_orders shows the last 60 days.\n3. Install it on the store.\n4. Copy its Client ID and Client secret from **Settings**. The shop is your store's address ending in .myshopify.com.\n"
           },
           "environment": {
             "SHOPIFY_CLIENT_ID": "client_id",
@@ -3647,7 +3647,7 @@
             ],
             "kind": "token",
             "page": "https://api.slack.com/apps?new_app=1&manifest_json=%7B%22display_information%22%3A%7B%22name%22%3A%22Ryra%22%7D%2C%22oauth_config%22%3A%7B%22scopes%22%3A%7B%22user%22%3A%5B%22channels%3Ahistory%22%2C%22channels%3Aread%22%2C%22groups%3Ahistory%22%2C%22groups%3Aread%22%2C%22im%3Ahistory%22%2C%22im%3Aread%22%2C%22mpim%3Ahistory%22%2C%22mpim%3Aread%22%2C%22users%3Aread%22%2C%22search%3Aread%22%2C%22chat%3Awrite%22%5D%7D%7D%2C%22settings%22%3A%7B%22org_deploy_enabled%22%3Afalse%2C%22socket_mode_enabled%22%3Afalse%2C%22token_rotation_enabled%22%3Afalse%7D%7D",
-            "scopes": "Create the app this page fills in, choose your workspace, install it under Install App and paste its User OAuth Token, which starts xoxp-. A workspace that approves apps asks an admin first."
+            "scopes": "1. Create the app this page fills in and choose your workspace. A workspace that approves apps asks an admin first.\n2. Install it under **Install App**.\n3. Paste its **User OAuth Token** below, which starts xoxp-.\n"
           },
           "environment": {
             "SLACK_TOKEN": "token"
@@ -4261,7 +4261,7 @@
             ],
             "kind": "token",
             "page": "https://developers.facebook.com/apps",
-            "scopes": "Create an app for connecting with customers through WhatsApp and copy the phone number ID from API Setup. Then, in Meta Business Settings under System users, give a system user the app and the WhatsApp account, and generate a token with whatsapp_business_messaging and whatsapp_business_management."
+            "scopes": "1. Create an app for connecting with customers through WhatsApp and copy the phone number ID from **API Setup**.\n2. In Meta Business Settings, under **System users**, give a system user the app and the WhatsApp account.\n3. Generate a token with whatsapp_business_messaging and whatsapp_business_management, and paste it below.\n"
           },
           "environment": {
             "WHATSAPP_ACCESS_TOKEN": "token",

@@ -68,8 +68,9 @@ namespace: `acme`'s `my-app` becomes `acme.my-app`. `connect.kind` supports `oau
 and `local` (an executable login command and captured credential file).
 A token connection's `optional` names what may be given beside its `fields` and left
 out, as `voice-server`'s key is.
-`scopes` is markdown shown beside the button that opens `page`. Where the way to a key is
-long, write it as steps with pictures in `connect.md`, as `hetzner` does. A picture is any
+`scopes` is markdown. A sentence stands under the button that opens `page`; a list or a picture
+waits behind "See how to connect". Where the way to a key is long, write it as steps, with
+pictures in `connect.md` as `hetzner` does. A picture is any
 HTTPS address, 2 MB at most, drawn up to 480 points wide; one of 12 by 5 keeps the page
 still while it loads.
 OAuth profiles declare endpoints, an authenticated identity read and permission
