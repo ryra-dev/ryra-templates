@@ -99,7 +99,7 @@ settles() {
 }
 stopped_working() {
   local lines
-  mapfile -t lines < <(sed 's/\.service//' "$work/broken" | head -n 5)
+  mapfile -t lines < <(sed 's/\.service.*//' "$work/broken" | awk '!said[$0]++' | head -n 5)
   listed "${lines[@]}"
 }
 refuse() {
