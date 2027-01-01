@@ -68,11 +68,11 @@ namespace: `acme`'s `my-app` becomes `acme.my-app`. `connect.kind` supports `oau
 and `local` (an executable login command and captured credential file).
 A token connection's `optional` names what may be given beside its `fields` and left
 out, as `voice-server`'s key is.
-`scopes` is markdown. A sentence stands under the button that opens `page`; a list or a picture
-waits behind "See setup". Where the way to a key is long, write it as steps, with
-pictures in `connect.md` as `hetzner` does. A picture is any
-HTTPS address, 2 MB at most, drawn up to 480 points wide; one of 12 by 5 keeps the page
-still while it loads.
+`scopes` is markdown. A sentence stands under the button that opens `page`; a list or a
+picture folds behind "How to get a token", or whatever its `fields` ask for. Where the
+way to a key is long, write it as steps, with pictures in `connect.md` as `hetzner`
+does. A picture is any HTTPS address, 2 MB at most, drawn up to 480 points wide; one of
+12 by 5 keeps the page still while it loads.
 OAuth profiles declare endpoints, an authenticated identity read and permission
 choices. Use `settings` for publisher registration values; user credentials never
 belong in metadata or the Nix store. Optional `driver` executables implement other
