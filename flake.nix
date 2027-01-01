@@ -264,26 +264,8 @@
         builtins.mapAttrs (_: svc: svc.package nixpkgs.legacyPackages.${system})
           (nixpkgs.lib.filterAttrs (_: svc: svc ? package) self.ryraServices));
       validate = builtins.concatLists (builtins.attrValues (builtins.mapAttrs (name: svc:
-        let
-          meta = svc.meta or {};
-          missing = field: if meta ? ${field} then [] else [ "${name}: missing meta.${field}." ];
-          # An organization that helps is reached, never installed or signed in to: it brings no code of its own.
-          beside = builtins.filter (part: part != null) [
-            (if svc ? module then "a module" else null)
-            (if svc ? package then "a package" else null)
-            (if meta ? auth then "meta.auth" else null)
-            (if meta ? adapters then "meta.adapters" else null)
-          ];
-          helps = nixpkgs.lib.optional (beside != [])
-              "${name}: meta.help stands beside ${builtins.concatStringsSep ", " beside}. An organization that helps is nothing to install or sign in to."
-            ++ nixpkgs.lib.optional (!nixpkgs.lib.hasPrefix "https://" (meta.help.website or ""))
-              "${name}: meta.help.website is no https:// address."
-            ++ nixpkgs.lib.optional (nixpkgs.lib.take 1 (meta.tags or []) != [ "help" ])
-              "${name}: the first of meta.tags is help for an organization that helps.";
+        let missing = field: if (svc.meta or {}) ? ${field} then [] else [ "${name}: missing meta.${field}." ];
         in missing "summary" ++ (if svc ? module then missing "optionRoot" else [])
-          ++ (if meta ? help then helps
-            else nixpkgs.lib.optional (builtins.elem "help" (meta.tags or []))
-              "${name}: the tag help is for an entry with meta.help.")
       ) self.ryraServices));
       checks.x86_64-linux.computer-control = import ./tests/computer-control.nix {
         desktop = (mkMachine { self = ./machines/base; }).nixosConfigurations.machine;

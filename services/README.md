@@ -28,40 +28,6 @@ connected account is listed. Where the provider names nothing to the credentials
 names no project to a token, answer with what stays true of where they point, such as the
 oldest things there by name, and with no row rather than something that will stop being true.
 
-## Organizations that help
-
-An organization that helps others with their work, by building, running or advising, is an entry
-here like any other, with one key more: `meta.help`, which holds its website. Ryra lists it
-under Marketplace, apart from the apps, and its page opens that website. Its
-first tag is `help`, and the tags after it say what it delivers. How it charges, by the hour,
-at a fixed price or by the month, is words in its description.
-
-```nix
-{
-  meta = {
-    title = "Acme";
-    summary = "Sets up and runs your bookkeeping with agents";
-    description = builtins.readFile ./README.md;
-    tags = [ "help" "finance" ];
-    url = "https://acme.example";
-    help = {
-      website = "https://acme.example/contact";
-      repository = "acme=github:acme/ryra-templates";
-    };
-  };
-}
-```
-
-`website` is an `https://` address and the only way to reach it: Ryra opens it on the person's
-own device, and sends nothing itself.
-`repository` is optional: the organization's own repository of apps, views and machine
-templates, as `ryra org catalog add` takes it, which Ryra offers to add.
-
-Such an entry is reached, never installed or signed in to, so it has no `module`, `package`,
-`auth` or `adapters`: `.#validate` refuses them beside `help`, and Ryra leaves out an entry
-from any repository that has them. Its people get into an organization only by that
-organization inviting each of them by address.
-
 ## Authentication
 
 An entry's optional `meta.auth` declares its login choices alongside its other
@@ -276,7 +242,6 @@ Ryra draws an SVG of at most 256 KiB and nothing else.
 | --- | --- | --- |
 | `authelia` | [Authelia branding](https://www.authelia.com/reference/guides/branding/), `logo.svg` | Apache 2.0, as the rest of Authelia's repository. Do not alter the design or imply Authelia's endorsement. |
 | `forgejo` | [Forgejo branding](https://codeberg.org/forgejo/governance/src/branch/main/branding/README.md), `logo/forgejo.svg` | By Caesar Schinas, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The credit is in `icon-credit.txt` and travels with the icon as `iconCredit`, to be shown with it. |
-| `ryra` | Ryra's own mark, `apps/web/public/favicon.svg` in its repository | Ours. |
 | `gh` | [GitHub logos](https://brand.github.com/foundations/logo), `GitHub_Invertocat_White_Clearspace.svg` | GitHub permits its logo "to inform others that your project integrates with GitHub". White, unchanged, and no more prominent than Ryra's own name. |
 
 Not included, because their owners require permission or do not say: Claude, Cloudflare, Codex
