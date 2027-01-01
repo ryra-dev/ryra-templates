@@ -203,7 +203,8 @@ export function selfRegistered(provider: {
   async function exchange(client_id: string, form: Record<string, string>, held?: string): Promise<Authorization> {
     const granted = await post(provider.token, new URLSearchParams({ client_id, ...form }), Granted);
     if (granted.token_type && granted.token_type.toLowerCase() !== "bearer") throw new AdapterError("invalid_response");
-    await provider.check(granted.access_token);
+    // A renewal ends the key before it, so nothing may fail between being given one and handing it back.
+    if (!held) await provider.check(granted.access_token);
     const refresh_token = granted.refresh_token ?? held;
     return {
       fields: { [provider.field]: granted.access_token },

@@ -49,8 +49,6 @@ const signIn = () => serveAuth({
   async refresh(value) {
     const saved = Saved.parse(value);
     const tokens = await exchange(saved.client_id, saved.scopes, { grant_type: "refresh_token", refresh_token: saved.refresh_token });
-    const account = await json(new URL(`https://api.cloudflare.com/client/v4/accounts/${saved.account_id}`), tokens.access_token, z.object({ success: z.literal(true), result: Account }));
-    if (account.result.id !== saved.account_id) throw new AdapterError("unauthorized");
     return connected(tokens, { ...saved, refresh_token: tokens.refresh_token ?? saved.refresh_token });
   },
 });
