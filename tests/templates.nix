@@ -47,7 +47,6 @@ let
       buildJobs = c.nix.settings.max-jobs;
       buildCores = c.nix.settings.cores;
       packages = map (p: p.pname or p.name) c.environment.systemPackages;
-      revision = c.system.configurationRevision;
       timeZone = c.time.timeZone;
       locale = c.i18n.defaultLocale;
     };
