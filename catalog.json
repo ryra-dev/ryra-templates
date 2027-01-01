@@ -2234,8 +2234,8 @@
               "token"
             ],
             "kind": "token",
-            "page": "https://console.hetzner.cloud/projects",
-            "scopes": "Open the project, then Security, API tokens. A token reaches that one project: choose Read to look, Read & Write to create and change servers."
+            "page": "https://console.hetzner.com/projects",
+            "scopes": "1. Open your project, or make one with **New project**.\n\n   ![Your projects](https://ryra.com/connect/hetzner/1.png)\n\n2. Press **Security**, last in the menu.\n\n   ![Security in the menu](https://ryra.com/connect/hetzner/2.png)\n\n3. Open **API tokens** and press **Generate API token**.\n\n   ![API tokens](https://ryra.com/connect/hetzner/3.png)\n\n4. Type any description, choose **Read & Write** and press **Generate API token**. With Read alone, servers can be seen but not made.\n\n   ![A new token](https://ryra.com/connect/hetzner/4.png)\n\n5. Copy the token, which Hetzner shows once, and paste it below.\n"
           },
           "environment": {
             "HCLOUD_TOKEN": "token"

@@ -38,8 +38,8 @@
       organization_owned = true;
       connect = {
         kind = "token";
-        page = "https://console.hetzner.cloud/projects";
-        scopes = "Open the project, then Security, API tokens. A token reaches that one project: choose Read to look, Read & Write to create and change servers.";
+        page = "https://console.hetzner.com/projects";
+        scopes = builtins.readFile ./connect.md;
         fields = [ "token" ];
       };
       verify = {
