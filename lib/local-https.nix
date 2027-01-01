@@ -156,7 +156,6 @@ in
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = "daily";
-        Persistent = true;
       };
     };
   };
