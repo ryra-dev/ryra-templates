@@ -38,6 +38,7 @@ kernel_of() { readlink -f "$1/kernel" "$1/initrd" "$1/kernel-modules"; }
 ssh_answers() {
   timeout 5 "$BASH" -c 'exec 3<> "/dev/tcp/127.0.0.1/$1"; read -r said <&3; [[ $said == SSH-* ]]' - "$SSH_PORT"
 }
+newly_failed() { comm -13 <(grep '^! ' "$1") <(grep '^! ' "$2") | sed 's/^! //'; }
 # A backup or another job on a timer that the switch cut into is run once more, since its timer may be hours away.
 again() {
   local unit
@@ -46,7 +47,14 @@ again() {
     case $(systemctl show -P TriggeredBy "$unit") in *.timer*) ;; *) continue ;; esac
     retried+="$unit "
     systemctl start --no-block "$unit" || true
-  done < <(comm -13 <(grep '^! ' "$1") <(grep '^! ' "$2") | sed 's/^! //')
+  done < <(newly_failed "$1" "$2")
+}
+# What systemd does not start again, and no timer or socket either.
+given_up() {
+  local unit
+  while read -r unit; do
+    [ "$(systemctl show -P SubState "$unit")$(systemctl show -P TriggeredBy "$unit")" != failed ] || echo "$unit"
+  done < <(newly_failed "$1" "$2")
 }
 
 # One line for each thing that works, and one for each service that does not run.
@@ -78,7 +86,7 @@ standing() {
 }
 broken() {
   comm -23 <(grep -v '^! ' "$1") <(grep -v '^! ' "$2")
-  comm -13 <(grep '^! ' "$1") <(grep '^! ' "$2") | sed 's/^! //'
+  newly_failed "$1" "$2"
 }
 # Everything that worked before has to work for half a minute without a break.
 settles() {
@@ -89,6 +97,11 @@ settles() {
     if [ -s "$work/broken" ]; then
       since=
       again "$before" "$work/now"
+      given_up "$before" "$work/now" > "$work/given-up"
+      if [ -s "$work/given-up" ]; then
+        mv "$work/given-up" "$work/broken"
+        return 1
+      fi
       [ $SECONDS -lt $end ] || return 1
     else
       [ -n "$since" ] || since=$SECONDS
