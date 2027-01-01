@@ -12,7 +12,9 @@ let
     echo '${builtins.toJSON ({ system = "x86_64-linux"; } // hardware)}' > $out/modules/ryra/hardware.json
   ''); }).nixosConfigurations.machine.config;
   itself = chosen { updates = true; time_zone = "Europe/Oslo"; };
+  every = (chosen { desktop = true; tailscale = true; updates = true; }).ryra;
 in
+assert every.desktop.enable && every.tailscale.enable && every.updates.enable;
 assert itself.time.timeZone == "Europe/Oslo";
 assert itself.systemd.timers.ryra-self-update.timerConfig.OnCalendar == "03:00";
 assert !(chosen { updates = false; }).systemd.services ? ryra-self-update;
