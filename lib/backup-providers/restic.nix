@@ -130,6 +130,11 @@ let
         esac
       '';
     };
+
+  # Restic asks a silent storage again for 15 minutes, and beforeBackup stops the app. 10 is a repository still to be made.
+  storageAnswers = pkgs.writeShellScript "ryra-backup-storage-answers" ''
+    ${pkgs.coreutils}/bin/timeout 60 ${lib.getExe pkgs.restic} cat config --no-lock > /dev/null || [ $? = 10 ]
+  '';
 in
 {
   imports = lib.optionals (passwordFileFor == null) [
@@ -215,7 +220,7 @@ in
         lib.nameValuePair (unitName name) ({
           serviceConfig.ExecCondition = "${pkgs.util-linux}/bin/flock --nonblock ${lib.escapeShellArg (lockFile name)} ${pkgs.coreutils}/bin/true";
           # Restores run as root. One that was killed leaves a lock the backup's own user can neither read nor remove.
-          serviceConfig.ExecStartPre = lib.mkBefore [ "-+${lib.getExe pkgs.restic} unlock --no-cache" ];
+          serviceConfig.ExecStartPre = lib.mkBefore [ "${storageAnswers}" "-+${lib.getExe pkgs.restic} unlock --no-cache" ];
         } // lib.optionalAttrs (service != null) {
           after = [ service ];
           requires = [ service ];
