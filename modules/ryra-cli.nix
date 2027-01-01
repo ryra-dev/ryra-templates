@@ -2,18 +2,18 @@
 # Published archives must remain available for machines pinned to them.
 { lib, pkgs, ... }:
 let
-  version = "0.1.147";
+  version = "0.1.148";
 
   # Published target triples. Keyed by system so one file serves both
   # templates rather than two copies drifting apart.
   published = {
     "x86_64-linux" = {
       arch = "x86_64-unknown-linux-musl";
-      sha256 = "302c646ed804c6a82737a69a92a53441e313c120d5e3298e2abd06b4fa271f41";
+      sha256 = "4e17b39c2f65a2443d1c105630e9fb7cd0a991e0ad738ccb97208ceb0f391f9c";
     };
     "aarch64-linux" = {
       arch = "aarch64-unknown-linux-musl";
-      sha256 = "3a5c413483fdca867fce78c406d901bc4d57bf4504705a130b269810073dafe3";
+      sha256 = "9b20f51767f9e12156407bf7771dad60fa5f8e118453a05b8b293e7644891b13";
     };
   };
   package = published.${pkgs.stdenv.hostPlatform.system};
